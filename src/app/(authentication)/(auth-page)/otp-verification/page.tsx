@@ -53,11 +53,7 @@ const OTP = async () => {
           </Link>
         </div>
 
-        <OTPForm
-          email={payload.email as string}
-          uid={payload.uid as string}
-          purpose={payload.purpose as string}
-        />
+        <OTPForm />
       </div>
     </div>
   );

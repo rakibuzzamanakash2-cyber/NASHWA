@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { getAuthIntent } from "@/app/(authentication)/lib/authIntent";
 
 export async function POST(request: Request) {
   try {
@@ -11,14 +12,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, uid, purpose } = await request.json();
-
-    if (!email || !uid || purpose !== "password-reset") {
+    const intent = await getAuthIntent(["enter-password", "password-reset"]);
+    if (!intent) {
       return NextResponse.json(
-        { message: "Invalid request data" },
-        { status: 400 },
+        { message: "Your session has expired. Please start again." },
+        { status: 401 },
       );
     }
+
+    const { email, uid } = intent;
 
     await sendOTP(email, uid, "password-reset", 10);
 

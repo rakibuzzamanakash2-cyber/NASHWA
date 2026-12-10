@@ -2,6 +2,7 @@ import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
 import { NextResponse, userAgent } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
+import { getAuthIntent } from "@/app/(authentication)/lib/authIntent";
 
 export async function POST(request: Request) {
   const client = await pool.connect();
@@ -15,14 +16,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
-    const { otp, email, purpose, uid } = body;
+    const intent = await getAuthIntent(["verify-account", "password-reset"]);
+    if (!intent) {
+      return NextResponse.json(
+        { message: "Your session has expired. Please start again." },
+        { status: 401 },
+      );
+    }
+
+    const { email, uid, purpose } = intent;
+    const { otp } = await request.json();
+
+    if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
+      return NextResponse.json(
+        { message: "Please enter the 6-digit code." },
+        { status: 400 },
+      );
+    }
 
     const result = await client.query(
       `SELECT u.uid, u.username, u.role, o.otp_hash, o.expires_at 
        FROM otp o
        JOIN users u ON o.email = u.email
-       WHERE o.email = $1 AND o.purpose = $2 AND u.uid = $3`,
+       WHERE o.email = $1 AND o.purpose = $2 AND u.uid = $3 AND o.user_uid = u.uid`,
       [email, purpose, uid],
     );
 
@@ -179,4 +195,4 @@ export async function POST(request: Request) {
   } finally {
     client.release();
   }
-}
+}

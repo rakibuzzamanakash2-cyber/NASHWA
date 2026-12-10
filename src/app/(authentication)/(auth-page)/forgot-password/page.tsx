@@ -17,9 +17,7 @@ const Forgot = async () => {
     redirect("/email");
   }
 
-  return (
-    <ForgotPass email={payload.email as string} uid={payload.uid as string} />
-  );
+  return <ForgotPass email={payload.email as string} />;
 };
 
 export default Forgot;
