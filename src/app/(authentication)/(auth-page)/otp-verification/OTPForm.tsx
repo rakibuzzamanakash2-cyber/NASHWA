@@ -6,13 +6,7 @@ import { Hash, Refresh } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useTransition } from "react";
 
-interface OTPFormProps {
-  email: string;
-  uid: string;
-  purpose: string;
-}
-
-const OTPForm = ({ email, uid, purpose }: OTPFormProps) => {
+const OTPForm = () => {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const setUser = useAuthStore((s) => s.setUser);
@@ -27,7 +21,7 @@ const OTPForm = ({ email, uid, purpose }: OTPFormProps) => {
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ email, purpose, otp, uid }),
+        body: JSON.stringify({ otp }),
       });
 
       const result = await response.json();
@@ -64,7 +58,6 @@ const OTPForm = ({ email, uid, purpose }: OTPFormProps) => {
             "Content-Type": "application/json",
             "X-Requested-With": "XMLHttpRequest",
           },
-          body: JSON.stringify({ email, purpose, uid }),
         });
 
         const result = await response.json();
@@ -98,9 +91,6 @@ const OTPForm = ({ email, uid, purpose }: OTPFormProps) => {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <input type="hidden" name="email" value={email} />
-      <input type="hidden" name="purpose" value={purpose} />
-
       <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
         <Hash color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input

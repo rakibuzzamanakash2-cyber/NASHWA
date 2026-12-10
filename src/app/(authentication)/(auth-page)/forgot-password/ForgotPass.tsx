@@ -9,10 +9,9 @@ import { Mail } from "@mynaui/icons-react";
 
 interface ForgotPassFormProps {
   email: string;
-  uid: string;
 }
 
-const ForgotPass = ({ email, uid }: ForgotPassFormProps) => {
+const ForgotPass = ({ email }: ForgotPassFormProps) => {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
 
@@ -24,11 +23,6 @@ const ForgotPass = ({ email, uid }: ForgotPassFormProps) => {
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({
-          email,
-          uid,
-          purpose: "password-reset",
-        }),
       });
 
       const result = await response.json();
@@ -109,4 +103,4 @@ const ForgotPass = ({ email, uid }: ForgotPassFormProps) => {
   );
 }
 
-export default ForgotPass
+export default ForgotPass
