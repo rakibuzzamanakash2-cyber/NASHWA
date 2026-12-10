@@ -61,6 +61,9 @@ export async function GET(request: Request) {
     const google_id = googleUser.sub;
     const email = googleUser.email;
     const name = googleUser.name;
+    if (!google_id || !email || googleUser.email_verified !== true) {
+      throw new Error("Google did not return a confirmed email");
+    }
 
     await client.query("BEGIN");
     transactionActive = true;

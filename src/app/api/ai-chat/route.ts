@@ -1,9 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getIp, takeRequest } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { messages } = body;
+
+    if (!takeRequest(`ai:${getIp(req)}`, 10, 1)) {
+      return NextResponse.json(
+        { reply: "You're sending messages too quickly. Please wait a minute." },
+        { status: 429 },
+      );
+    }
+
+    // Keep only recent, short chat messages. Anything else is dropped, so
+    // nobody can replace our instructions or send very long requests.
+    const messages = (Array.isArray(body.messages) ? body.messages : [])
+      .filter(
+        (m: { role?: unknown; content?: unknown }) =>
+          (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string",
+      )
+      .slice(-10)
+      .map((m: { role: string; content: string }) => ({
+        role: m.role,
+        content: m.content.slice(0, 1000),
+      }));
+    if (messages.length === 0) {
+      return NextResponse.json({ reply: "Please type a message." }, { status: 400 });
+    }
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     const model = process.env.OPENROUTER_MODEL || "liquid/lfm-2.5-1.2b-instruct:free";

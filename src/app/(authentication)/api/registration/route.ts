@@ -3,6 +3,7 @@ import { RegisterInputCheck } from "@/app/(authentication)/lib/inputValidation";
 import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { canSendCode, getIp, takeRequest, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 
 export async function POST(request: Request) {
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
     }
 
     const { username, email, password } = validation.data;
+
+    if (!takeRequest(`register:${getIp(request)}`, 10, 60) || !canSendCode(email)) {
+      return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+    }
     const uid = crypto.randomUUID();
     const hashedPassword = await bcrypt.hash(password, 12);
 
@@ -66,6 +71,12 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     if (transactionActive) await client.query("ROLLBACK");
+    if ((error as { code?: string }).code === "23505") {
+      return NextResponse.json(
+        { message: "This email already has an account. Please log in." },
+        { status: 409 },
+      );
+    }
     console.error("Register Error:", error);
     return NextResponse.json(
       { message: "Internal server error" },

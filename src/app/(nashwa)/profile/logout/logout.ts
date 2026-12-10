@@ -9,24 +9,10 @@ export async function logout() {
     const { user } = await authMe();
 
     if (user?.sessionId) {
-      try {
-        await pool.query("BEGIN");
-
-        await pool.query(
-          "UPDATE session SET is_revoked = TRUE WHERE session_id = $1 AND user_uid = $2",
-          [user.sessionId, user.uid],
-        );
-
-        await pool.query("DELETE FROM otp WHERE user_uid = $1", [user.uid]);
-
-        await pool.query("COMMIT");
-      } catch (error) {
-        await pool.query("ROLLBACK");
-        return {
-          success: false,
-          message: "Failed to Logout: db error.",
-        };
-      }
+      await pool.query(
+        "UPDATE session SET is_revoked = TRUE WHERE session_id = $1 AND user_uid = $2",
+        [user.sessionId, user.uid],
+      );
     }
   } catch (error) {
     return {

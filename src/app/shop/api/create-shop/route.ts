@@ -71,7 +71,6 @@ export async function POST(request: Request) {
 
     const shop_uid = crypto.randomUUID();
 
-    await pool.query("BEGIN");
     await pool.query(
       `INSERT INTO shop (
         shop_uid, owner_uid, shop_name, shop_email, shop_phone,
@@ -88,7 +87,6 @@ export async function POST(request: Request) {
         nidPdfUrl,
       ],
     );
-    await pool.query("COMMIT");
 
     const response = NextResponse.json({
       success: true,
@@ -98,7 +96,6 @@ export async function POST(request: Request) {
     response.cookies.delete("create-shop-token");
     return response;
   } catch (error: any) {
-    await pool.query("ROLLBACK");
     console.error("Error creating shop:", error);
     return NextResponse.json(
       { message: "Failed to submit request." },

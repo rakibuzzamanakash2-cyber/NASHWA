@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { getAuthIntent } from "@/app/(authentication)/lib/authIntent";
 
 export async function POST(request: Request) {
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
     }
 
     const { email, uid } = intent;
+
+    if (!canSendCode(email)) {
+      return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+    }
 
     await sendOTP(email, uid, "password-reset", 10);
 

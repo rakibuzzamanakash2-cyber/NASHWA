@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { getAuthIntent, type OTPPurpose } from "@/app/(authentication)/lib/authIntent";
 
 export async function POST(request: Request) {
@@ -22,6 +23,10 @@ export async function POST(request: Request) {
 
     const { email, uid } = intent;
     const purpose = intent.purpose as OTPPurpose;
+
+    if (!canSendCode(email)) {
+      return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+    }
 
     await sendOTP(email, uid, purpose, 10);
 

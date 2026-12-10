@@ -26,7 +26,7 @@ const sections = [
   },
   {
     heading: "Your choices",
-    text: "You can change your details on your profile page. To have your account or documents removed, contact the Nashwa admin.",
+    text: "You can change your details or delete your account on your profile page. To have uploaded documents removed, contact the Nashwa admin.",
   },
 ];
 

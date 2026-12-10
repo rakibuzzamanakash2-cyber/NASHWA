@@ -4,6 +4,9 @@ import bcrypt from "bcryptjs";
 import { passwordCheck } from "@/app/(authentication)/lib/inputValidation";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import {
+  canSendCode, clearLimit, countRequest, getIp, isLimited, TOO_MANY_LOGINS,
+} from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   const client = await pool.connect();
@@ -19,6 +22,16 @@ export async function POST(request: Request) {
 
     const { email, password, uid } = await request.json();
 
+    const accountKey = `login:${String(email).toLowerCase()}`;
+    const ipKey = `login-ip:${getIp(request)}`;
+    if (isLimited(accountKey, 5) || isLimited(ipKey, 30)) {
+      return NextResponse.json({ message: TOO_MANY_LOGINS }, { status: 429 });
+    }
+    const countFailure = () => {
+      countRequest(accountKey, 15);
+      countRequest(ipKey, 15);
+    };
+
     const validation = passwordCheck.safeParse({ password });
     if (!validation.success) {
       return NextResponse.json(
@@ -33,6 +46,7 @@ export async function POST(request: Request) {
     );
 
     if (userResult.rowCount === 0) {
+      countFailure();
       return NextResponse.json(
         { message: "Invalid credentials" },
         { status: 401 },
@@ -41,16 +55,22 @@ export async function POST(request: Request) {
 
     const user = userResult.rows[0];
 
-    const isMatch = await bcrypt.compare(password, user.password_hash);
+    const isMatch = user.password_hash
+      ? await bcrypt.compare(password, user.password_hash)
+      : false;
     if (!isMatch) {
+      countFailure();
       return NextResponse.json(
         { message: "Invalid credentials" },
         { status: 401 },
       );
     }
 
+    clearLimit(accountKey);
+
     if (!user.is_verified) {
-      await sendOTP(email, user.uid, "verify-account", 10);
+      // Over the limit: the last code still works, so just show the code page
+      if (canSendCode(email)) await sendOTP(email, user.uid, "verify-account", 10);
 
       const payload = { email, purpose: "verify-account", uid: user.uid };
       const intentToken = await issueJWT(payload, "30m");
