@@ -1,10 +1,11 @@
 // ============================================================
 // NASHWA — Full Database Schema
-// Run: npm run db  (drops all, creates all, seeds admin + universities)
+// Run: npm run db  (creates what is missing and keeps existing data)
 // ============================================================
 
 // ---- DROP ORDER (reverse dependency) ----
 export const DropAll = `
+  DROP TABLE IF EXISTS schema_migration CASCADE;
   DROP TABLE IF EXISTS comment_reaction CASCADE;
   DROP TABLE IF EXISTS product_review CASCADE;
   DROP TABLE IF EXISTS product_save CASCADE;
@@ -346,9 +347,10 @@ CREATE TABLE IF NOT EXISTS chat_message (
   product_ref_uid   VARCHAR(50) REFERENCES product(product_uid) ON DELETE SET NULL,
 
   message_type      VARCHAR(30) DEFAULT 'text'
-                    CHECK (message_type IN ('text', 'image', 'product_ref')),
+                    CHECK (message_type IN ('text', 'image', 'product_ref', 'order_form')),
   message_text      TEXT NOT NULL,
   image_url         TEXT DEFAULT NULL,
+  form_data         JSONB DEFAULT NULL,
 
   is_read           BOOLEAN DEFAULT FALSE,
   created_at        TIMESTAMPTZ DEFAULT NOW()
