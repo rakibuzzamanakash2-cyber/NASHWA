@@ -57,57 +57,44 @@ export async function uploadImageToCloudinary(
   return uploadData.secure_url;
 }
 
+export interface UploadedDocument {
+  publicId: string;
+  resourceType: string;
+  format: string;
+}
+
 /**
- * Client-side helper to upload a Document (PDF/Image) directly to Cloudinary
+ * Uploads an ID document (PDF or image) as a private file. It has no public
+ * link, so this returns the file's details instead of a URL.
  */
-export async function uploadDocumentToCloudinary(
-  fileOrBlob: File | Blob,
-  folder: string = "nashwa_uploads"
-): Promise<string> {
-  const sigRes = await fetch("/api/cloudinary/signature", {
+export async function uploadPrivateDocument(file: File, kind: "nid" | "sid"): Promise<UploadedDocument> {
+  const signRes = await fetch("/api/cloudinary/document", {
     method: "POST",
-    headers: { 
-      "Content-Type": "application/json",
-      "X-Requested-With": "XMLHttpRequest"
-    },
-    body: JSON.stringify({ folder }),
+    headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+    body: JSON.stringify({ kind }),
   });
-
-  if (!sigRes.ok) {
-    const errorData = await sigRes.json().catch(() => ({}));
-    throw new Error(errorData.message || "Failed to retrieve Cloudinary signature");
-  }
-
-  const { signature, timestamp, api_key, cloud_name } = await sigRes.json();
-
-  if (!signature || !timestamp || !api_key || !cloud_name) {
-    throw new Error("Missing required Cloudinary parameters from signature route");
-  }
+  const signed = await signRes.json().catch(() => ({}));
+  if (!signRes.ok) throw new Error(signed.message || "Couldn't start the upload");
 
   const formData = new FormData();
-  formData.append("file", fileOrBlob);
-  formData.append("signature", signature);
-  formData.append("timestamp", timestamp.toString());
-  formData.append("api_key", api_key);
-  formData.append("folder", folder);
+  formData.append("file", file);
+  formData.append("api_key", signed.apiKey);
+  formData.append("timestamp", String(signed.timestamp));
+  formData.append("signature", signed.signature);
+  formData.append("public_id", signed.publicId);
+  formData.append("type", signed.type);
 
   const uploadRes = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloud_name}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
-    }
+    `https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`,
+    { method: "POST", body: formData },
   );
-
-  const uploadData = await uploadRes.json().catch(() => ({}));
-
-  if (!uploadRes.ok || !uploadData.secure_url) {
-    const errorMsg =
-      uploadData?.error?.message ||
-      uploadData?.message ||
-      `Cloudinary API upload returned status ${uploadRes.status}`;
-    throw new Error(errorMsg);
+  const uploaded = await uploadRes.json().catch(() => ({}));
+  if (!uploadRes.ok || !uploaded.public_id) {
+    throw new Error(uploaded?.error?.message || "Document upload failed");
   }
-
-  return uploadData.secure_url;
+  return {
+    publicId: uploaded.public_id,
+    resourceType: uploaded.resource_type,
+    format: uploaded.format,
+  };
 }

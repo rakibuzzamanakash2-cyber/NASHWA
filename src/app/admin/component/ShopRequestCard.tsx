@@ -13,7 +13,6 @@ interface ShopRequestCardProps {
     shop_phone: string;
     shop_location: string;
     shop_description: string;
-    nid_pdf_url: string;
     created_at: string;
     username: string;
     user_email: string;
@@ -63,12 +62,8 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
     });
   };
 
-  const getDownloadUrl = (url: string) => {
-    if (url.includes("/image/upload/")) {
-      return url.replace("/image/upload/", "/image/upload/fl_attachment/");
-    }
-    return url;
-  };
+  // Opens through a short-lived link that only admins can get
+  const documentUrl = `/admin/api/documents/nid/${request.shop_uid}`;
 
   return (
     <div className="bg-[#1e1e1e] border border-[#333] p-6 rounded-3xl shadow-md flex flex-col gap-6 text-[#e0e0e0]">
@@ -149,14 +144,13 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
               </button>
 
               <a
-                href={getDownloadUrl(request.nid_pdf_url)}
+                href={documentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                download
                 className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-xl text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors cursor-pointer"
               >
                 <Download size={16} stroke={1.5} />
-                <span>Download PDF</span>
+                <span>Open Document</span>
               </a>
             </div>
           </div>
@@ -171,7 +165,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
             <button onClick={() => setShowPdfPreview(false)} className="hover:text-white cursor-pointer">✕ Close</button>
           </div>
           <iframe
-            src={request.nid_pdf_url}
+            src={documentUrl}
             className="w-full flex-1 border-none bg-white"
             title="NID PDF Preview"
           />

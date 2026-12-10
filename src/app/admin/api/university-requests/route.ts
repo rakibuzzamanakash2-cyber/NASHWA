@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     }
 
     const res = await pool.query(`
-      SELECT sju.id, sju.shop_uid, sju.university_uid, sju.student_id, sju.sid_pdf_url, sju.status, sju.created_at,
+      SELECT sju.id, sju.shop_uid, sju.university_uid, sju.student_id, sju.status, sju.created_at,
              s.shop_name, s.shop_email, s.owner_uid,
              u.university_name
       FROM shop_join_university sju
