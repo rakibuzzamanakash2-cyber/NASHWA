@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useToastStore } from "@/zustand/toastStore";
-import { uploadDocumentToCloudinary } from "@/lib/cloudinary-upload";
+import { uploadPrivateDocument } from "@/lib/cloudinary-upload";
 import { X, Building, FileText, Upload, CheckCircle } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 
@@ -67,7 +67,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
     try {
       // 1. Upload to Cloudinary
       addToast("Uploading document...", "success");
-      const documentUrl = await uploadDocumentToCloudinary(documentFile, "nashwa_university_requests");
+      const sidDocument = await uploadPrivateDocument(documentFile, "sid");
 
       // 2. Submit to API
       const res = await fetch("/shop/api/set-shop-university", {
@@ -80,7 +80,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
           shopUid,
           universityUid: selectedUni,
           studentId: studentId.trim(),
-          sidPdfUrl: documentUrl,
+          sidDocument,
         }),
       });
 

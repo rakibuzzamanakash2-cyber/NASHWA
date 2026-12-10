@@ -4,7 +4,7 @@ import { ArrowLeft, FileText, Store } from "@mynaui/icons-react";
 import { useActionState, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
-import { getCloudinarySignature } from "../lib/cloudinary.config";
+import { uploadPrivateDocument } from "@/lib/cloudinary-upload";
 import { prevStepAction } from "../lib/utils";
 
 const Step3Form = () => {
@@ -18,23 +18,7 @@ const Step3Form = () => {
     }
 
     try {
-      const signatureData = await getCloudinarySignature();
-      const uploadFormData = new FormData();
-      uploadFormData.append("file", nidFile);
-      uploadFormData.append("api_key", signatureData.apiKey);
-      uploadFormData.append("timestamp", signatureData.timestamp.toString());
-      uploadFormData.append("signature", signatureData.signature);
-      uploadFormData.append("folder", "nashwa_shop_NID");
-      uploadFormData.append("public_id", signatureData.publicId);
-
-      const uploadRes = await fetch(
-        `https://api.cloudinary.com/v1_1/${signatureData.cloudName}/image/upload`,
-        { method: "POST", body: uploadFormData },
-      );
-      const uploadData = await uploadRes.json();
-      if (!uploadRes.ok) {
-        throw new Error(uploadData.error?.message || "Document upload failed.");
-      }
+      const nidDocument = await uploadPrivateDocument(nidFile, "nid");
 
       const response = await fetch("/shop/api/create-shop", {
         method: "POST",
@@ -42,7 +26,7 @@ const Step3Form = () => {
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ nidPdfUrl: uploadData.secure_url }),
+        body: JSON.stringify({ nidDocument }),
       });
 
       const result = await response.json();

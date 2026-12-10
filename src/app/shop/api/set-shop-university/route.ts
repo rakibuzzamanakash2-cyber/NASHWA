@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { toDocumentRef } from "@/lib/privateDocuments";
 
 export async function POST(request: Request) {
   try {
@@ -8,13 +9,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Security check failed." }, { status: 403 });
     }
 
-    const { shopUid, universityUid, studentId, sidPdfUrl } = await request.json();
-    if (!shopUid || !universityUid || !studentId || !sidPdfUrl) {
+    const { shopUid, universityUid, studentId, sidDocument } = await request.json();
+    if (!shopUid || !universityUid || !studentId) {
       return NextResponse.json({ message: "Missing required fields." }, { status: 400 });
     }
 
     const { user } = await authMe();
     if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
+    const sidRef = toDocumentRef(sidDocument, "sid", user.uid);
+    if (!sidRef) {
+      return NextResponse.json({ message: "Please upload your student ID document." }, { status: 400 });
+    }
 
     // Verify ownership
     const shopRes = await pool.query("SELECT owner_uid FROM shop WHERE shop_uid = $1", [shopUid]);
@@ -42,7 +48,7 @@ export async function POST(request: Request) {
              student_id = EXCLUDED.student_id,
              sid_pdf_url = EXCLUDED.sid_pdf_url, 
              status = 'pending'`,
-        [shopUid, universityUid, studentId, sidPdfUrl],
+        [shopUid, universityUid, studentId, sidRef],
       );
 
       await client.query("COMMIT");

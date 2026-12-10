@@ -21,7 +21,6 @@ interface JoinRequest {
   shop_uid: string;
   university_uid: string;
   student_id: string;
-  sid_pdf_url: string;
   status: string;
   created_at: string;
   shop_name: string;
@@ -419,14 +418,13 @@ export default function AdminUniversitiesClient({
                           <span>{pdfPreviewId === req.id ? "Hide ID Card" : "Preview ID Card"}</span>
                         </button>
                         <a
-                          href={req.sid_pdf_url}
+                          href={`/admin/api/documents/sid/${req.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          download
                           className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-lg text-[11px] text-blue-400 font-semibold transition-colors cursor-pointer"
                         >
                           <Download size={14} stroke={1.5} />
-                          <span>Download Document</span>
+                          <span>Open Document</span>
                         </a>
                       </div>
                     </div>
@@ -440,7 +438,7 @@ export default function AdminUniversitiesClient({
                         <button onClick={() => setPdfPreviewId(null)} className="hover:text-white cursor-pointer">✕ Close</button>
                       </div>
                       <iframe
-                        src={req.sid_pdf_url}
+                        src={`/admin/api/documents/sid/${req.id}`}
                         className="w-full flex-1 border-none"
                         title="Student ID Preview"
                       />

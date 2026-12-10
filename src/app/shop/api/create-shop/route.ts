@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { toDocumentRef } from "@/lib/privateDocuments";
 import { cookies } from "next/headers";
 import { verifyJWT } from "@/app/(authentication)/lib/jwtUtils";
 import { CreateShopPayload } from "@/app/shop/create-shop/lib/utils";
@@ -14,8 +15,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const { nidPdfUrl } = await request.json();
-    if (!nidPdfUrl) {
+    const { user } = await authMe();
+    if (!user) {
+      return NextResponse.json(
+        { message: "Unauthorized. Please log in." },
+        { status: 401 },
+      );
+    }
+
+    const { nidDocument } = await request.json();
+    const nidRef = toDocumentRef(nidDocument, "nid", user.uid);
+    if (!nidRef) {
       return NextResponse.json(
         { message: "NID document is required." },
         { status: 400 },
@@ -54,14 +64,6 @@ export async function POST(request: Request) {
       return response;
     }
 
-    const { user } = await authMe();
-    if (!user) {
-      return NextResponse.json(
-        { message: "Unauthorized. Please log in." },
-        { status: 401 },
-      );
-    }
-
     if (user.owned_shops && user.owned_shops.length >= 2) {
       return NextResponse.json(
         { message: "Store limit reached (Max 2)." },
@@ -84,7 +86,7 @@ export async function POST(request: Request) {
         payload.shopPhone,
         payload.location,
         payload.description,
-        nidPdfUrl,
+        nidRef,
       ],
     );
 

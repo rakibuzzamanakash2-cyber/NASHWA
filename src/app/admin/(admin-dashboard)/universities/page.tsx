@@ -28,7 +28,7 @@ export default async function AdminUniversitiesPage() {
 
     // 2. Fetch pending and processed shop join requests
     const reqRes = await pool.query(`
-      SELECT sju.id, sju.shop_uid, sju.university_uid, sju.student_id, sju.sid_pdf_url, sju.status, sju.created_at,
+      SELECT sju.id, sju.shop_uid, sju.university_uid, sju.student_id, sju.status, sju.created_at,
              s.shop_name, s.shop_email, s.shop_phone, s.owner_uid,
              u.university_name
       FROM shop_join_university sju

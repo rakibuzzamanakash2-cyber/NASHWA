@@ -39,7 +39,7 @@ export default async function AdminDashboardPage() {
 
     // 2. Get pending requests
     const pendingRes = await pool.query(
-      `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location, s.shop_description, s.nid_pdf_url, s.created_at,
+      `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location, s.shop_description, s.created_at,
               u.username, u.email as user_email, u.phone as user_phone
        FROM shop s
        JOIN users u ON s.owner_uid = u.uid
@@ -50,7 +50,7 @@ export default async function AdminDashboardPage() {
 
     // 3. Get approved shops
     const approvedRes = await pool.query(
-      `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location, s.shop_description, s.nid_pdf_url, s.created_at, s.approved_at,
+      `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location, s.shop_description, s.created_at, s.approved_at,
               u.username, u.email as user_email, u.phone as user_phone
        FROM shop s
        JOIN users u ON s.owner_uid = u.uid
