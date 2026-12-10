@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { EmptyState } from "@/components/PageShell";
 import ProductCard from "../home/ProductCard";
 import type { FeedProduct } from "../home/HomeFeedClient";
 
@@ -25,15 +27,13 @@ export default function SavedPostsClient({
   );
 
   return (
-    <div className="flex flex-col gap-4 max-w-xl mx-auto w-full">
+    <div className="flex flex-col gap-4 w-full">
       {products.length === 0 ? (
-        <div className="bg-white border border-[#e2e2e2] rounded-xl p-8 text-center flex flex-col items-center justify-center">
-          <div className="text-4xl mb-3">🔖</div>
-          <p className="font-bold text-sm text-[#1a1a1a]">No saved posts yet</p>
-          <p className="text-xs text-gray-500 mt-1">
-            Bookmark products you like to find them here later!
-          </p>
-        </div>
+        <EmptyState title="Nothing saved yet" text="Tap the bookmark on a product to keep it here.">
+          <Link href="/" className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark">
+            Find products
+          </Link>
+        </EmptyState>
       ) : (
         products.map((product) => {
           const isSaved = savedProducts.has(product.product_uid);

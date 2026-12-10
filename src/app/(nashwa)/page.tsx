@@ -4,6 +4,7 @@ import HomeFeedClient from "./home/HomeFeedClient";
 import FeastEventsPanel from "./home/FeastEventsPanel";
 import AIChatPanel from "./home/AIChatPanel";
 import MobileAIChat from "./home/MobileAIChat";
+import WelcomeStrip from "./home/WelcomeStrip";
 import TopShopsPanel from "./home/TopShopsPanel";
 
 export const dynamic = "force-dynamic";
@@ -97,7 +98,7 @@ export default async function Homepage() {
       <aside className="hidden xl:flex w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
         <TopShopsPanel shops={shops} userId={user?.uid || null} followedShops={userFollowedShops} />
       </aside>
-    <main className="flex-1 min-w-0 flex flex-col gap-4">
+      <div className="flex-1 min-w-0 flex flex-col gap-4">
         <HomeFeedClient
           initialProducts={initialProducts}
           communities={communities}
@@ -106,10 +107,9 @@ export default async function Homepage() {
           initialFollowedShops={userFollowedShops}
           initialSavedProducts={userSavedProducts}
           initialReactedProducts={userReactedProducts}
+          intro={user ? undefined : <WelcomeStrip />}
         />
-    </main>
-
-
+      </div>
 
       {/* Right sidebar */}
       <aside className="hidden lg:flex w-80 xl:w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">

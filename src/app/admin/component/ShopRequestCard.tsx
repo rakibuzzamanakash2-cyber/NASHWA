@@ -70,7 +70,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
       {/* Header */}
       <div className="flex justify-between items-start border-b border-[#333] pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-[#BA5B55]/20 text-[#BA5B55] rounded-xl">
+          <div className="p-2 bg-brand/20 text-brand rounded-xl">
             <Store size={24} stroke={1.5} />
           </div>
           <div>
@@ -93,7 +93,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
         {/* Shop Info */}
         <div className="flex flex-col gap-3 bg-[#141414] p-4 rounded-2xl border border-[#2a2a2a]">
-          <h4 className="text-xs font-semibold text-[#BA5B55] uppercase tracking-wider mb-1">Shop Details</h4>
+          <h4 className="text-xs font-semibold text-brand mb-1">Shop Details</h4>
           <div className="flex items-center gap-2 text-[#bbb]">
             <Mail size={18} stroke={1.5} className="text-[#888] shrink-0" />
             <span className="truncate">{request.shop_email}</span>
@@ -114,7 +114,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
 
         {/* User Info */}
         <div className="flex flex-col gap-3 bg-[#141414] p-4 rounded-2xl border border-[#2a2a2a]">
-          <h4 className="text-xs font-semibold text-[#BA5B55] uppercase tracking-wider mb-1">Applicant (User) Details</h4>
+          <h4 className="text-xs font-semibold text-brand mb-1">Applicant (User) Details</h4>
           <div className="flex items-center gap-2 text-[#bbb]">
             <User size={18} stroke={1.5} className="text-[#888] shrink-0" />
             <span className="font-medium text-white">{request.username || "nai"}</span>
@@ -137,7 +137,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
               <button
                 type="button"
                 onClick={() => setShowPdfPreview(!showPdfPreview)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-xl text-xs text-[#BA5B55] hover:text-[#d96a63] font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-xl text-xs text-brand hover:text-[#d96a63] font-medium transition-colors cursor-pointer"
               >
                 <Eye size={16} stroke={1.5} />
                 <span>{showPdfPreview ? "Hide PDF Preview" : "Inline PDF Preview"}</span>
@@ -210,7 +210,7 @@ const ShopRequestCard = ({ request, isApproved }: ShopRequestCardProps) => {
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g., NID document is blurry or invalid, shop location is incomplete..."
               rows={4}
-              className="w-full p-3 bg-[#141414] border border-[#333] rounded-2xl text-sm text-white placeholder:text-[#666] outline-none focus:border-[#BA5B55] resize-none"
+              className="w-full p-3 bg-[#141414] border border-[#333] rounded-2xl text-sm text-white placeholder:text-[#666] outline-none focus:border-brand resize-none"
             />
             <div className="flex justify-end gap-3 pt-2">
               <button

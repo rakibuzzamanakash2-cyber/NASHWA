@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -353,26 +355,26 @@ export default function ProductDetailsClient({
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs text-[#787878] hover:text-[#BA5B55] font-semibold transition-colors"
+          className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand font-semibold transition-colors"
         >
-          &larr; Back to home feed
+          &larr; All products
         </Link>
       </div>
 
       {/* Split column grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 items-start">
         
         {/* LEFT COLUMN (2/3 width) */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           
           {/* Main Info Block */}
-          <div className="bg-white border border-[#e8e8e8] rounded-3xl p-6 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white border border-line rounded-3xl p-3 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Gallery (Left half of block) */}
             <div className="flex flex-col gap-4">
               <div
                 onClick={() => allImages[activeImg] && setLightboxSrc(allImages[activeImg])}
-                className="relative w-full aspect-square bg-[#fafafa] rounded-2xl overflow-hidden border border-[#f0f0f0] cursor-pointer group"
+                className="relative w-full aspect-square bg-[#fafafa] rounded-2xl overflow-hidden border border-line cursor-pointer group"
               >
                 {allImages[activeImg] ? (
                   <Image
@@ -393,7 +395,7 @@ export default function ProductDetailsClient({
                 )}
 
                 {isPreorder && (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200 rounded-full shadow-xs">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 text-2xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-full shadow-xs">
                     Pre-order
                   </span>
                 )}
@@ -407,7 +409,7 @@ export default function ProductDetailsClient({
                       key={idx}
                       onClick={() => setActiveImg(idx)}
                       className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer bg-[#fafafa] ${
-                        activeImg === idx ? "border-[#BA5B55]" : "border-transparent hover:border-[#BA5B55]/50"
+                        activeImg === idx ? "border-brand" : "border-transparent hover:border-brand/50"
                       }`}
                     >
                       <Image src={img} alt={`thumb-${idx}`} fill className="object-cover" />
@@ -421,9 +423,9 @@ export default function ProductDetailsClient({
                 <button
                   onClick={handleLike}
                   disabled={loadingLikes}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-[#BA5B55] transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
+                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill={hasLiked ? "#BA5B55" : "none"} stroke={hasLiked ? "#BA5B55" : "currentColor"} strokeWidth="2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill={hasLiked ? "#b3504a" : "none"} stroke={hasLiked ? "#b3504a" : "currentColor"} strokeWidth="2">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
                   <span>{likeCount} {likeCount === 1 ? "Like" : "Likes"}</span>
@@ -431,9 +433,9 @@ export default function ProductDetailsClient({
 
                 <button
                   onClick={handleSave}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-[#BA5B55] transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
+                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved ? "#BA5B55" : "none"} stroke={isSaved ? "#BA5B55" : "currentColor"} strokeWidth="2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved ? "#b3504a" : "none"} stroke={isSaved ? "#b3504a" : "currentColor"} strokeWidth="2">
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                   </svg>
                   <span>{isSaved ? "Saved" : "Save"}</span>
@@ -441,7 +443,7 @@ export default function ProductDetailsClient({
 
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-[#BA5B55] transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
+                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="18" cy="5" r="3" />
@@ -465,8 +467,8 @@ export default function ProductDetailsClient({
                   
                   {product.category && (
                     <div className="flex text-xs leading-none">
-                      <span className="w-16 text-gray-500 font-semibold">Category</span>
-                      <span className="w-2.5 text-gray-400">:</span>
+                      <span className="w-16 text-muted font-semibold">Category</span>
+                      <span className="w-2.5 text-muted">:</span>
                       <span className="text-[#1a1a1a] font-semibold">{product.category}</span>
                     </div>
                   )}
@@ -474,19 +476,19 @@ export default function ProductDetailsClient({
                   {parsedProductDetails && parsedProductDetails.length > 0 && (
                     parsedProductDetails.map((o: any, idx: number) => (
                       <div key={idx} className="flex text-xs leading-none">
-                        <span className="w-16 text-gray-500 font-semibold truncate">{o.name}</span>
-                        <span className="w-2.5 text-gray-400">:</span>
+                        <span className="w-16 text-muted font-semibold truncate">{o.name}</span>
+                        <span className="w-2.5 text-muted">:</span>
                         <span className="text-[#1a1a1a] font-semibold">{o.value}</span>
                       </div>
                     ))
                   )}
 
                   <div className="flex text-xs leading-none items-center">
-                    <span className="w-16 text-gray-500 font-semibold">Rating</span>
-                    <span className="w-2.5 text-gray-400">:</span>
-                    <div className="text-[#ba5b55] flex items-center gap-1 font-semibold">
-                      <p>{product.avg_rating ? Number(product.avg_rating).toFixed(1) : "New"}</p>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="#ba5b55" stroke="#ba5b55" strokeWidth="2">
+                    <span className="w-16 text-muted font-semibold">Rating</span>
+                    <span className="w-2.5 text-muted">:</span>
+                    <div className="text-brand flex items-center gap-1 font-semibold">
+                      <p>{Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "New"}</p>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="#b3504a" stroke="#b3504a" strokeWidth="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                       </svg>
                     </div>
@@ -495,10 +497,10 @@ export default function ProductDetailsClient({
 
                 {/* Pricing */}
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-2xl font-bold text-[#BA5B55]">{product.currency} {discountedPrice.toFixed(0)}</span>
+                  <span className="text-3xl font-bold">{taka(discountedPrice)}</span>
                   {hasDiscount && originalPrice && (
                     <>
-                      <span className="text-sm line-through text-[#aaa]">{product.currency} {originalPrice.toFixed(0)}</span>
+                      <span className="text-sm line-through text-muted">{taka(originalPrice)}</span>
                       <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-semibold">
                         -{Number(product.discount_percent).toFixed(0)}% Off
                       </span>
@@ -508,12 +510,12 @@ export default function ProductDetailsClient({
 
                 {/* Variant selection Pills */}
                 {parsedVariants && parsedVariants.length > 0 && (
-                  <div className="flex flex-col gap-3 py-3 border-y border-[#f0f0f0] my-1">
-                    <h3 className="text-xs font-bold text-[#1a1a1a] uppercase tracking-wider">Product Options</h3>
+                  <div className="flex flex-col gap-3 py-3 border-y border-line my-1">
+                    <h3 className="text-xs font-bold text-[#1a1a1a]">Product Options</h3>
                     <div className="flex flex-col gap-3">
                       {parsedVariants.map((v: any, idx: number) => (
                         <div key={idx} className="flex flex-col gap-1.5">
-                          <span className="text-[11px] font-semibold text-[#787878]">{v.name}:</span>
+                          <span className="text-2xs font-semibold text-muted">{v.name}:</span>
                           <div className="flex flex-wrap gap-2">
                             {v.options && Array.isArray(v.options) && v.options.map((opt: string, oIdx: number) => {
                               const isSelected = selectedVariants[v.name] === opt;
@@ -524,8 +526,8 @@ export default function ProductDetailsClient({
                                   onClick={() => setSelectedVariants((prev) => ({ ...prev, [v.name]: opt }))}
                                   className={`px-3 py-1.5 text-xs border rounded-xl font-medium transition-all cursor-pointer ${
                                     isSelected
-                                      ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
-                                      : "border-gray-200 hover:border-gray-300 bg-white text-gray-700"
+                                      ? "border-brand bg-brand/5 text-brand"
+                                      : "border-line hover:border-gray-300 bg-white text-gray-700"
                                   }`}
                                 >
                                   {opt}
@@ -542,15 +544,15 @@ export default function ProductDetailsClient({
                 {/* Description */}
                 {product.description && (
                   <div className="py-1">
-                    <h3 className="text-xs font-bold text-[#1a1a1a] uppercase tracking-wider mb-1.5">Description</h3>
-                    <p className="text-xs text-[#555] leading-relaxed font-light whitespace-pre-wrap">{product.description}</p>
+                    <h3 className="text-xs font-bold text-[#1a1a1a] mb-1.5">Description</h3>
+                    <p className="text-xs text-[#555] leading-relaxed font-normal whitespace-pre-wrap">{product.description}</p>
                   </div>
                 )}
 
                 {/* Delivery charges */}
                 <div className="bg-[#fcf8f7] border border-[#f7e6e3] rounded-2xl p-4 mt-1">
-                  <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider mb-2">Delivery Charge</h3>
-                  <div className="text-xs font-light text-[#555]">
+                  <h3 className="text-xs font-bold text-brand mb-2">Delivery Charge</h3>
+                  <div className="text-xs font-normal text-[#555]">
                     {[
                       { label: "On campus", charge: campusCharge },
                       { label: "Home delivery", charge: homeCharge },
@@ -558,7 +560,7 @@ export default function ProductDetailsClient({
                       <p key={label} className="flex justify-between gap-4 py-0.5">
                         <span>{label}</span>
                         <span className={`font-semibold ${charge === 0 ? "text-emerald-600" : "text-[#1a1a1a]"}`}>
-                          {charge === 0 ? "Free" : `${product.currency} ${charge.toFixed(0)}`}
+                          {charge === 0 ? "Free" : taka(charge)}
                         </span>
                       </p>
                     ))}
@@ -572,16 +574,16 @@ export default function ProductDetailsClient({
                 {!currentUserId ? (
                   <Link
                     href="/email"
-                    className="w-full text-center block text-xs bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] transition-all py-3 text-white font-bold rounded-2xl cursor-pointer shadow-xs"
+                    className="w-full text-center block text-xs bg-brand border border-brand hover:bg-white hover:text-brand transition-all py-3.5 !text-base leading-none text-white font-bold rounded-lg cursor-pointer shadow-xs"
                   >
-                    Sign in to Purchase
+                    Sign in to buy
                   </Link>
                 ) : (
                   <button
                     onClick={() => setIsPurchaseModalOpen(true)}
-                    className="w-full text-center text-xs bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] transition-all py-3 text-white font-bold rounded-2xl cursor-pointer shadow-xs"
+                    className="w-full text-center text-xs bg-brand border border-brand hover:bg-white hover:text-brand transition-all py-3.5 !text-base leading-none text-white font-bold rounded-lg cursor-pointer shadow-xs"
                   >
-                    Purchase Product
+                    Buy now
                   </button>
                 )}
               </div>
@@ -591,14 +593,14 @@ export default function ProductDetailsClient({
           </div>
 
           {/* TABS CONTAINER */}
-          <div className="bg-white border border-[#e8e8e8] rounded-3xl overflow-hidden shadow-xs flex flex-col">
+          <div className="bg-white border border-line rounded-3xl overflow-hidden shadow-xs flex flex-col">
             
             {/* Tabs Header */}
-            <div className="flex bg-[#fafafa] border-b border-[#e8e8e8] px-6 py-3.5 gap-6 text-xs font-semibold shrink-0">
+            <div className="flex bg-[#fafafa] border-b border-line px-6 py-3.5 gap-6 text-xs font-semibold shrink-0">
               <button
                 onClick={() => setActiveTab("comments")}
                 className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "comments" ? "border-[#BA5B55] text-[#BA5B55] font-bold" : "border-transparent text-[#787878] hover:text-[#BA5B55]"
+                  activeTab === "comments" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
                 }`}
               >
                 Comments
@@ -606,7 +608,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={() => setActiveTab("reviews")}
                 className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "reviews" ? "border-[#BA5B55] text-[#BA5B55] font-bold" : "border-transparent text-[#787878] hover:text-[#BA5B55]"
+                  activeTab === "reviews" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
                 }`}
               >
                 Reviews ({reviews.length})
@@ -614,10 +616,10 @@ export default function ProductDetailsClient({
               <button
                 onClick={() => setActiveTab("ratings")}
                 className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "ratings" ? "border-[#BA5B55] text-[#BA5B55] font-bold" : "border-transparent text-[#787878] hover:text-[#BA5B55]"
+                  activeTab === "ratings" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
                 }`}
               >
-                Ratings &amp; Average
+                Ratings
               </button>
             </div>
 
@@ -636,25 +638,25 @@ export default function ProductDetailsClient({
               {activeTab === "reviews" && (
                 <div className="flex flex-col gap-4">
                   {loadingReviews ? (
-                    <div className="text-center py-6 text-xs text-gray-400">Loading reviews...</div>
+                    <div className="text-center py-6 text-xs text-muted">Loading reviews...</div>
                   ) : reviews.length > 0 ? (
-                    <div className="flex flex-col gap-4 divide-y divide-gray-150">
+                    <div className="flex flex-col gap-4 divide-y divide-line">
                       {reviews.map((r) => (
                         <div key={r.review_uid} className="pt-4 first:pt-0 flex flex-col gap-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[#e8e8e8] bg-[#fafafa]">
+                              <div className="relative w-8 h-8 rounded-full overflow-hidden border border-line bg-[#fafafa]">
                                 {r.profile_photo_url ? (
                                   <Image src={r.profile_photo_url} alt="" fill className="object-cover" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-[#BA5B55] font-bold text-xs uppercase bg-[#BA5B55]/5">
-                                    {r.username.slice(0, 2)}
+                                  <div className="w-full h-full flex items-center justify-center text-brand font-bold text-xs uppercase bg-brand/5">
+                                    {r.username.slice(0, 2).toUpperCase()}
                                   </div>
                                 )}
                               </div>
                               <div>
                                 <p className="text-xs font-bold text-[#1a1a1a]">{r.username}</p>
-                                <p className="text-[10px] text-gray-400 font-light">{new Date(r.created_at).toLocaleDateString()}</p>
+                                <p className="text-2xs text-muted font-normal">{new Date(r.created_at).toLocaleDateString()}</p>
                               </div>
                             </div>
                             
@@ -677,7 +679,7 @@ export default function ProductDetailsClient({
                           </div>
                           
                           {r.review_text && (
-                            <p className="text-xs text-[#555] font-light leading-relaxed whitespace-pre-wrap pl-10">
+                            <p className="text-xs text-[#555] font-normal leading-relaxed whitespace-pre-wrap pl-10">
                               {r.review_text}
                             </p>
                           )}
@@ -685,7 +687,7 @@ export default function ProductDetailsClient({
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-12 text-xs text-gray-400 font-light">
+                    <div className="text-center py-12 text-xs text-muted font-normal">
                       No customer reviews yet. Be the first to buy and leave a review!
                     </div>
                   )}
@@ -695,9 +697,9 @@ export default function ProductDetailsClient({
               {activeTab === "ratings" && (
                 <div className="flex flex-col md:flex-row gap-8 items-center py-4">
                   {/* Big Score Card */}
-                  <div className="flex flex-col items-center justify-center text-center p-6 border border-gray-100 bg-[#fafafa]/50 rounded-2xl shrink-0 w-full md:w-44 shadow-2xs">
-                    <span className="text-4xl font-extrabold text-[#BA5B55] leading-none">
-                      {product.avg_rating ? Number(product.avg_rating).toFixed(1) : "0.0"}
+                  <div className="flex flex-col items-center justify-center text-center p-6 border border-line bg-[#fafafa]/50 rounded-2xl shrink-0 w-full md:w-44 shadow-2xs">
+                    <span className="text-4xl font-bold text-brand leading-none">
+                      {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "0.0"}
                     </span>
                     <div className="flex gap-0.5 text-amber-400 mt-2">
                       {Array.from({ length: 5 }).map((_, starIdx) => {
@@ -717,10 +719,10 @@ export default function ProductDetailsClient({
                         );
                       })}
                     </div>
-                    <span className="text-[10px] text-gray-400 font-light mt-3 block">
+                    <span className="text-2xs text-muted font-normal mt-3 block">
                       Based on {reviews.length} reviews
                     </span>
-                    <span className="text-[10px] text-[#BA5B55] font-bold mt-1.5 block">
+                    <span className="text-2xs text-brand font-bold mt-1.5 block">
                       {product.sold_count} units sold
                     </span>
                   </div>
@@ -733,7 +735,7 @@ export default function ProductDetailsClient({
                       const percent = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
                       
                       return (
-                        <div key={idx} className="flex items-center gap-3 text-xs text-[#555] font-light">
+                        <div key={idx} className="flex items-center gap-3 text-xs text-[#555] font-normal">
                           <span className="w-12 text-right">{starNum} Star</span>
                           <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div
@@ -758,27 +760,27 @@ export default function ProductDetailsClient({
         <div className="lg:col-span-1 flex flex-col gap-6">
           
           {/* Shop Card */}
-          <div className="bg-white border border-[#e8e8e8] rounded-3xl p-5 shadow-xs flex flex-col gap-4">
-            <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider">Merchant Partner</h3>
+          <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-4">
+            <h3 className="text-xs font-bold text-brand">Sold by</h3>
             
             <div className="flex items-center gap-3">
               <Link href={`/shop/${product.shop_uid}`}>
-                <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#e8e8e8] bg-[#fafafa] flex items-center justify-center shrink-0 shadow-3xs">
+                <div className="relative w-12 h-12 rounded-full overflow-hidden border border-line bg-[#fafafa] flex items-center justify-center shrink-0 shadow-xs">
                   {product.shop_profile_photo_url ? (
                     <Image src={product.shop_profile_photo_url} alt={product.shop_name} fill className="object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#BA5B55] font-bold text-sm uppercase">
-                      {product.shop_name.slice(0, 2)}
+                    <div className="w-full h-full flex items-center justify-center text-brand font-bold text-sm uppercase">
+                      {product.shop_name.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                 </div>
               </Link>
               
               <div className="min-w-0">
-                <Link href={`/shop/${product.shop_uid}`} className="text-sm font-bold text-[#1a1a1a] hover:text-[#BA5B55] transition-colors truncate block leading-tight">
+                <Link href={`/shop/${product.shop_uid}`} className="text-sm font-bold text-[#1a1a1a] hover:text-brand transition-colors truncate block leading-tight">
                   {product.shop_name}
                 </Link>
-                <span className="text-[10px] text-[#787878] leading-none block mt-1.5">
+                <span className="text-2xs text-muted leading-none block mt-1.5">
                   {product.shop_university_name || product.shop_location}
                 </span>
               </div>
@@ -790,8 +792,8 @@ export default function ProductDetailsClient({
                 onClick={handleFollow}
                 className={`flex-1 text-center py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                   isFollowing
-                    ? "bg-[#BA5B55] text-white border-[#BA5B55]"
-                    : "border-gray-200 text-[#555] hover:border-[#BA5B55] hover:text-[#BA5B55]"
+                    ? "bg-brand text-white border-brand"
+                    : "border-line text-[#555] hover:border-brand hover:text-brand"
                 }`}
               >
                 {isFollowing ? "Following" : "Follow Shop"}
@@ -808,20 +810,20 @@ export default function ProductDetailsClient({
           </div>
 
           {/* More products list */}
-          <div className="bg-white border border-[#e8e8e8] rounded-3xl p-5 shadow-xs flex flex-col gap-4">
-            <h3 className="text-xs font-bold text-[#1a1a1a] uppercase tracking-wider">More from this shop</h3>
+          <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-4">
+            <h3 className="text-xs font-bold text-[#1a1a1a]">More from this shop</h3>
             
             {loadingMoreProducts ? (
-              <div className="text-center py-6 text-xs text-gray-400">Loading products...</div>
+              <div className="text-center py-6 text-xs text-muted">Loading products...</div>
             ) : moreProducts.length > 0 ? (
               <div className="flex flex-col gap-3">
                 {moreProducts.map((p) => (
                   <Link
                     key={p.product_uid}
                     href={`/product/${p.product_uid}`}
-                    className="flex items-center gap-3 p-2 rounded-2xl border border-gray-50 hover:border-[#BA5B55]/20 hover:bg-[#fafafa]/50 transition-all"
+                    className="flex items-center gap-3 p-2 rounded-2xl border border-line hover:border-brand/20 hover:bg-[#fafafa]/50 transition-all"
                   >
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-50 border border-gray-100 shrink-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-50 border border-line shrink-0">
                       {p.image_url ? (
                         <Image src={p.image_url} alt="" fill className="object-cover" />
                       ) : (
@@ -836,13 +838,13 @@ export default function ProductDetailsClient({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-xs font-bold text-[#1a1a1a] truncate leading-none">{p.title}</h4>
-                      <p className="text-xs font-semibold text-[#BA5B55] mt-1.5">৳{Number(p.price).toFixed(0)}</p>
+                      <p className="text-xs font-semibold text-brand mt-1.5">{taka(p.price)}</p>
                     </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-6 text-xs text-gray-400 font-light">
+              <div className="text-center py-6 text-xs text-muted font-normal">
                 No other products found.
               </div>
             )}
@@ -856,17 +858,17 @@ export default function ProductDetailsClient({
       {isPurchaseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/55 backdrop-blur-xs" onClick={() => setIsPurchaseModalOpen(false)} />
-          <div className="relative z-10 bg-[#fcfcfd] border border-[#eadfdb] max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh] rounded-none shadow-none">
+          <div className="relative z-10 bg-[#fcfcfd] border border-line max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh] rounded-lg shadow-none">
             
             {/* Modal Header */}
-            <div className="w-full px-5 py-4 border-b border-[#eadfdb] flex items-center justify-between bg-[#fcfbfa] shrink-0">
+            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-[#fcfbfa] shrink-0">
               <div>
-                <p className="text-[10px] font-bold text-[#BA5B55] uppercase tracking-wider">Purchase request</p>
+                <p className="text-2xs font-bold text-brand">New order</p>
                 <h3 className="text-sm font-bold text-[#1a1a1a] mt-0.5">Order from {product.shop_name}</h3>
               </div>
               <button
                 onClick={() => setIsPurchaseModalOpen(false)}
-                className="text-gray-400 hover:text-[#BA5B55] outline-none"
+                className="text-muted hover:text-brand outline-none"
               >
                 <X size={18} />
               </button>
@@ -876,9 +878,9 @@ export default function ProductDetailsClient({
             <form onSubmit={handleConfirmPurchase} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 custom-scrollbar text-xs">
               
               {/* Product and Quantity Selector */}
-              <div className="flex items-center justify-between p-3 border border-[#eadfdb] bg-white rounded-none">
+              <div className="flex items-center justify-between p-3 border border-line bg-white rounded-lg">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-12 h-12 rounded-none overflow-hidden bg-white border border-[#eadfdb] shrink-0">
+                  <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-line shrink-0">
                     {allImages[0] ? (
                       <Image src={allImages[0]} alt="" fill className="object-cover" />
                     ) : (
@@ -889,15 +891,15 @@ export default function ProductDetailsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-[#1a1a1a] truncate leading-none">{product.title}</p>
-                    <p className="text-[#BA5B55] font-bold mt-1.5">৳{discountedPrice.toFixed(0)}</p>
+                    <p className="text-brand font-bold mt-1.5">{taka(discountedPrice)}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center border border-[#eadfdb] bg-white rounded-none">
+                <div className="flex items-center border border-line bg-white rounded-lg">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-r border-[#eadfdb] select-none cursor-pointer rounded-none bg-white"
+                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-r border-line select-none cursor-pointer rounded-lg bg-white"
                   >
                     -
                   </button>
@@ -905,7 +907,7 @@ export default function ProductDetailsClient({
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => q + 1)}
-                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-l border-[#eadfdb] select-none cursor-pointer rounded-none bg-white"
+                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-l border-line select-none cursor-pointer rounded-lg bg-white"
                   >
                     +
                   </button>
@@ -915,11 +917,11 @@ export default function ProductDetailsClient({
               {/* Variants / Product options */}
               {parsedVariants && parsedVariants.length > 0 && (
                 <div className="flex flex-col gap-3 py-1">
-                  <h4 className="font-bold text-[#1a1a1a] uppercase tracking-wider">Select Options</h4>
+                  <h4 className="font-bold text-[#1a1a1a]">Select Options</h4>
                   <div className="flex flex-col gap-3">
                     {parsedVariants.map((v: any, idx: number) => (
                       <div key={idx} className="flex flex-col gap-1.5">
-                        <span className="text-[11px] font-semibold text-[#787878]">{v.name}:</span>
+                        <span className="text-2xs font-semibold text-muted">{v.name}:</span>
                         <div className="flex flex-wrap gap-2">
                           {v.options && Array.isArray(v.options) && v.options.map((opt: string, oIdx: number) => {
                             const isSelected = selectedVariants[v.name] === opt;
@@ -928,10 +930,10 @@ export default function ProductDetailsClient({
                                 key={oIdx}
                                 type="button"
                                 onClick={() => setSelectedVariants((prev) => ({ ...prev, [v.name]: opt }))}
-                                className={`px-3 py-1.5 border font-medium transition-all cursor-pointer rounded-none ${
+                                className={`px-3 py-1.5 border font-medium transition-all cursor-pointer rounded-lg ${
                                   isSelected
-                                    ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
-                                    : "border-[#eadfdb] hover:border-gray-300 bg-white text-gray-700"
+                                    ? "border-brand bg-brand/5 text-brand"
+                                    : "border-line hover:border-gray-300 bg-white text-gray-700"
                                 }`}
                               >
                                 {opt}
@@ -947,7 +949,7 @@ export default function ProductDetailsClient({
 
               {/* Shipping parameters info */}
               <div className="flex flex-col gap-3 mt-1">
-                <h4 className="font-bold text-[#1a1a1a] uppercase tracking-wider">Shipping Details</h4>
+                <h4 className="font-bold text-[#1a1a1a]">Shipping Details</h4>
 
                 <div className="grid grid-cols-2 gap-3">
                   {([
@@ -961,79 +963,79 @@ export default function ProductDetailsClient({
                       onClick={() => setDeliveryType(choice.type)}
                       className={`border px-3 py-2.5 text-left cursor-pointer ${
                         deliveryType === choice.type
-                          ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
-                          : "border-[#eadfdb] text-[#1a1a1a]"
+                          ? "border-brand bg-brand/5 text-brand"
+                          : "border-line text-[#1a1a1a]"
                       }`}
                     >
                       <span className="block font-bold">{choice.label}</span>
-                      <span className="block text-[11px]">{choice.charge === 0 ? "Free" : `৳${choice.charge.toFixed(0)}`}</span>
+                      <span className="block text-2xs">{choice.charge === 0 ? "Free" : taka(choice.charge)}</span>
                     </button>
                   ))}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#787878]">Customer Name</label>
+                    <label className="text-2xs font-semibold text-muted">Customer Name</label>
                     <input
                       type="text"
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full border border-[#eadfdb] rounded-none px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+                      className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#787878]">Customer Phone</label>
+                    <label className="text-2xs font-semibold text-muted">Customer Phone</label>
                     <input
                       type="text"
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full border border-[#eadfdb] rounded-none px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+                      className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#787878]">Email address</label>
+                  <label className="text-2xs font-semibold text-muted">Email address</label>
                   <input
                     type="email"
                     required
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full border border-[#eadfdb] rounded-none px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#787878]">Delivery Address</label>
+                  <label className="text-2xs font-semibold text-muted">Delivery Address</label>
                   <textarea
                     rows={2}
                     required
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    className="w-full border border-[#eadfdb] rounded-none px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a] resize-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a] resize-none"
                     placeholder="Dorm building, room number, university street..."
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#787878]">Note for seller (optional)</label>
+                  <label className="text-2xs font-semibold text-muted">Note for seller (optional)</label>
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="e.g. Please wrap carefully..."
-                    className="w-full border border-[#eadfdb] rounded-none px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                   />
                 </div>
               </div>
 
               {/* Payment method selection */}
-              <div className="flex flex-col gap-2 border-t border-gray-100 pt-4 mt-2">
-                <h4 className="font-bold text-[#1a1a1a] uppercase tracking-wider">Payment Method</h4>
-                <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
-                  <div className="p-3 border border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55] rounded-none flex flex-col items-center justify-center gap-1 cursor-default">
+              <div className="flex flex-col gap-2 border-t border-line pt-4 mt-2">
+                <h4 className="font-bold text-[#1a1a1a]">Payment Method</h4>
+                <div className="grid grid-cols-3 gap-2 text-center text-2xs font-bold">
+                  <div className="p-3 border border-brand bg-brand/5 text-brand rounded-lg flex flex-col items-center justify-center gap-1 cursor-default">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="2" y="5" width="20" height="14" rx="2" />
                       <line x1="2" y1="10" x2="22" y2="10" />
@@ -1041,13 +1043,13 @@ export default function ProductDetailsClient({
                     <span>COD (Cash)</span>
                   </div>
                   
-                  <div className="p-3 border border-[#eadfdb] bg-gray-50 text-gray-400 rounded-none flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
-                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-[8px] text-white">b</span>
+                  <div className="p-3 border border-line bg-gray-50 text-muted rounded-lg flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
+                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-2xs text-white">b</span>
                     <span>bKash</span>
                   </div>
 
-                  <div className="p-3 border border-[#eadfdb] bg-gray-50 text-gray-400 rounded-none flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
-                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-[8px] text-white">n</span>
+                  <div className="p-3 border border-line bg-gray-50 text-muted rounded-lg flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
+                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-2xs text-white">n</span>
                     <span>Nagad</span>
                   </div>
                 </div>
@@ -1056,21 +1058,21 @@ export default function ProductDetailsClient({
             </form>
 
             {/* Modal Actions */}
-            <div className="w-full border-t border-[#eadfdb] px-6 py-4 flex flex-col gap-3 bg-[#fcfbfa] shrink-0">
-              <div className="flex flex-col gap-1.5 text-xs text-gray-500 font-light px-1">
+            <div className="w-full border-t border-line px-6 py-4 flex flex-col gap-3 bg-[#fcfbfa] shrink-0">
+              <div className="flex flex-col gap-1.5 text-xs text-muted font-normal px-1">
                 <div className="flex justify-between">
                   <span>Subtotal ({quantity} unit{quantity > 1 ? "s" : ""})</span>
-                  <span className="font-semibold text-[#1a1a1a]">৳{(discountedPrice * quantity).toFixed(0)}</span>
+                  <span className="font-semibold text-[#1a1a1a]">{taka(discountedPrice * quantity)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Delivery Charge</span>
                   <span className="font-semibold text-[#1a1a1a]">
-                    ৳{Number(deliveryCharge).toFixed(0)}
+                    {taka(deliveryCharge)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-dashed border-gray-200 pt-2 text-sm font-bold text-[#1a1a1a]">
+                <div className="flex justify-between border-t border-dashed border-line pt-2 text-sm font-bold text-[#1a1a1a]">
                   <span>Total cost</span>
-                  <span className="text-[#BA5B55]">৳{Number(totalCost).toFixed(0)}</span>
+                  <span className="text-brand">{taka(totalCost)}</span>
                 </div>
               </div>
 
@@ -1078,7 +1080,7 @@ export default function ProductDetailsClient({
                 <button
                   type="button"
                   onClick={() => setIsPurchaseModalOpen(false)}
-                  className="px-4 py-2 border border-[#eadfdb] hover:bg-gray-50 text-xs font-semibold text-gray-500 rounded-none cursor-pointer bg-white"
+                  className="px-4 py-2 border border-line hover:bg-gray-50 text-xs font-semibold text-muted rounded-lg cursor-pointer bg-white"
                 >
                   Cancel
                 </button>
@@ -1086,9 +1088,9 @@ export default function ProductDetailsClient({
                   type="button"
                   onClick={handleConfirmPurchase}
                   disabled={submittingOrder}
-                  className="px-5 py-2 bg-[#BA5B55] hover:bg-[#a34e48] disabled:opacity-50 text-white text-xs font-bold rounded-none cursor-pointer transition-colors"
+                  className="px-5 py-2 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors"
                 >
-                  {submittingOrder ? "Placing Order..." : "Confirm Purchase"}
+                  {submittingOrder ? "Placing Order..." : "Place order"}
                 </button>
               </div>
             </div>

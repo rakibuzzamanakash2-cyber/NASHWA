@@ -1,6 +1,7 @@
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
+import PageShell from "@/components/PageShell";
 import SavedPostsClient from "./SavedPostsClient";
 
 export const dynamic = "force-dynamic";
@@ -55,20 +56,13 @@ export default async function SavedPostsPage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f2f4f7] px-4 py-6 custom-scrollbar min-h-full">
-      <div className="max-w-xl mx-auto mb-6 flex flex-col gap-1.5 text-center">
-        <h1 className="text-xl font-extrabold text-[#1a1a1a]">Saved Posts</h1>
-        <p className="text-xs text-gray-500">
-          Your bookmarked campus products and student entrepreneur postings
-        </p>
-      </div>
-
+    <PageShell narrow title="Saved posts">
       <SavedPostsClient
         initialProducts={savedProducts}
         currentUserId={user.uid}
         initialFollowedShops={userFollowedShops}
         initialReactedProducts={userReactedProducts}
       />
-    </div>
+    </PageShell>
   );
 }

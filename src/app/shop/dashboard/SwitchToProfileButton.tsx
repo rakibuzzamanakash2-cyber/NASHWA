@@ -60,9 +60,9 @@ const SwitchToProfileButton = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Switch account"
-        className="flex items-center gap-2 px-3 py-1.5 bg-[#BA5B55]/10 hover:bg-[#BA5B55]/20 text-[#BA5B55] border border-[#BA5B55]/30 text-sm font-medium rounded transition-colors cursor-pointer outline-none shadow-xs"
+        className="flex items-center gap-2 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 text-sm font-medium rounded transition-colors cursor-pointer outline-none shadow-xs"
       >
-        <div className="w-5 h-5 bg-[#BA5B55] text-white text-xs font-bold rounded-full flex justify-center items-center">
+        <div className="w-5 h-5 bg-brand text-white text-xs font-bold rounded-full flex justify-center items-center">
           <p className="leading-none mb-0.5">
             {user?.username?.charAt(0).toUpperCase() || "U"}
           </p>
@@ -71,8 +71,8 @@ const SwitchToProfileButton = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-11 w-56 bg-white border border-[#e5e5e5] shadow-lg rounded p-2 flex flex-col gap-1 z-50 animate-fadeIn text-[#333]">
-          <div className="text-[10px] font-bold text-[#888] px-2 py-1 uppercase tracking-wider border-b border-[#f0f0f0] mb-1">
+        <div className="absolute right-0 top-11 w-56 bg-white border border-line shadow-lg rounded p-2 flex flex-col gap-1 z-50 animate-fadeIn text-[#333]">
+          <div className="text-2xs font-bold text-muted px-2 py-1 border-b border-line mb-1">
             Quick Switch
           </div>
           <button
@@ -86,7 +86,7 @@ const SwitchToProfileButton = () => {
             }}
             disabled={isPending}
             className={`flex items-center gap-2 px-3 py-2 text-xs rounded transition-colors text-left w-full cursor-pointer ${
-              !activeShop ? "bg-[#BA5B55]/10 text-[#BA5B55] font-semibold" : "text-[#333] hover:bg-[#f9f9f9]"
+              !activeShop ? "bg-brand/10 text-brand font-semibold" : "text-[#333] hover:bg-[#f9f9f9]"
             }`}
           >
             <User size={16} stroke={1.5} />
@@ -108,7 +108,7 @@ const SwitchToProfileButton = () => {
                 }}
                 disabled={isPending}
                 className={`flex items-center gap-2 px-3 py-2 text-xs rounded transition-colors text-left w-full cursor-pointer ${
-                  isCurrentShop ? "bg-[#BA5B55]/10 text-[#BA5B55] font-semibold" : "text-[#333] hover:bg-[#f9f9f9]"
+                  isCurrentShop ? "bg-brand/10 text-brand font-semibold" : "text-[#333] hover:bg-[#f9f9f9]"
                 }`}
               >
                 <Store size={16} stroke={1.5} />

@@ -15,14 +15,14 @@ const Change = async () => {
 
   return (
     <div className="min-w-full flex justify-center">
-      <div className="bg-white mt-12 flex flex-col p-6 gap-4 w-full max-w-md border border-gray-100 shadow-sm">
+      <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">Enter your new password</p>
         <ChangePass
           email={payload.email as string}
           uid={payload.uid as string}
         />
-        <p className="text-xs text-[#787878] text-center">
+        <p className="text-xs text-muted text-center">
           Note : You will be logged out from all the devices.
         </p>
       </div>

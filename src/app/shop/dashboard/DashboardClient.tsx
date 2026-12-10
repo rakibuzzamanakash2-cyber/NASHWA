@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState, useTransition, useEffect, useRef, ChangeEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -690,14 +692,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
   return (
     <>
-    <div className="flex h-full w-full bg-[#fbfbfb] text-[#1a1a1a] overflow-y-auto justify-center px-1 py-1 md:px-4 md:py-6 custom-scrollbar">
+    <div className="flex h-full w-full text-[#1a1a1a] overflow-y-auto justify-center px-1 py-1 md:px-4 md:py-6 custom-scrollbar">
       <div className="w-full h-fit max-w-6xl grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6 items-start">
         
         {/* Left Column (Profile info & quick actions) */}
         <div className="order-last lg:order-none lg:col-span-1 min-w-0 flex flex-col gap-5 shrink-0">
           
           {/* Cover & Profile Branding */}
-          <div className="bg-white border border-[#e2e2e2] rounded-3xl overflow-hidden shadow-xs relative">
+          <div className="bg-white border border-line rounded-3xl overflow-hidden shadow-xs relative">
             <div className="relative h-28 w-full bg-[#f3f4f6] group">
               {shop.cover_photo_url ? (
                 <>
@@ -716,7 +718,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               ) : (
                 <div
                   onClick={() => coverInputRef.current?.click()}
-                  className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#fcf7f6] to-[#f4ece9] text-[#BA5B55] text-[10px] font-semibold uppercase tracking-wider cursor-pointer hover:bg-[#BA5B55]/5 transition-colors"
+                  className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#fcf7f6] to-[#f4ece9] text-brand text-2xs font-semibold cursor-pointer hover:bg-brand/5 transition-colors"
                 >
                   <PlusCircle size={18} className="mb-1" />
                   Add Cover Photo
@@ -724,7 +726,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               )}
               {isCoverUploading && (
                 <div className="absolute inset-0 bg-white/70 flex items-center justify-center backdrop-blur-xs">
-                  <div className="w-6 h-6 border-2 border-[#BA5B55] border-t-transparent rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin" />
                 </div>
               )}
             </div>
@@ -739,7 +741,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         setLightboxSrc(shop.profile_photo_url!);
                         setLightboxType("profile");
                       }}
-                      className="absolute inset-0 bg-black/40 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-[10px] font-medium"
+                      className="absolute inset-0 bg-black/40 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-2xs font-medium"
                     >
                       <Eye size={16} className="mb-0.5" />
                       View Photo
@@ -748,7 +750,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 ) : (
                   <div
                     onClick={() => profileInputRef.current?.click()}
-                    className="flex h-full w-full items-center justify-center bg-gray-100 text-[#BA5B55] text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-black/5"
+                    className="flex h-full w-full items-center justify-center bg-gray-100 text-brand text-2xs font-bold cursor-pointer hover:bg-black/5"
                   >
                     <Plus size={14} />
                     Add Photo
@@ -756,43 +758,43 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 )}
                 {isProfileUploading && (
                   <div className="absolute inset-0 bg-white/70 rounded-full flex items-center justify-center backdrop-blur-xs">
-                    <div className="w-5 h-5 border-2 border-[#BA5B55] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
               </div>
               <h2 className="text-base font-bold text-[#1a1a1a] mt-3 leading-none">{shop.shop_name}</h2>
-              <span className="text-[10px] text-[#787878] uppercase tracking-wider font-semibold mt-1.5">Shop Admin</span>
+              <span className="text-2xs text-muted font-semibold mt-1.5">Shop Admin</span>
             </div>
             <input ref={coverInputRef} type="file" accept="image/*" onChange={(e) => handlePhotoSelected(e, "cover")} className="hidden" />
             <input ref={profileInputRef} type="file" accept="image/*" onChange={(e) => handlePhotoSelected(e, "profile")} className="hidden" />
           </div>
 
-          <div className="bg-white border border-[#e2e2e2] rounded-3xl p-4 shadow-xs flex flex-col gap-2">
-            <button onClick={() => setIsAddProductOpen(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"><PlusCircle size={16} /> Add Post</button>
-            <button onClick={() => setIsEditingBio(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"><EditOne size={16} /> Add/Edit Bio</button>
-            <button onClick={() => setIsEditingInfo(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"><Cog size={16} /> Edit Info</button>
-            <button onClick={() => setActiveTab("notifications")} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"><Bell size={16} /> Notifications</button>
+          <div className="bg-white border border-line rounded-3xl p-4 shadow-xs flex flex-col gap-2">
+            <button onClick={() => setIsAddProductOpen(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-brand/5 hover:text-brand"><PlusCircle size={16} /> Add Post</button>
+            <button onClick={() => setIsEditingBio(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-brand/5 hover:text-brand"><EditOne size={16} /> Add/Edit Bio</button>
+            <button onClick={() => setIsEditingInfo(true)} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-brand/5 hover:text-brand"><Cog size={16} /> Edit Info</button>
+            <button onClick={() => setActiveTab("notifications")} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-brand/5 hover:text-brand"><Bell size={16} /> Notifications</button>
             <button onClick={() => {
                 const url = `${window.location.origin}/shop/${shop.shop_uid}`;
                 navigator.clipboard.writeText(url).then(() => addToast("Link copied!", "success"));
-            }} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"><Store size={16} /> Share Shop</button>
+            }} className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-left cursor-pointer text-[#4f4f4f] hover:bg-brand/5 hover:text-brand"><Store size={16} /> Share Shop</button>
           </div>
 
-          <button onClick={handleSwitchToCustomer} disabled={isPending} className="flex items-center justify-center gap-2 w-full px-4 py-3 border border-[#e2e2e2] hover:border-[#BA5B55] hover:text-[#BA5B55] text-xs font-semibold text-[#4f4f4f] transition-all bg-white rounded-2xl shadow-sm cursor-pointer disabled:opacity-50">
+          <button onClick={handleSwitchToCustomer} disabled={isPending} className="flex items-center justify-center gap-2 w-full px-4 py-3 border border-line hover:border-brand hover:text-brand text-xs font-semibold text-[#4f4f4f] transition-all bg-white rounded-2xl shadow-sm cursor-pointer disabled:opacity-50">
             <Refresh size={14} /> Switch to Customer
           </button>
         </div>
 
         {/* Right Column */}
-        <div className="lg:col-span-3 min-w-0 flex flex-col bg-white border border-[#e2e2e2] rounded-2xl md:rounded-3xl overflow-hidden shadow-xs">
+        <div className="lg:col-span-3 min-w-0 flex flex-col bg-white border border-line rounded-2xl md:rounded-3xl overflow-hidden shadow-xs">
           
-          <div className="flex justify-between items-center bg-[#fafafa] border-b border-[#e2e2e2] py-3 px-3 md:px-5 shrink-0">
+          <div className="flex justify-between items-center bg-[#fafafa] border-b border-line py-3 px-3 md:px-5 shrink-0">
             <div className="flex gap-5 md:gap-6 items-center text-xs whitespace-nowrap overflow-x-auto custom-scrollbar">
-              <button onClick={() => setActiveTab("posts")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "posts" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><Package size={16} /> My Posts</button>
-              <button onClick={() => setActiveTab("orders")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "orders" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><ListCheck size={16} /> Orders</button>
-              <button onClick={() => setActiveTab("events")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "events" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><CalendarArrowDown size={16} /> Feasts & Events</button>
-              <button onClick={() => setActiveTab("messages")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "messages" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><ChatMessages size={16} /> Messages</button>
-              <button onClick={() => setActiveTab("settings")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "settings" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><Cog size={16} /> Account Settings</button>
+              <button onClick={() => setActiveTab("posts")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "posts" ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"}`}><Package size={16} /> My Posts</button>
+              <button onClick={() => setActiveTab("orders")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "orders" ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"}`}><ListCheck size={16} /> Orders</button>
+              <button onClick={() => setActiveTab("events")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "events" ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"}`}><CalendarArrowDown size={16} /> Feasts & Events</button>
+              <button onClick={() => setActiveTab("messages")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "messages" ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"}`}><ChatMessages size={16} /> Messages</button>
+              <button onClick={() => setActiveTab("settings")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "settings" ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"}`}><Cog size={16} /> Account Settings</button>
             </div>
           </div>
 
@@ -804,7 +806,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 <span className="text-lg">⚠️</span>
                 <div>
                   <p className="font-bold text-red-950">Shop Suspended due to Overdue Debt</p>
-                  <p className="mt-0.5 text-red-700 font-light">Your shop listings are hidden from customers. Settle your outstanding platform fee debt of ৳{Number(shop.platform_debt || 0).toFixed(2)} to reactivate your store.</p>
+                  <p className="mt-0.5 text-red-700 font-normal">Your shop listings are hidden from customers. Settle your outstanding platform fee debt of {taka(shop.platform_debt)} to reactivate your store.</p>
                 </div>
               </div>
               <button
@@ -822,70 +824,70 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
             <>
               {/* Statistics Overview */}
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6 shrink-0">
-                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
-                  <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
+                <div className="bg-white border border-line p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-col xl:flex-row xl:items-center gap-3">
+                  <div className="p-3 bg-brand/10 rounded-2xl text-brand self-start xl:self-center">
                     <Package size={22} />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#787878] font-semibold uppercase tracking-wider">Total Products</p>
+                    <p className="text-2xs text-muted font-semibold">Total Products</p>
                     <h3 className="text-xl font-bold mt-0.5">{products.length}</h3>
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
-                  <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
+                <div className="bg-white border border-line p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-col xl:flex-row xl:items-center gap-3">
+                  <div className="p-3 bg-brand/10 rounded-2xl text-brand self-start xl:self-center">
                     <ListCheck size={22} />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#787878] font-semibold uppercase tracking-wider">Recent Orders</p>
+                    <p className="text-2xs text-muted font-semibold">Recent Orders</p>
                     <h3 className="text-xl font-bold mt-0.5">{recentOrders.length}</h3>
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
-                  <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
+                <div className="bg-white border border-line p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-col xl:flex-row xl:items-center gap-3">
+                  <div className="p-3 bg-brand/10 rounded-2xl text-brand self-start xl:self-center">
                     <Dollar size={22} />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#787878] font-semibold uppercase tracking-wider">Total Revenue</p>
-                    <h3 className="text-xl font-bold mt-0.5">৳{Number(shop.total_revenue || 0).toFixed(2)}</h3>
+                    <p className="text-2xs text-muted font-semibold">Total Revenue</p>
+                    <h3 className="text-xl font-bold mt-0.5">{taka(shop.total_revenue)}</h3>
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-red-50 text-red-600 rounded-2xl">
+                <div className="bg-white border border-line p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-col gap-3">
+                  <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+                    <div className="p-3 bg-red-50 text-red-600 rounded-2xl self-start xl:self-center">
                       <Dollar size={22} />
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#787878] font-semibold uppercase tracking-wider">Platform Debt</p>
-                      <h3 className="text-xl font-bold mt-0.5">৳{Number(shop.platform_debt || 0).toFixed(2)}</h3>
+                      <p className="text-2xs text-muted font-semibold">Fee to pay</p>
+                      <h3 className="text-xl font-bold mt-0.5">{taka(shop.platform_debt)}</h3>
                     </div>
                   </div>
                   {Number(shop.platform_debt || 0) > 0 && (
                     <button
                       type="button"
                       onClick={() => setIsPayFeeOpen(true)}
-                      className="px-3 py-1.5 bg-[#BA5B55] hover:bg-[#a34e48] disabled:opacity-50 text-white text-[10px] font-bold rounded-xl transition-all cursor-pointer shadow-xs shrink-0"
+                      className="px-3 py-1.5 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-2xs font-bold rounded-xl transition-all cursor-pointer"
                     >
-                      Pay
+                      Pay fee
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Products Feed */}
-              <div className="bg-white border border-[#eadfdb] p-6 rounded-3xl shadow-sm flex flex-col gap-6">
+              {/* Your products */}
+              <div className="bg-white border border-line p-6 rounded-3xl shadow-sm flex flex-col gap-6">
                 <div className="flex items-center justify-between gap-3 border-b border-[#f4ecea] pb-4">
                   <div>
-                    <h3 className="text-base font-bold text-[#1a1a1a]">Products Feed</h3>
-                    <p className="text-xs text-[#787878] mt-0.5">Manage live products and view customer comment sections.</p>
+                    <h3 className="text-base font-bold text-[#1a1a1a]">Your products</h3>
+                    <p className="text-xs text-muted mt-0.5">Edit your products and answer comments.</p>
                   </div>
                   <button
                     onClick={() => setIsAddProductOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] transition-all text-xs font-semibold bg-white rounded-xl shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-line hover:border-brand hover:text-brand transition-all text-xs font-semibold bg-white rounded-xl shadow-sm cursor-pointer"
                   >
-                    <PlusCircle size={15} className="text-[#BA5B55]" />
+                    <PlusCircle size={15} className="text-brand" />
                     <span>Add Product</span>
                   </button>
                 </div>
@@ -893,48 +895,48 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 {products.length > 0 ? (
                   <div className="grid grid-cols-1 gap-6">
                     {products.map((product) => (
-                      <div key={product.product_uid} className="rounded-2xl border border-[#eadfdb] bg-[#fdfdfc] p-5 flex flex-col gap-4 shadow-sm">
+                      <div key={product.product_uid} className="rounded-2xl border border-line bg-[#fdfdfc] p-5 flex flex-col gap-4 shadow-sm">
                         <div className="flex items-start justify-between gap-4">
                           <div className="min-w-0 flex-1">
                             {product.status === "event_pending" ? (
-                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Waiting for event approval</span>
+                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-2xs font-bold px-2 py-0.5 rounded-full">Waiting for event approval</span>
                             ) : product.product_type === "preorder" ? (
-                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Pre-order</span>
+                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-2xs font-bold px-2 py-0.5 rounded-full">Pre-order</span>
                             ) : product.product_type === "event" ? (
-                              <span className="inline-block bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Event product</span>
+                              <span className="inline-block bg-emerald-50 border border-emerald-200 text-emerald-700 text-2xs font-bold px-2 py-0.5 rounded-full">Event product</span>
                             ) : null}
 
                             <h4 className="mt-1 truncate text-lg font-bold text-[#1a1a1a]">{product.title}</h4>
-                            <p className="mt-1 text-xs text-[#4f4f4f] leading-relaxed font-light line-clamp-2">{product.description || "No description added."}</p>
+                            <p className="mt-1 text-xs text-[#4f4f4f] leading-relaxed font-normal line-clamp-2">{product.description || "No description added."}</p>
                           </div>
                           
                           <div className="flex gap-2 shrink-0 flex-wrap">
                             {product.image_urls && product.image_urls.length > 0 ? (
                               product.image_urls.map((url, idx) => (
-                                <div key={idx} className="h-16 w-16 shrink-0 overflow-hidden rounded-none border border-[#eadfdb] bg-white relative">
+                                <div key={idx} className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-white relative">
                                   <Image src={url} alt={`${product.title} - ${idx + 1}`} fill className="object-cover" />
                                 </div>
                               ))
                             ) : product.image_url ? (
-                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-none border border-[#eadfdb] bg-white relative">
+                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-white relative">
                                 <Image src={product.image_url} alt={product.title} fill className="object-cover" />
                               </div>
                             ) : (
-                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-none border border-[#eadfdb] bg-white relative flex items-center justify-center text-gray-300">
+                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-white relative flex items-center justify-center text-gray-300">
                                 <Package size={20} />
                               </div>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#555] font-light">
-                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-[#BA5B55] font-semibold">
-                            {product.currency} {Number(product.price).toFixed(2)}
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#555] font-normal">
+                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-brand font-semibold">
+                            {taka(product.price)}
                           </span>
-                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-[#BA5B55] font-semibold">
+                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-brand font-semibold">
                             {product.reaction_count ?? 0} {product.reaction_count === 1 ? "like" : "likes"}
                           </span>
-                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-[#BA5B55] font-semibold">
+                          <span className="rounded-xl border border-[#efe4e2] bg-[#fdf8f6] px-3 py-1 text-brand font-semibold">
                             {product.comment_count ?? 0} {product.comment_count === 1 ? "comment" : "comments"}
                           </span>
                         </div>
@@ -944,10 +946,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                             <button
                               type="button"
                               onClick={() => setEditingProduct(product)}
-                              className="px-3 py-1.5 text-xs font-semibold border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] rounded-xl transition-all cursor-pointer flex items-center gap-1.5 bg-white"
+                              className="px-3 py-1.5 text-xs font-semibold border border-line hover:border-brand hover:text-brand rounded-xl transition-all cursor-pointer flex items-center gap-1.5 bg-white"
                             >
                               <EditOne size={14} />
-                              <span>Edit Details</span>
+                              <span>Edit</span>
                             </button>
                             <button
                               type="button"
@@ -955,12 +957,12 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                               className="px-3 py-1.5 text-xs font-semibold border border-red-100 text-red-600 hover:bg-red-50 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 bg-white"
                             >
                               <X size={14} />
-                              <span>Delete Post</span>
+                              <span>Delete</span>
                             </button>
                           </div>
                         </div>
 
-                        <div className="mt-2 rounded-2xl border border-[#eadfdb] bg-white p-4">
+                        <div className="mt-2 rounded-2xl border border-line bg-white p-4">
                           <ProductCommentThread
                             productUid={product.product_uid}
                             shopUid={shop.shop_uid}
@@ -972,12 +974,12 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-16 border border-dashed border-[#eadfdb] rounded-2xl bg-[#fafafa]">
+                  <div className="text-center py-16 border border-dashed border-line rounded-2xl bg-[#fafafa]">
                     <Package stroke={1} size={44} className="mx-auto text-gray-300 mb-3" />
-                    <p className="text-sm text-[#787878] font-light">No products listed in your catalog yet.</p>
+                    <p className="text-sm text-muted font-normal">No products listed in your catalog yet.</p>
                     <button
                       onClick={() => setIsAddProductOpen(true)}
-                      className="text-xs text-[#BA5B55] font-semibold hover:underline mt-1"
+                      className="text-xs text-brand font-semibold hover:underline mt-1"
                     >
                       Create your first product listing &rarr;
                     </button>
@@ -989,35 +991,35 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {/* TAB 2: FEASTS & EVENTS */}
           {activeTab === "events" && (
-            <div className="bg-white border border-[#eadfdb] p-6 rounded-3xl shadow-sm flex flex-col gap-6">
+            <div className="bg-white border border-line p-6 rounded-3xl shadow-sm flex flex-col gap-6">
               <div className="flex items-center justify-between gap-3 border-b border-[#f4ecea] pb-4">
                 <div>
-                  <h3 className="text-base font-bold text-[#1a1a1a]">Campus Events Management</h3>
-                  <p className="text-xs text-[#787878] mt-0.5">Advertise winter feasts, student food stalls, and active carnivals.</p>
+                  <h3 className="text-base font-bold text-[#1a1a1a]">Your events</h3>
+                  <p className="text-xs text-muted mt-0.5">Host a feast, food stall or fair and add your products to it.</p>
                 </div>
                 <button
                   onClick={() => setIsAddEventOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] transition-all text-xs font-semibold bg-white rounded-xl shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-line hover:border-brand hover:text-brand transition-all text-xs font-semibold bg-white rounded-xl shadow-sm cursor-pointer"
                 >
-                  <PlusCircle size={15} className="text-[#BA5B55]" />
-                  <span>Schedule Event</span>
+                  <PlusCircle size={15} className="text-brand" />
+                  <span>Add event</span>
                 </button>
               </div>
 
               {loadingEvents ? (
-                <div className="text-center py-12 text-xs text-[#787878] font-light">Loading events...</div>
+                <div className="text-center py-12 text-xs text-muted font-normal">Loading events...</div>
               ) : myEvents.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {myEvents.map((event) => (
                     <div
                       key={event.event_uid}
-                      className="group border border-[#eadfdb] bg-[#fdfdfc] rounded-3xl overflow-hidden shadow-sm flex flex-col"
+                      className="group border border-line bg-[#fdfdfc] rounded-3xl overflow-hidden shadow-sm flex flex-col"
                     >
                       <div className="relative h-40 w-full bg-[#fcf8f6]">
                         {event.image_url ? (
                           <img src={event.image_url} alt={event.title} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[#BA5B55]/40 bg-gradient-to-br from-[#fcf7f6] to-[#f4ecea]">
+                          <div className="flex h-full w-full items-center justify-center text-brand/40 bg-gradient-to-br from-[#fcf7f6] to-[#f4ecea]">
                             <Store size={32} />
                           </div>
                         )}
@@ -1026,12 +1028,12 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
                           <h4 className="font-bold text-base text-[#1a1a1a] line-clamp-1">{event.title}</h4>
-                          <p className="text-xs text-[#787878] mt-1 font-light line-clamp-2">{event.description}</p>
+                          <p className="text-xs text-muted mt-1 font-normal line-clamp-2">{event.description}</p>
                         </div>
 
-                        <div className="border-t border-[#f4ecea] pt-3 flex flex-col gap-1 text-xs text-[#555] font-light">
-                          <div><span className="font-semibold text-[#BA5B55]">Campus:</span> {event.host_name}</div>
-                          <div><span className="font-semibold text-[#BA5B55]">Venue:</span> {event.venue}</div>
+                        <div className="border-t border-[#f4ecea] pt-3 flex flex-col gap-1 text-xs text-[#555] font-normal">
+                          <div><span className="font-semibold text-brand">Campus:</span> {event.host_name}</div>
+                          <div><span className="font-semibold text-brand">Venue:</span> {event.venue}</div>
                         </div>
 
                         <div className="border-t border-[#fcf8f6] pt-3 flex items-center justify-between mt-1">
@@ -1039,7 +1041,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                           <button
                             type="button"
                             onClick={() => handleDeleteEvent(event.event_uid)}
-                            className="px-3.5 py-1.5 border border-[#eadfdb] hover:border-red-500 hover:text-red-500 text-xs font-semibold bg-white rounded-xl shadow-sm transition-all cursor-pointer"
+                            className="px-3.5 py-1.5 border border-line hover:border-red-500 hover:text-red-500 text-xs font-semibold bg-white rounded-xl shadow-sm transition-all cursor-pointer"
                           >
                             Cancel Event
                           </button>
@@ -1049,14 +1051,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 border border-dashed border-[#eadfdb] rounded-2xl bg-[#fafafa]">
+                <div className="text-center py-16 border border-dashed border-line rounded-2xl bg-[#fafafa]">
                   <PlusCircle stroke={1} size={44} className="mx-auto text-gray-300 mb-3" />
-                  <p className="text-sm text-[#787878] font-light">No campus events listed by your shop.</p>
+                  <p className="text-sm text-muted font-normal">You have no events yet.</p>
                   <button
                     onClick={() => setIsAddEventOpen(true)}
-                    className="text-xs text-[#BA5B55] font-semibold hover:underline mt-1"
+                    className="text-xs text-brand font-semibold hover:underline mt-1"
                   >
-                    Schedule your first winter carnival event &rarr;
+                    Add your first event
                   </button>
                 </div>
               )}
@@ -1065,18 +1067,18 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {/* TAB 3: CUSTOMER MESSAGES (DUAL PANE CHAT WINDOW) */}
           {activeTab === "messages" && (
-            <div className="bg-white flex shrink-0 overflow-hidden h-[calc(100dvh-10rem)] md:h-[calc(100dvh-14rem)] rounded-none">
+            <div className="bg-white flex shrink-0 overflow-hidden h-[calc(100dvh-10rem)] md:h-[calc(100dvh-14rem)] rounded-lg">
               
               {/* Left Pane: Customer Threads list */}
-              <div className={`${activeThreadUid ? "hidden md:flex" : "flex"} w-full md:w-64 xl:w-80 md:border-r border-gray-100 flex-col overflow-hidden shrink-0`}>
-                <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+              <div className={`${activeThreadUid ? "hidden md:flex" : "flex"} w-full md:w-64 xl:w-80 md:border-r border-line flex-col overflow-hidden shrink-0`}>
+                <div className="p-4 border-b border-line bg-gray-50/50">
                   <h3 className="font-bold text-sm text-[#1a1a1a]">Conversations</h3>
-                  <p className="text-[11px] text-[#787878] font-light mt-0.5">Direct chat logs from platform customers.</p>
+                  <p className="text-2xs text-muted font-normal mt-0.5">Messages from your customers.</p>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5">
                   {loadingThreads ? (
-                    <div className="text-center py-8 text-xs text-[#787878] font-light">Loading conversations...</div>
+                    <div className="text-center py-8 text-xs text-muted font-normal">Loading conversations...</div>
                   ) : threads.length > 0 ? (
                     threads.map((thread) => {
                       const isActive = activeThreadUid === thread.customer_uid;
@@ -1102,29 +1104,29 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                           }}
                           className={`w-full p-3 text-left flex gap-3 transition-all cursor-pointer border ${
                             isActive
-                              ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
+                              ? "border-brand bg-brand/5 text-brand"
                               : "border-transparent border-b-gray-50 bg-white text-[#1a1a1a] hover:bg-gray-50/30"
                           }`}
                         >
-                          <div className="relative h-10 w-10 rounded-full overflow-hidden border border-gray-100 bg-[#f4ecea] flex items-center justify-center shrink-0">
+                          <div className="relative h-10 w-10 rounded-full overflow-hidden border border-line bg-[#f4ecea] flex items-center justify-center shrink-0">
                             {thread.customer_avatar ? (
                               <img src={thread.customer_avatar} alt={thread.customer_name} className="h-full w-full object-cover" />
                             ) : (
-                              <div className="text-xs uppercase font-bold text-[#BA5B55]">{thread.customer_name.slice(0, 2)}</div>
+                              <div className="text-xs uppercase font-bold text-brand">{thread.customer_name.slice(0, 2).toUpperCase()}</div>
                             )}
                           </div>
                           
                           <div className="min-w-0 flex-1 flex flex-col justify-between">
-                            <div className="flex items-center justify-between gap-1.5 font-sans">
-                              <h4 className={`text-xs truncate ${hasUnread ? "font-extrabold text-[#BA5B55]" : "font-bold"}`}>{thread.customer_name}</h4>
-                              <span className="text-[9px] text-gray-400 font-mono">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <h4 className={`text-xs truncate ${hasUnread ? "font-bold text-brand" : "font-bold"}`}>{thread.customer_name}</h4>
+                              <span className="text-2xs text-muted tabular-nums">
                                 {new Date(thread.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2 mt-0.5 min-w-0">
-                              <p className={`text-[11px] truncate ${hasUnread ? "font-bold text-gray-800" : "text-gray-500 font-light"}`}>{thread.last_message}</p>
+                              <p className={`text-2xs truncate ${hasUnread ? "font-bold text-gray-800" : "text-muted font-normal"}`}>{thread.last_message}</p>
                               {hasUnread && (
-                                <span className="bg-[#BA5B55] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-none min-w-[16px] h-[16px] flex items-center justify-center shrink-0 animate-pulse">
+                                <span className="bg-brand text-white text-2xs font-bold px-1.5 py-0.5 rounded-lg min-w-[16px] h-[16px] flex items-center justify-center shrink-0 animate-pulse">
                                   {thread.unread_count}
                                 </span>
                               )}
@@ -1134,7 +1136,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       );
                     })
                   ) : (
-                    <div className="text-center py-12 text-xs text-[#787878] font-light">
+                    <div className="text-center py-12 text-xs text-muted font-normal">
                       No active customer chat requests yet.
                     </div>
                   )}
@@ -1146,7 +1148,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 {activeThreadUid ? (
                   <>
                     {/* Chat Box Header */}
-                    <div className="px-2 md:px-5 py-3 border-b border-gray-100 bg-white flex items-center gap-3 shrink-0">
+                    <div className="px-2 md:px-5 py-3 border-b border-line bg-white flex items-center gap-3 shrink-0">
                       <button
                         type="button"
                         onClick={() => setActiveThreadUid(null)}
@@ -1155,7 +1157,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       >
                         <ArrowLeft size={20} />
                       </button>
-                      <div className="relative h-9 w-9 rounded-full overflow-hidden border border-gray-100 bg-[#f4ecea] flex items-center justify-center shrink-0">
+                      <div className="relative h-9 w-9 rounded-full overflow-hidden border border-line bg-[#f4ecea] flex items-center justify-center shrink-0">
                         {threads.find(t => t.customer_uid === activeThreadUid)?.customer_avatar ? (
                           <img
                             src={threads.find(t => t.customer_uid === activeThreadUid)?.customer_avatar || ""}
@@ -1163,8 +1165,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="text-xs uppercase font-bold text-[#BA5B55]">
-                            {threads.find(t => t.customer_uid === activeThreadUid)?.customer_name.slice(0, 2)}
+                          <div className="text-xs font-bold text-brand">
+                            {threads.find(t => t.customer_uid === activeThreadUid)?.customer_name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
                       </div>
@@ -1172,7 +1174,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         <h4 className="font-bold text-sm text-[#1a1a1a]">
                           {threads.find(t => t.customer_uid === activeThreadUid)?.customer_name}
                         </h4>
-                        <p className="text-[10px] text-gray-400 font-light">Connected with shop</p>
+                        <p className="text-2xs text-muted font-normal">Customer</p>
                       </div>
                     </div>
 
@@ -1186,7 +1188,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                             className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
                           >
                             <ChatBubble msg={msg} currentUserId={user.uid} isSellerView={true} />
-                            <span className="text-[9px] text-gray-400 mt-1 font-mono px-1">
+                            <span className="text-2xs text-muted mt-1 tabular-nums px-1">
                               {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
                           </div>
@@ -1196,13 +1198,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     </div>
 
                     {/* Chat Reply Form */}
-                    <form onSubmit={handleSendReply} className="p-2 md:p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
+                    <form onSubmit={handleSendReply} className="p-2 md:p-4 border-t border-line bg-white flex gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setIsOrderFormOpen(true)}
                         disabled={liveProducts.length === 0}
                         title={liveProducts.length === 0 ? "Add a product first" : "Send an order form"}
-                        className="h-10 px-3 border border-[#BA5B55] text-[#BA5B55] hover:bg-[#BA5B55] hover:text-white disabled:opacity-40 text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className="h-10 px-3 border border-brand text-brand hover:bg-brand hover:text-white disabled:opacity-40 text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 rounded-lg"
                       >
                         <ListCheck size={16} />
                         <span className="sr-only sm:not-sr-only">Order form</span>
@@ -1211,14 +1213,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         type="text"
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Type reply to customer..."
+                        placeholder="Write a reply"
                         disabled={sendingReply}
-                        className="flex-1 min-w-0 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
+                        className="flex-1 min-w-0 text-xs border border-line rounded-lg px-4 py-2.5 outline-none focus:border-brand transition-all bg-gray-50/50"
                       />
                       <button
                         type="submit"
                         disabled={sendingReply || !replyText.trim()}
-                        className="w-10 h-10 bg-[#BA5B55] hover:bg-[#a34e48] disabled:opacity-40 text-white rounded-none transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                        className="w-10 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white rounded-lg transition-colors flex items-center justify-center cursor-pointer shrink-0"
                         title="Send reply"
                       >
                         <ChevronsRight size={16} />
@@ -1226,10 +1228,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     </form>
                   </>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center text-xs text-[#787878] font-light">
-                    <ChatMessages size={36} className="text-[#BA5B55]/20 mb-2" />
-                    <p className="font-semibold text-sm">Select a Conversation</p>
-                    <p className="text-[11px] text-gray-400 mt-0.5">Pick a customer thread from the left menu to read logs and send replies.</p>
+                  <div className="flex-1 flex flex-col items-center justify-center text-center text-xs text-muted font-normal">
+                    <ChatMessages size={36} className="text-brand/20 mb-2" />
+                    <p className="font-semibold text-sm">Choose a conversation</p>
+                    <p className="text-2xs text-muted mt-0.5">Choose a customer on the left to read and reply.</p>
                   </div>
                 )}
               </div>
@@ -1240,8 +1242,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           {activeTab === "orders" && (
             <div className="flex flex-col gap-4">
               <div className="border-b border-[#f4ecea] pb-4">
-                <h3 className="text-base font-bold text-[#1a1a1a]">Order Requests</h3>
-                <p className="text-xs text-[#787878] mt-0.5">Manage customer purchase orders, delivery statuses, and confirm platform fee parameters.</p>
+                <h3 className="text-base font-bold text-[#1a1a1a]">Orders</h3>
+                <p className="text-xs text-muted mt-0.5">Confirm orders and keep their delivery status up to date.</p>
               </div>
 
               {ordersList.length > 0 ? (
@@ -1258,18 +1260,18 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     return (
                       <div
                         key={order.order_uid}
-                        className="bg-white border border-[#eadfdb] rounded-3xl overflow-hidden shadow-sm"
+                        className="bg-white border border-line rounded-3xl overflow-hidden shadow-sm"
                       >
                         {/* Order Header */}
-                        <div className="bg-[#fafafa] border-b border-[#eadfdb] px-5 py-4 flex flex-wrap items-center justify-between gap-4 font-sans">
+                        <div className="bg-[#fafafa] border-b border-line px-5 py-4 flex flex-wrap items-center justify-between gap-4">
                           <div>
-                            <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold font-mono">Order ID: {order.order_uid.slice(0, 8)}...</span>
-                            <h4 className="text-xs font-bold text-[#1a1a1a] mt-0.5">Customer: <span className="text-[#BA5B55]">{order.customer_name}</span></h4>
-                            <p className="text-[10px] text-[#787878] mt-0.5 font-light">{orderDate}</p>
+                            <span className="text-2xs text-muted uppercase font-semibold tabular-nums">Order ID: {order.order_uid.slice(0, 8)}...</span>
+                            <h4 className="text-xs font-bold text-[#1a1a1a] mt-0.5">Customer: <span className="text-brand">{order.customer_name}</span></h4>
+                            <p className="text-2xs text-muted mt-0.5 font-normal">{orderDate}</p>
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <span className={`px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider ${
+                            <span className={`px-3 py-1 rounded-xl text-2xs font-bold capitalize ${
                               order.status === "pending" && "bg-amber-50 text-amber-700 border border-amber-200"
                             } ${
                               order.status === "confirmed" && "bg-blue-50 text-blue-700 border border-blue-200"
@@ -1284,25 +1286,25 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         </div>
 
                         {/* Order Body */}
-                        <div className="p-5 flex flex-col gap-4 text-xs font-sans">
+                        <div className="p-5 flex flex-col gap-4 text-xs">
                           {/* Items List */}
-                          <div className="divide-y divide-gray-100 border-b border-gray-100 pb-3">
+                          <div className="divide-y divide-gray-100 border-b border-line pb-3">
                             {order.items && order.items.map((item) => (
                               <div key={item.id} className="py-2 flex items-center justify-between gap-4">
                                 <div className="min-w-0">
                                   <p className="font-bold text-[#1a1a1a] truncate">{item.product_title}</p>
-                                  {item.variant && <span className="text-[9px] text-[#787878] font-light mt-0.5">Option: {item.variant}</span>}
+                                  {item.variant && <span className="text-2xs text-muted font-normal mt-0.5">Option: {item.variant}</span>}
                                 </div>
                                 <div className="shrink-0 text-right">
-                                  <span className="text-[#787878]">Qty: {item.quantity}</span>
-                                  <span className="font-semibold text-[#1a1a1a] ml-4">৳{Number(item.line_total).toFixed(0)}</span>
+                                  <span className="text-muted">Qty: {item.quantity}</span>
+                                  <span className="font-semibold text-[#1a1a1a] ml-4">{taka(item.line_total)}</span>
                                 </div>
                               </div>
                             ))}
                           </div>
 
                           {/* Shipping, delivery, totals */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-light">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-normal">
                             <div className="flex flex-col gap-1.5">
                               <p className="font-semibold text-[#1a1a1a]">Shipping Address &amp; Contact:</p>
                               <p className="text-[#555] leading-relaxed">
@@ -1312,30 +1314,30 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                                 {order.city ? `, ${order.city}` : ""}
                                 {order.postal_code ? ` - ${order.postal_code}` : ""}
                               </p>
-                              {order.note && <p className="text-[#787878] italic mt-1">"Note: {order.note}"</p>}
+                              {order.note && <p className="text-muted italic mt-1">"Note: {order.note}"</p>}
                             </div>
 
                             <div className="flex flex-col justify-end gap-1.5 md:items-end">
                               <div className="flex justify-between w-full md:max-w-xs text-xs">
-                                <span className="text-gray-400">Subtotal</span>
-                                <span className="font-medium text-[#1a1a1a]">৳{Number(order.subtotal).toFixed(0)}</span>
+                                <span className="text-muted">Subtotal</span>
+                                <span className="font-medium text-[#1a1a1a]">{taka(order.subtotal)}</span>
                               </div>
                               <div className="flex justify-between w-full md:max-w-xs text-xs">
-                                <span className="text-gray-400">Delivery ({order.delivery_type === "on_campus" ? "On Campus" : "Standard"})</span>
-                                <span className="font-medium text-[#1a1a1a]">৳{Number(order.delivery_charge).toFixed(0)}</span>
+                                <span className="text-muted">Delivery ({order.delivery_type === "on_campus" ? "On Campus" : "Standard"})</span>
+                                <span className="font-medium text-[#1a1a1a]">{taka(order.delivery_charge)}</span>
                               </div>
-                              <div className="flex justify-between w-full md:max-w-xs border-t border-[#eadfdb] pt-2 text-xs">
+                              <div className="flex justify-between w-full md:max-w-xs border-t border-line pt-2 text-xs">
                                 <span className="font-bold text-[#1a1a1a]">Total Cost</span>
-                                <span className="font-bold text-[#BA5B55]">৳{Number(order.total_amount).toFixed(0)}</span>
+                                <span className="font-bold text-brand">{taka(order.total_amount)}</span>
                               </div>
-                              <span className="text-[10px] text-gray-400 mt-1 uppercase font-semibold tracking-wider font-mono">Payment method: {order.payment_method}</span>
+                              <span className="text-2xs text-muted mt-1 font-semibold tabular-nums">{order.payment_method === "cod" ? "Cash on delivery" : order.payment_method}</span>
                             </div>
                           </div>
 
                           {/* Order Actions for Shop Owner */}
                           <div className="border-t border-[#f4ecea] pt-4 mt-2 flex flex-wrap justify-between items-center gap-3">
-                            <span className="text-[10px] text-[#787878] font-light">
-                              Platform fee for this order: <span className="font-bold text-[#BA5B55]">৳{(Number(order.subtotal) * 0.05).toFixed(2)}</span> (5% platform commission charged upon completion)
+                            <span className="text-2xs text-muted font-normal">
+                              Platform fee for this order: <span className="font-bold text-brand">{taka(Number(order.subtotal) * 0.05)}</span> (5% platform commission charged upon completion)
                             </span>
                             
                             <div className="flex gap-2">
@@ -1374,13 +1376,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                               )}
 
                               {order.status === "completed" && (
-                                <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+                                <span className="text-2xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
                                   Order Fulfilled
                                 </span>
                               )}
 
                               {order.status === "cancelled" && (
-                                <span className="text-[11px] font-bold text-red-600 bg-red-50 px-3 py-1 rounded-lg border border-red-200">
+                                <span className="text-2xs font-bold text-red-600 bg-red-50 px-3 py-1 rounded-lg border border-red-200">
                                   Cancelled
                                 </span>
                               )}
@@ -1393,10 +1395,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   })}
                 </div>
               ) : (
-                <div className="text-center py-20 border border-dashed border-gray-200 rounded-3xl bg-white mt-2 shadow-xs">
+                <div className="text-center py-20 border border-dashed border-line rounded-3xl bg-white mt-2 shadow-xs">
                   <ListCheck stroke={1} size={48} className="mx-auto text-gray-300 mb-3" />
                   <h4 className="text-xs font-bold text-[#1a1a1a]">No order requests yet</h4>
-                  <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                  <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
                     Once customers purchase your products, their order details and shipping request parameters will appear here.
                   </p>
                 </div>
@@ -1406,22 +1408,22 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {/* TAB 6: NOTIFICATIONS */}
           {activeTab === "notifications" && (
-            <div className="bg-white border border-[#eadfdb] p-6 rounded-3xl shadow-sm flex flex-col gap-4">
+            <div className="bg-white border border-line p-6 rounded-3xl shadow-sm flex flex-col gap-4">
               <div className="border-b border-[#f4ecea] pb-4 flex justify-between items-center gap-4">
                 <div>
                   <h3 className="text-base font-bold text-[#1a1a1a]">Shop Notifications</h3>
-                  <p className="text-xs text-[#787878] mt-0.5">Stay updated on new followers, order requests, and customer feedback.</p>
+                  <p className="text-xs text-muted mt-0.5">Stay updated on new followers, order requests, and customer feedback.</p>
                 </div>
                 <button
                   onClick={fetchShopNotifications}
-                  className="px-3.5 py-1.5 border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] transition-all text-[11px] font-semibold rounded-xl bg-white cursor-pointer"
+                  className="px-3.5 py-1.5 border border-line hover:border-brand hover:text-brand transition-all text-2xs font-semibold rounded-xl bg-white cursor-pointer"
                 >
                   Refresh
                 </button>
               </div>
 
               {loadingNotifications ? (
-                <div className="text-center py-12 text-xs text-gray-400">Loading notifications...</div>
+                <div className="text-center py-12 text-xs text-muted">Loading notifications...</div>
               ) : notifications.length > 0 ? (
                 <div className="flex flex-col gap-3 mt-1">
                   {notifications.map((notif) => (
@@ -1429,15 +1431,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       key={notif.notif_uid}
                       className={`p-4 rounded-2xl border flex gap-3.5 items-start justify-between ${
                         notif.is_read
-                          ? "border-[#eadfdb]/70 bg-gray-50/30 text-gray-700 font-sans"
-                          : "border-[#BA5B55]/20 bg-[#BA5B55]/2 text-[#1a1a1a] shadow-3xs font-sans"
+                          ? "border-line/70 bg-gray-50/30 text-gray-700"
+                          : "border-brand/20 bg-brand/2 text-[#1a1a1a] shadow-xs"
                       }`}
                     >
                       <div className="flex gap-3 items-start min-w-0">
                         <div className={`p-2 rounded-xl shrink-0 ${
                           notif.type === "follow" ? "bg-blue-50 text-blue-600" :
                           notif.type === "order" ? "bg-amber-50 text-amber-600" :
-                          "bg-[#BA5B55]/10 text-[#BA5B55]"
+                          "bg-brand/10 text-brand"
                         }`}>
                           {notif.type === "follow" ? (
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1461,11 +1463,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                           <h4 className="text-xs font-bold leading-tight flex items-center gap-2">
                             {notif.title}
                             {!notif.is_read && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#BA5B55] shrink-0" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-brand shrink-0" />
                             )}
                           </h4>
-                          <p className="text-[11px] font-light mt-1 text-gray-500 leading-normal">{notif.body}</p>
-                          <span className="text-[9px] text-gray-400 font-mono mt-1.5 block">
+                          <p className="text-2xs font-normal mt-1 text-muted leading-normal">{notif.body}</p>
+                          <span className="text-2xs text-muted tabular-nums mt-1.5 block">
                             {new Date(notif.created_at).toLocaleString("en-US", {
                               month: "short",
                               day: "numeric",
@@ -1479,10 +1481,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20 border border-dashed border-gray-200 rounded-3xl bg-gray-50/20 mt-2">
+                <div className="text-center py-20 border border-dashed border-line rounded-3xl bg-gray-50/20 mt-2">
                   <Bell stroke={1} size={48} className="mx-auto text-gray-300 mb-3" />
                   <h4 className="text-xs font-bold text-[#1a1a1a]">No notifications yet</h4>
-                  <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                  <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
                     Updates about customer orders and new shop followers will appear here to keep you informed.
                   </p>
                 </div>
@@ -1500,13 +1502,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               <div className="flex-1 w-full flex flex-col gap-6">
                 
                 {/* Bio Details */}
-                <div className="bg-white border border-[#eadfdb] p-5 rounded-3xl shadow-sm flex flex-col gap-3">
+                <div className="bg-white border border-line p-5 rounded-3xl shadow-sm flex flex-col gap-3">
                   <div className="flex justify-between items-center border-b border-[#f4ecea] pb-2">
-                    <span className="text-xs font-semibold text-[#BA5B55] uppercase tracking-wider">Shop Bio</span>
+                    <span className="text-xs font-semibold text-brand">Shop Bio</span>
                     {!isEditingBio && (
                       <button
                         onClick={() => setIsEditingBio(true)}
-                        className="text-[#787878] hover:text-[#BA5B55] transition-colors cursor-pointer"
+                        className="text-muted hover:text-brand transition-colors cursor-pointer"
                         title="Edit Bio"
                       >
                         <EditOne size={16} />
@@ -1521,7 +1523,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         onChange={(e) => setBioText(e.target.value)}
                         placeholder="Tell students and customers about your shop specialties, custom designs, or student deals..."
                         rows={4}
-                        className="w-full text-xs p-3 border border-[#eadfdb] rounded-2xl focus:border-[#BA5B55] outline-none resize-none font-light bg-[#fafafa]"
+                        className="w-full text-xs p-3 border border-line rounded-2xl focus:border-brand outline-none resize-none font-normal bg-[#fafafa]"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -1529,24 +1531,24 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                             setBioText(shop.shop_bio || "");
                             setIsEditingBio(false);
                           }}
-                          className="px-3 py-1.5 text-xs border border-[#eadfdb] rounded-xl hover:bg-gray-50 text-[#787878] cursor-pointer"
+                          className="px-3 py-1.5 text-xs border border-line rounded-xl hover:bg-gray-50 text-muted cursor-pointer"
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleSaveBio}
-                          className="px-4 py-1.5 text-xs bg-[#BA5B55] text-white hover:bg-[#BA5B55]/90 rounded-xl cursor-pointer"
+                          className="px-4 py-1.5 text-xs bg-brand text-white hover:bg-brand/90 rounded-xl cursor-pointer"
                         >
                           Save
                         </button>
                       </div>
                     </div>
                   ) : bioText ? (
-                    <p className="text-xs text-[#4f4f4f] leading-relaxed font-light">{bioText}</p>
+                    <p className="text-xs text-[#4f4f4f] leading-relaxed font-normal">{bioText}</p>
                   ) : (
                     <button
                       onClick={() => setIsEditingBio(true)}
-                      className="flex items-center justify-center gap-1.5 py-4 border border-dashed border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] text-xs font-semibold text-[#787878] transition-all bg-[#fafafa] rounded-2xl cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 py-4 border border-dashed border-line hover:border-brand hover:text-brand text-xs font-semibold text-muted transition-all bg-[#fafafa] rounded-2xl cursor-pointer"
                     >
                       <Plus size={16} />
                       <span>Add Bio</span>
@@ -1555,25 +1557,25 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 </div>
 
                 {/* About Info & Contact Details */}
-                <div className="bg-white border border-[#eadfdb] rounded-3xl p-6 shadow-sm">
-                  <h3 className="text-xs font-semibold text-[#BA5B55] uppercase tracking-wider mb-1">Campus Association</h3>
-                  <div className="mt-4 p-4 border border-[#eadfdb] rounded-2xl bg-[#fafafa]">
+                <div className="bg-white border border-line rounded-3xl p-6 shadow-sm">
+                  <h3 className="text-xs font-semibold text-brand mb-1">University</h3>
+                  <div className="mt-4 p-4 border border-line rounded-2xl bg-[#fafafa]">
                     {shop.university_name ? (
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#BA5B55]/10 flex items-center justify-center text-[#BA5B55]">
+                        <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-brand">
                           <Building size={20} stroke={1.5} />
                         </div>
                         <div>
                           <p className="text-sm font-bold text-gray-800">{shop.university_name}</p>
-                          <p className="text-[10px] text-emerald-600 font-semibold mt-0.5">Verified Campus Community</p>
+                          <p className="text-2xs text-emerald-600 font-semibold mt-0.5">Verified</p>
                         </div>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-3">
-                        <p className="text-xs text-gray-600 font-light">Your shop is not currently associated with a campus. Join a university community to be visible to local students.</p>
+                        <p className="text-xs text-gray-600 font-normal">Your shop is not currently associated with a campus. Join a university community to be visible to local students.</p>
                         <button
                           onClick={() => setShowAssignUniversity(true)}
-                          className="self-start px-4 py-2 bg-[#BA5B55] hover:bg-[#a34e48] text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
+                          className="self-start px-4 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
                         >
                           Join a Campus
                         </button>
@@ -1584,32 +1586,32 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
                 <div className="bg-white border border-red-200 rounded-3xl p-6 shadow-sm flex flex-col gap-4 bg-red-50/10">
                   <div className="flex justify-between items-center border-b border-[#f4ecea] pb-2">
-                    <span className="text-xs font-semibold text-[#BA5B55] uppercase tracking-wider">About Info & Contact</span>
+                    <span className="text-xs font-semibold text-brand">About Info & Contact</span>
                     <button
                       onClick={() => setIsEditingInfo(true)}
-                      className="text-[#787878] hover:text-[#BA5B55] transition-colors flex items-center gap-1 text-xs cursor-pointer font-semibold"
+                      className="text-muted hover:text-brand transition-colors flex items-center gap-1 text-xs cursor-pointer font-semibold"
                     >
                       <EditOne size={14} />
                       <span>Edit Info</span>
                     </button>
                   </div>
 
-                  <div className="flex flex-col gap-3.5 text-xs text-[#4f4f4f] font-light">
+                  <div className="flex flex-col gap-3.5 text-xs text-[#4f4f4f] font-normal">
                     <div className="flex items-center gap-3">
-                      <Mail size={16} className="text-[#BA5B55] shrink-0" />
+                      <Mail size={16} className="text-brand shrink-0" />
                       <span className="truncate" title={shop.shop_email}>{shop.shop_email}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Store size={16} className="text-[#BA5B55] shrink-0" />
+                      <Store size={16} className="text-brand shrink-0" />
                       <span>{shop.shop_phone}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Pin size={16} className="text-[#BA5B55] shrink-0" />
+                      <Pin size={16} className="text-brand shrink-0" />
                       <span>{shop.shop_location}</span>
                     </div>
                     {shop.instagram_url && (
                       <div className="flex items-center gap-3">
-                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="#BA5B55" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="#b3504a" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                           <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                           <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
@@ -1619,7 +1621,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     )}
                     {shop.facebook_url && (
                       <div className="flex items-center gap-3">
-                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="#BA5B55" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="#b3504a" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                           <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                         </svg>
                         <a href={shop.facebook_url} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{shop.facebook_url}</a>
@@ -1627,8 +1629,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     )}
                     {shop.university_name && (
                       <div className="flex items-center gap-3 border-t border-[#fcf8f6] pt-3 mt-1">
-                        <Cog size={16} className="text-[#BA5B55] shrink-0" />
-                        <span className="font-semibold text-[#BA5B55]">{shop.university_name}</span>
+                        <Cog size={16} className="text-brand shrink-0" />
+                        <span className="font-semibold text-brand">{shop.university_name}</span>
                       </div>
                     )}
                   </div>
@@ -1647,67 +1649,67 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       {/* EDIT INFO MODAL */}
       {isEditingInfo && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#eadfdb] w-full max-w-md p-6 shadow-2xl rounded-3xl flex flex-col gap-4 animate-in zoom-in-95 duration-200">
+          <div className="bg-white border border-line w-full max-w-md p-6 shadow-2xl rounded-3xl flex flex-col gap-4 animate-in zoom-in-95 duration-200">
             <div>
               <h3 className="text-lg font-bold">Edit Shop Information</h3>
-              <p className="text-xs text-[#787878] font-light mt-0.5">
+              <p className="text-xs text-muted font-normal mt-0.5">
                 Update the public contact details for your business.
               </p>
             </div>
 
             <form onSubmit={handleSaveInfo} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#787878]">Shop Email</label>
+                <label className="text-xs font-semibold text-muted">Shop Email</label>
                 <input
                   type="email"
                   value={infoEmail}
                   onChange={(e) => setInfoEmail(e.target.value)}
                   required
-                  className="w-full text-sm p-2 border border-[#eadfdb] focus:border-[#BA5B55] outline-none font-light rounded-xl"
+                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#787878]">Shop Phone</label>
+                <label className="text-xs font-semibold text-muted">Shop Phone</label>
                 <input
                   type="text"
                   value={infoPhone}
                   onChange={(e) => setInfoPhone(e.target.value)}
                   required
-                  className="w-full text-sm p-2 border border-[#eadfdb] focus:border-[#BA5B55] outline-none font-light rounded-xl"
+                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#787878]">Location</label>
+                <label className="text-xs font-semibold text-muted">Location</label>
                 <input
                   type="text"
                   value={infoLocation}
                   onChange={(e) => setInfoLocation(e.target.value)}
                   required
-                  className="w-full text-sm p-2 border border-[#eadfdb] focus:border-[#BA5B55] outline-none font-light rounded-xl"
+                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#787878]">Instagram Link (Optional)</label>
+                <label className="text-xs font-semibold text-muted">Instagram Link (Optional)</label>
                 <input
                   type="text"
                   value={infoInstagram}
                   onChange={(e) => setInfoInstagram(e.target.value)}
                   placeholder="https://instagram.com/username"
-                  className="w-full text-sm p-2 border border-[#eadfdb] focus:border-[#BA5B55] outline-none font-light rounded-xl"
+                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#787878]">Facebook Link (Optional)</label>
+                <label className="text-xs font-semibold text-muted">Facebook Link (Optional)</label>
                 <input
                   type="text"
                   value={infoFacebook}
                   onChange={(e) => setInfoFacebook(e.target.value)}
                   placeholder="https://facebook.com/username"
-                  className="w-full text-sm p-2 border border-[#eadfdb] focus:border-[#BA5B55] outline-none font-light rounded-xl"
+                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
                 />
               </div>
 
@@ -1722,13 +1724,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     setInfoFacebook(shop.facebook_url || "");
                     setIsEditingInfo(false);
                   }}
-                  className="px-4 py-2 border border-[#eadfdb] hover:bg-gray-50 text-xs font-semibold text-[#787878] rounded-xl cursor-pointer"
+                  className="px-4 py-2 border border-line hover:bg-gray-50 text-xs font-semibold text-muted rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] text-white text-xs font-semibold transition-all rounded-xl cursor-pointer shadow-sm"
+                  className="px-4 py-2 bg-brand border border-brand hover:bg-white hover:text-brand text-white text-xs font-semibold transition-all rounded-xl cursor-pointer shadow-sm"
                 >
                   Save Changes
                 </button>
@@ -1772,10 +1774,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       {(!shop.university_name || shop.university_name === null) && showAssignUniversity && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowAssignUniversity(false)} />
-          <div className="relative z-10 w-full max-w-md overflow-hidden border border-[#eadfdb] bg-white shadow-2xl rounded-3xl">
-            <div className="border-b border-[#eadfdb] px-6 py-5 bg-[#fdfcfb]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BA5B55]">University</p>
-              <h3 className="mt-1 text-xl font-bold tracking-tight text-[#1a1a1a]">Select your university</h3>
+          <div className="relative z-10 w-full max-w-md overflow-hidden border border-line bg-white shadow-2xl rounded-3xl">
+            <div className="border-b border-line px-6 py-5 bg-[#fdfcfb]">
+              <p className="text-2xs font-semibold text-brand">University</p>
+              <h3 className="mt-1 text-xl font-bold text-[#1a1a1a]">Select your university</h3>
             </div>
 
             <div className="p-4 max-h-80 overflow-y-auto">
@@ -1804,7 +1806,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         setShowAssignUniversity(false);
                       }
                     }}
-                    className="w-full text-left px-4 py-2.5 border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] text-xs font-semibold rounded-xl bg-white shadow-sm transition-all"
+                    className="w-full text-left px-4 py-2.5 border border-line hover:border-brand hover:text-brand text-xs font-semibold rounded-xl bg-white shadow-sm transition-all"
                   >
                     {u.name}
                   </button>
@@ -1812,8 +1814,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[#eadfdb] bg-white px-6 py-4">
-              <button type="button" onClick={() => setShowAssignUniversity(false)} className="px-4 py-2 border border-[#eadfdb] hover:bg-gray-50 text-xs font-semibold text-[#787878] rounded-xl cursor-pointer">Cancel</button>
+            <div className="flex justify-end gap-2 border-t border-line bg-white px-6 py-4">
+              <button type="button" onClick={() => setShowAssignUniversity(false)} className="px-4 py-2 border border-line hover:bg-gray-50 text-xs font-semibold text-muted rounded-xl cursor-pointer">Cancel</button>
             </div>
           </div>
         </div>
@@ -1838,27 +1840,27 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       {lightboxSrc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => { setLightboxSrc(null); setLightboxType(null); }} />
-          <div className="relative z-10 bg-white border border-[#e2e2e2] shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
+          <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
             
-            <div className="w-full px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
-              <span className="text-xs font-bold text-[#1a1a1a] uppercase tracking-wider">
+            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-gray-50">
+              <span className="text-xs font-bold text-[#1a1a1a]">
                 Full Image View
               </span>
               <button
                 onClick={() => { setLightboxSrc(null); setLightboxType(null); }}
-                className="text-gray-400 hover:text-[#BA5B55] outline-none"
+                className="text-muted hover:text-brand outline-none"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-6 w-full flex justify-center items-center bg-[#fafafa]">
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-gray-150 shadow-sm bg-white">
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line shadow-sm bg-white">
                 <Image src={lightboxSrc} alt="Shop view" fill className="object-contain" />
               </div>
             </div>
 
-            <div className="w-full border-t border-gray-100 px-5 py-4 flex gap-3 justify-end bg-white">
+            <div className="w-full border-t border-line px-5 py-4 flex gap-3 justify-end bg-white">
               <button
                 onClick={() => {
                   setLightboxSrc(null);
@@ -1867,14 +1869,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   if (type === "profile") profileInputRef.current?.click();
                   if (type === "cover") coverInputRef.current?.click();
                 }}
-                className="text-xs font-semibold px-4 py-2 border border-[#BA5B55] text-[#BA5B55] hover:bg-[#BA5B55] hover:text-white rounded-xl transition-all shadow-3xs"
+                className="text-xs font-semibold px-4 py-2 border border-brand text-brand hover:bg-brand hover:text-white rounded-xl transition-all shadow-xs"
               >
                 Change Photo
               </button>
               
               <button
                 onClick={() => lightboxType && handleRemovePhoto(lightboxType)}
-                className="text-xs font-semibold px-4 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-xl transition-all shadow-3xs"
+                className="text-xs font-semibold px-4 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-xl transition-all shadow-xs"
               >
                 Remove
               </button>

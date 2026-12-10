@@ -56,7 +56,7 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
   };
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-xs">
+    <header className="bg-white border-b border-line sticky top-0 z-40 shadow-xs">
       <div className="max-w-7xl mx-auto px-3 md:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Branding & Status */}
         <div className="flex items-center gap-4 min-w-0">
@@ -64,7 +64,7 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
             className="min-w-0 flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
           >
-            <div className="w-10 h-10 shrink-0 rounded-lg bg-[#BA5B55]/10 flex items-center justify-center text-[#BA5B55] border border-[#BA5B55]/20">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-brand/10 flex items-center justify-center text-brand border border-brand/20">
               <Store size={22} stroke={1.5} />
             </div>
             <div className="min-w-0">
@@ -83,20 +83,20 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
           <div className="h-6 w-px bg-gray-200 mx-2 hidden md:block" />
 
           {/* Quick Nav */}
-          <nav className="hidden md:flex items-center gap-1 text-sm text-[#787878]">
-            <span className="px-3 py-1.5 rounded-md font-medium text-[#BA5B55] bg-[#BA5B55]/10 cursor-default">
+          <nav className="hidden md:flex items-center gap-1 text-sm text-muted">
+            <span className="px-3 py-1.5 rounded-lg font-medium text-brand bg-brand/10 cursor-default">
               Overview
             </span>
             <button
               onClick={() => window.dispatchEvent(new Event("shop-orders:open"))}
-              className="px-3 py-1.5 rounded-md hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
+              className="px-3 py-1.5 rounded-lg hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
             >
               <ShoppingBag size={16} stroke={1.5} />
               <span>Orders</span>
             </button>
             <button
               onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
-              className="px-3 py-1.5 rounded-md hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
+              className="px-3 py-1.5 rounded-lg hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
             >
               <Package size={16} stroke={1.5} />
               <span>Products</span>
@@ -106,22 +106,22 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 md:gap-4 shrink-0">
-          <div className="flex items-center gap-1 md:gap-2 border-r border-gray-200 pr-2 md:pr-4">
+          <div className="flex items-center gap-1 md:gap-2 border-r border-line pr-2 md:pr-4">
             <button
               onClick={handleBellClick}
-              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-[#787878] transition-colors cursor-pointer relative"
+              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-muted transition-colors cursor-pointer relative"
               title="Notifications"
             >
               <Bell size={20} stroke={1.5} />
               {shopUnreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1.5 bg-[#BA5B55] text-white text-[9px] font-bold rounded-full flex items-center justify-center border border-white shadow-xs">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1.5 bg-brand text-white text-2xs font-bold rounded-full flex items-center justify-center border border-white shadow-xs">
                   {shopUnreadCount}
                 </span>
               )}
             </button>
             <button
               onClick={handleCogClick}
-              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-[#787878] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-muted transition-colors cursor-pointer"
               title="Settings"
             >
               <Cog size={20} stroke={1.5} />

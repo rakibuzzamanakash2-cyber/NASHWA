@@ -101,7 +101,7 @@ const EmailForm = () => {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Mail color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type="email"
@@ -113,18 +113,18 @@ const EmailForm = () => {
         />
       </div>
 
-      <p className="text-xs text-[#787878] text-center">
+      <p className="text-xs text-muted text-center">
         By continuing, you agree to Nashwa's
         <Link
           href="/terms-conditions"
-          className="text-[#BA5B55] hover:underline ml-0.75 mr-0.75"
+          className="text-brand hover:underline ml-0.75 mr-0.75"
         >
           Terms & Conditions
         </Link>
         and
         <Link
           href="/privacy-policy"
-          className="text-[#BA5B55] hover:underline ml-0.75"
+          className="text-brand hover:underline ml-0.75"
         >
           Privacy Policy
         </Link>
@@ -133,13 +133,13 @@ const EmailForm = () => {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer"
+        className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
           {isPending ? "Checking email..." : "Continue"}
         </p>
       </button>
-      <div className="text-xs flex justify-center items-center leading-none text-[#787878]">
+      <div className="text-xs flex justify-center items-center leading-none text-muted">
         OR
       </div>
 
@@ -149,7 +149,7 @@ const EmailForm = () => {
         onClick={() =>
           (window.location.href = "/api/google-auth?from=" + pathname)
         }
-        className="w-full text-sm bg-white hover:text-[#BA5B55] border border-[#23262D] hover:border-[#BA5B55] transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-[#787878] disabled:border-transparent cursor-pointer"
+        className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted disabled:border-transparent cursor-pointer rounded-lg"
       >
         <Image src={google} alt="google-logo" className="w-5 h-5" />
         <p className="leading-none">Continue with Google</p>

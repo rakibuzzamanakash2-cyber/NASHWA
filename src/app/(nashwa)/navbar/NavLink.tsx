@@ -1,18 +1,29 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "./links";
 
 export default function NavLink() {
+  const pathname = usePathname();
+
   return (
-    <div className="hidden md:flex justify-center items-center gap-6 2xl:gap-10 leading-none text-xs mt-1 text-[#1a1a1a] whitespace-nowrap">
-      {NAV_LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="cursor-pointer hover:text-[#BA5B55] transition-colors duration-300"
-        >
-          {link.label}
-        </Link>
-      ))}
+    <div className="hidden md:flex items-center gap-1 2xl:gap-3 text-sm whitespace-nowrap">
+      {NAV_LINKS.map((link) => {
+        const isActive = pathname.startsWith(link.href);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isActive ? "page" : undefined}
+            className={`px-3 py-1.5 rounded-lg transition-colors ${
+              isActive ? "bg-brand/10 text-brand font-semibold" : "hover:text-brand"
+            }`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

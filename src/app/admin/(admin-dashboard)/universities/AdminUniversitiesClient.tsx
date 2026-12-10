@@ -191,7 +191,7 @@ export default function AdminUniversitiesClient({
   };
 
   return (
-    <div className="flex flex-col gap-6 text-[#e0e0e0] font-sans selection:bg-[#BA5B55] selection:text-white">
+    <div className="flex flex-col gap-6 text-[#e0e0e0] selection:bg-brand selection:text-white">
       {/* Tab Switcher and Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#2a2a2a] pb-4 gap-4">
         <div>
@@ -203,11 +203,11 @@ export default function AdminUniversitiesClient({
           <button
             onClick={() => setActiveTab("communities")}
             className={`px-4 py-2 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "communities" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "communities" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Communities</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "communities" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "communities" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {universities.length}
             </span>
           </button>
@@ -215,11 +215,11 @@ export default function AdminUniversitiesClient({
           <button
             onClick={() => setActiveTab("requests")}
             className={`px-4 py-2 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "requests" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "requests" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Join Requests</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "requests" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "requests" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {requests.filter((r) => r.status === "pending").length} pending
             </span>
           </button>
@@ -231,7 +231,7 @@ export default function AdminUniversitiesClient({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* List of Universities */}
           <div className="lg:col-span-2 flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-[#BA5B55] uppercase tracking-wider mb-2">Existing Communities</h3>
+            <h3 className="text-sm font-semibold text-brand mb-2">Existing Communities</h3>
 
             {universities.length === 0 ? (
               <div className="flex flex-col justify-center items-center border border-dashed border-[#333] rounded-xl p-12 text-center gap-3 bg-[#161616]/50 min-h-[300px]">
@@ -252,7 +252,7 @@ export default function AdminUniversitiesClient({
                           onClick={() => setLightboxSrc(uni.logo_url)}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-lg font-bold text-[#BA5B55]">
+                        <div className="w-full h-full flex items-center justify-center text-lg font-bold text-brand">
                           {uni.university_name.charAt(0)}
                         </div>
                       )}
@@ -263,7 +263,7 @@ export default function AdminUniversitiesClient({
                           setEditingUniUid(uni.university_uid);
                           fileInputRef.current?.click();
                         }}
-                        className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center text-white opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-200 cursor-pointer text-[9px] font-medium"
+                        className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center text-white opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-200 cursor-pointer text-2xs font-medium"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mb-0.5">
                           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -277,7 +277,7 @@ export default function AdminUniversitiesClient({
                       <p className="text-xs text-[#999] line-clamp-2 mt-1 leading-normal">
                         {uni.description || "No description provided."}
                       </p>
-                      <span className="inline-block text-[10px] text-gray-500 mt-2">
+                      <span className="inline-block text-2xs text-gray-500 mt-2">
                         Added: {new Date(uni.created_at).toLocaleDateString()}
                       </span>
                     </div>
@@ -289,7 +289,7 @@ export default function AdminUniversitiesClient({
 
           {/* Create University Form */}
           <div className="bg-[#1e1e1e] border border-[#333] p-6 rounded-2xl flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-[#BA5B55] uppercase tracking-wider mb-2">Create New Community</h3>
+            <h3 className="text-sm font-semibold text-brand mb-2">Create New Community</h3>
 
             <form onSubmit={handleAddUniversity} className="flex flex-col gap-4 text-xs">
               <div className="flex flex-col gap-2">
@@ -299,7 +299,7 @@ export default function AdminUniversitiesClient({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Bangladesh University of Professionals"
-                  className="w-full p-3 bg-[#141414] border border-[#333] rounded-xl text-white outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                  className="w-full p-3 bg-[#141414] border border-[#333] rounded-xl text-white outline-none focus:border-brand text-xs transition-colors"
                   required
                 />
               </div>
@@ -311,7 +311,7 @@ export default function AdminUniversitiesClient({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Introduce the university, campus details, etc..."
                   rows={4}
-                  className="w-full p-3 bg-[#141414] border border-[#333] rounded-xl text-white outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                  className="w-full p-3 bg-[#141414] border border-[#333] rounded-xl text-white outline-none focus:border-brand text-xs transition-colors"
                 />
               </div>
 
@@ -334,7 +334,7 @@ export default function AdminUniversitiesClient({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={logoUrl} alt="Logo preview" className="w-full h-full object-cover" />
                     </div>
-                    <span className="text-[10px] text-emerald-400 font-semibold truncate flex-1">Logo uploaded &amp; verified</span>
+                    <span className="text-2xs text-emerald-400 font-semibold truncate flex-1">Logo uploaded &amp; verified</span>
                   </div>
                 )}
               </div>
@@ -342,7 +342,7 @@ export default function AdminUniversitiesClient({
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full py-3 bg-[#BA5B55] hover:bg-[#a34e48] text-white font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3 bg-brand hover:bg-brand-dark text-white font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
                 <Plus size={16} stroke={2} />
                 <span>{isPending ? "Creating..." : "Add University Portal"}</span>
@@ -355,7 +355,7 @@ export default function AdminUniversitiesClient({
       {/* Join Requests Tab */}
       {activeTab === "requests" && (
         <div className="flex flex-col gap-6">
-          <h3 className="text-sm font-semibold text-[#BA5B55] uppercase tracking-wider mb-2">Shop Association Requests</h3>
+          <h3 className="text-sm font-semibold text-brand mb-2">Shop Association Requests</h3>
 
           {requests.length === 0 ? (
             <div className="flex flex-col justify-center items-center border border-dashed border-[#333] rounded-xl p-12 text-center gap-3 bg-[#161616]/50 min-h-[300px]">
@@ -378,7 +378,7 @@ export default function AdminUniversitiesClient({
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
-                      <span className={`px-3 py-1 border text-[10px] rounded-full font-semibold uppercase tracking-wider ${
+                      <span className={`px-3 py-1 border text-2xs rounded-full font-semibold capitalize ${
                         req.status === "approved"
                           ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                           : req.status === "rejected"
@@ -387,7 +387,7 @@ export default function AdminUniversitiesClient({
                       }`}>
                         {req.status}
                       </span>
-                      <span className="text-[10px] text-gray-500">
+                      <span className="text-2xs text-gray-500">
                         {new Date(req.created_at).toLocaleDateString()}
                       </span>
                     </div>
@@ -397,7 +397,7 @@ export default function AdminUniversitiesClient({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                     {/* Merchant details */}
                     <div className="bg-[#141414] p-4 rounded-xl border border-[#2c2c2c] flex flex-col gap-2.5">
-                      <span className="text-[10px] font-bold text-[#BA5B55] uppercase tracking-wider mb-0.5">Shop Information</span>
+                      <span className="text-2xs font-bold text-brand mb-0.5">Shop Information</span>
                       <p className="text-[#ccc]"><strong className="text-[#888]">Contact Email:</strong> {req.shop_email}</p>
                       <p className="text-[#ccc]"><strong className="text-[#888]">Contact Phone:</strong> {req.shop_phone}</p>
                     </div>
@@ -405,14 +405,14 @@ export default function AdminUniversitiesClient({
                     {/* ID Card details */}
                     <div className="bg-[#141414] p-4 rounded-xl border border-[#2c2c2c] flex flex-col justify-between gap-3">
                       <div>
-                        <span className="text-[10px] font-bold text-[#BA5B55] uppercase tracking-wider mb-2 block">Student ID Verification</span>
+                        <span className="text-2xs font-bold text-brand mb-2 block">Student ID Verification</span>
                         <p className="text-[#ccc] mb-2"><strong className="text-[#888]">Student ID:</strong> {req.student_id}</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => setPdfPreviewId(pdfPreviewId === req.id ? null : req.id)}
-                          className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-lg text-[11px] text-[#BA5B55] font-semibold transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-lg text-2xs text-brand font-semibold transition-colors cursor-pointer"
                         >
                           <Eye size={14} stroke={1.5} />
                           <span>{pdfPreviewId === req.id ? "Hide ID Card" : "Preview ID Card"}</span>
@@ -421,7 +421,7 @@ export default function AdminUniversitiesClient({
                           href={`/admin/api/documents/sid/${req.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-lg text-[11px] text-blue-400 font-semibold transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-2 bg-[#252525] hover:bg-[#303030] border border-[#444] rounded-lg text-2xs text-blue-400 font-semibold transition-colors cursor-pointer"
                         >
                           <Download size={14} stroke={1.5} />
                           <span>Open Document</span>
@@ -433,7 +433,7 @@ export default function AdminUniversitiesClient({
                   {/* Inline ID Card PDF Preview */}
                   {pdfPreviewId === req.id && (
                     <div className="w-full h-96 border border-[#444] rounded-xl overflow-hidden bg-[#141414] flex flex-col shadow-inner animate-fadeIn">
-                      <div className="bg-[#222] px-4 py-2 border-b border-[#333] flex justify-between items-center text-[10px] text-[#aaa]">
+                      <div className="bg-[#222] px-4 py-2 border-b border-[#333] flex justify-between items-center text-2xs text-[#aaa]">
                         <span>Student ID Verification Document Preview</span>
                         <button onClick={() => setPdfPreviewId(null)} className="hover:text-white cursor-pointer">✕ Close</button>
                       </div>

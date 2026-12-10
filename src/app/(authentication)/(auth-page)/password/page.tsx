@@ -17,7 +17,7 @@ const Password = async () => {
 
   return (
     <div className="min-w-full flex justify-center">
-      <div className="bg-white mt-12 flex flex-col p-6 gap-4 w-full max-w-md border border-gray-100 shadow-sm">
+      <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">Enter your password to login</p>
 
@@ -31,7 +31,7 @@ const Password = async () => {
           <p>{payload.email as string}</p>
           <Link
             href="/email"
-            className="text-[#BA5B55] hover:underline w-fit"
+            className="text-brand hover:underline w-fit"
           >
             change
           </Link>

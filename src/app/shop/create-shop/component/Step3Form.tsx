@@ -68,34 +68,32 @@ const Step3Form = () => {
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <p className="text-sm leading-none">
-          Please provide your shop location and description
-        </p>
+        <h2 className="text-lg font-bold leading-tight">Show us who you are</h2>
         <div>
           <div className="h-0.5 bg-gray-100 rounded">
-            <div className="h-0.5 bg-[#BA5B55] rounded w-full" />
+            <div className="h-0.5 bg-brand rounded w-full" />
           </div>
-          <p className="text-xs text-[#787878] mt-1">
-            Step 3 of 3 - NID in PDF format
+          <p className="text-xs text-muted mt-1">
+            Step 3 of 3
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-3">
         <p className="text-sm">
-          Please upload a PDF of your National ID (NID) card (both sides).
+          Upload one PDF with both sides of your National ID. It is kept private.
         </p>
         <label
           htmlFor="nid"
-          className="w-full flex items-center justify-between border border-gray-200 px-4 py-2.5 cursor-pointer hover:border-[#BA5B55]/30 transition-colors"
+          className="w-full flex items-center justify-between border border-line px-4 py-2.5 cursor-pointer hover:border-brand/30 transition-colors rounded-lg"
         >
-          <div className="flex items-center gap-2 text-sm text-[#787878]">
+          <div className="flex items-center gap-2 text-sm text-muted">
             <FileText size={16} stroke={1.5} className="shrink-0" />
             <span className="truncate max-w-50">
-              {nidFile ? nidFile.name : "Select document"}
+              {nidFile ? nidFile.name : "Choose a PDF"}
             </span>
           </div>
-          <span className="text-xs text-[#BA5B55] font-medium">Browse</span>
+          <span className="text-xs text-brand font-medium">Browse</span>
         </label>
         <input
           type="file"
@@ -115,7 +113,7 @@ const Step3Form = () => {
             await prevStepAction();
           }}
           disabled={isPending}
-          className="flex items-center justify-center gap-2 leading-none text-sm border border-gray-200 text-[#787878] hover:bg-white hover:text-[#BA5B55] hover:border-[#BA5B55] hover:border transition-colors py-2.5 cursor-pointer disabled:opacity-50"
+          className="flex items-center justify-center gap-2 leading-none text-sm border border-line text-muted hover:bg-white hover:text-brand hover:border-brand hover:border transition-colors py-2.5 cursor-pointer disabled:opacity-50 rounded-lg"
           style={{ width: "40%" }}
         >
           <ArrowLeft size={20} stroke={1.5} />
@@ -125,11 +123,11 @@ const Step3Form = () => {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full flex items-center justify-center gap-2 py-2.5 text-white text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] transition-colors disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2.5 text-white text-sm bg-brand border border-brand hover:bg-white hover:text-brand transition-colors disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
         >
           <Store size={20} stroke={1.5} />
           <p className="leading-none mb-0.5">
-            {isPending ? "Processing..." : "Request shop opening"}
+            {isPending ? "Processing..." : "Send request"}
           </p>
         </button>
       </div>

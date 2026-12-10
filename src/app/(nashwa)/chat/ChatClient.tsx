@@ -271,13 +271,13 @@ export default function ChatClient({
   const activeThread = threads.find((t) => t.shop_uid === activeShopId);
 
   return (
-    <div className="w-full h-full flex bg-white overflow-hidden rounded-none">
+    <div className="w-full h-full flex bg-white overflow-hidden rounded-lg">
       {/* Left Pane: Conversations */}
-      <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full md:w-72 lg:w-80 bg-white md:border-r border-[#dcdcdc] flex-col shrink-0`}>
-        <div className="px-6 py-4 border-b border-[#dcdcdc] bg-gray-50/50 flex flex-col gap-3">
+      <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full md:w-72 lg:w-80 bg-white md:border-r border-line flex-col shrink-0`}>
+        <div className="px-6 py-4 border-b border-line bg-gray-50/50 flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="font-bold text-sm text-[#1a1a1a]">My Messages</h3>
-            <p className="text-[10px] text-[#787878] font-light font-sans">Conversations with student entrepreneurs.</p>
+            <p className="text-2xs text-muted font-normal">Your chats with shops.</p>
           </div>
           <div className="relative">
             <input
@@ -285,14 +285,14 @@ export default function ChatClient({
               placeholder="Search shops..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full text-xs px-3 py-1.5 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+              className="w-full text-xs px-3 py-1.5 border border-line rounded-lg outline-none focus:border-brand bg-white text-[#1a1a1a]"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5 custom-scrollbar">
           {loadingThreads ? (
-            <div className="text-center py-12 text-xs text-[#787878] font-light">Loading chats...</div>
+            <div className="text-center py-12 text-xs text-muted font-normal">Loading chats...</div>
           ) : (
             <>
               {/* Active Threads (Filtered locally) */}
@@ -303,7 +303,7 @@ export default function ChatClient({
 
                 if (filteredThreads.length === 0 && searchQuery.trim() === "") {
                   return (
-                    <div className="text-center py-16 text-xs text-[#787878] font-light font-sans">
+                    <div className="text-center py-16 text-xs text-muted font-normal">
                       No messages yet. Chat with shops directly from their product listings!
                     </div>
                   );
@@ -333,31 +333,31 @@ export default function ChatClient({
                       }}
                       className={`w-full p-3 text-left flex gap-3 transition-all cursor-pointer border ${
                         isActive
-                          ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
+                          ? "border-brand bg-brand/5 text-brand"
                           : "border-transparent border-b-gray-50 bg-white text-[#1a1a1a] hover:bg-gray-50/30"
                       }`}
                     >
-                      <div className="relative h-10 w-10 rounded-full overflow-hidden border border-gray-100 bg-[#fdf0ef] flex items-center justify-center shrink-0">
+                      <div className="relative h-10 w-10 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
                         {thread.shop_avatar ? (
                           <Image src={thread.shop_avatar} alt={thread.shop_name} fill className="object-cover" />
                         ) : (
-                          <div className="text-xs uppercase font-bold text-[#BA5B55]">
-                            {thread.shop_name.slice(0, 2)}
+                          <div className="text-xs uppercase font-bold text-brand">
+                            {thread.shop_name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between gap-1.5 font-sans">
-                          <h4 className={`text-xs truncate ${hasUnread ? "font-extrabold text-[#BA5B55]" : "font-bold"}`}>{thread.shop_name}</h4>
-                          <span className="text-[9px] text-[#aaa] font-mono shrink-0">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h4 className={`text-xs truncate ${hasUnread ? "font-bold text-brand" : "font-bold"}`}>{thread.shop_name}</h4>
+                          <span className="text-2xs text-muted tabular-nums shrink-0">
                             {new Date(thread.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2 mt-0.5 min-w-0">
-                          <p className={`text-[10px] truncate ${hasUnread ? "font-bold text-gray-800" : "text-gray-500 font-light"}`}>{thread.last_message}</p>
+                          <p className={`text-2xs truncate ${hasUnread ? "font-bold text-gray-800" : "text-muted font-normal"}`}>{thread.last_message}</p>
                           {hasUnread && (
-                            <span className="bg-[#BA5B55] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-none min-w-4 h-4 flex items-center justify-center shrink-0 animate-pulse">
+                            <span className="bg-brand text-white text-2xs font-bold px-1.5 py-0.5 rounded-lg min-w-4 h-4 flex items-center justify-center shrink-0 animate-pulse">
                               {thread.unread_count}
                             </span>
                           )}
@@ -371,11 +371,11 @@ export default function ChatClient({
               {/* Remote Search Results (For new shops not currently in chat list) */}
               {searchQuery.trim() !== "" && (
                 <div className="mt-4">
-                  <div className="px-3 py-1.5 text-[10px] font-bold text-[#BA5B55] uppercase tracking-wider border-b border-[#f5f5f5] mb-1">
+                  <div className="px-3 py-1.5 text-2xs font-bold text-brand border-b border-[#f5f5f5] mb-1">
                     Search new shops
                   </div>
                   {searching ? (
-                    <div className="text-center py-4 text-xs text-[#787878] font-light">Searching...</div>
+                    <div className="text-center py-4 text-xs text-muted font-normal">Searching...</div>
                   ) : searchResults.length > 0 ? (
                     searchResults.map((shop) => (
                       <button
@@ -396,23 +396,23 @@ export default function ChatClient({
                           setSearchQuery("");
                           setSearchResults([]);
                         }}
-                        className="w-full p-2.5 rounded-none border border-transparent text-left flex gap-2 hover:bg-[#BA5B55]/5 hover:border-[#BA5B55]/10 transition-all cursor-pointer"
+                        className="w-full p-2.5 rounded-lg border border-transparent text-left flex gap-2 hover:bg-brand/5 hover:border-brand/10 transition-all cursor-pointer"
                       >
-                        <div className="relative h-8 w-8 rounded-full overflow-hidden border border-gray-100 bg-[#fdf0ef] flex items-center justify-center shrink-0">
+                        <div className="relative h-8 w-8 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
                           {shop.profile_photo_url ? (
                             <img src={shop.profile_photo_url} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="text-[10px] uppercase font-bold text-[#BA5B55]">{shop.shop_name.slice(0, 2)}</div>
+                            <div className="text-2xs uppercase font-bold text-brand">{shop.shop_name.slice(0, 2).toUpperCase()}</div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1 flex flex-col justify-center">
                           <h4 className="font-bold text-xs truncate text-[#1a1a1a]">{shop.shop_name}</h4>
-                          <span className="text-[9px] text-[#787878] truncate leading-none mt-0.5">{shop.university_name || shop.shop_location}</span>
+                          <span className="text-2xs text-muted truncate leading-none mt-0.5">{shop.university_name || shop.shop_location}</span>
                         </div>
                       </button>
                     ))
                   ) : (
-                    <div className="text-center py-4 text-xs text-[#787878] font-light">No new shops found matching query.</div>
+                    <div className="text-center py-4 text-xs text-muted font-normal">No new shops found matching query.</div>
                   )}
                 </div>
               )}
@@ -426,7 +426,7 @@ export default function ChatClient({
         {activeShopId && activeThread ? (
           <>
             {/* Header */}
-            <div className="px-3 md:px-5 py-3 border-b border-gray-100 flex items-center gap-3 bg-white shrink-0">
+            <div className="px-3 md:px-5 py-3 border-b border-line flex items-center gap-3 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveShopId(null)}
@@ -435,27 +435,27 @@ export default function ChatClient({
               >
                 <ArrowLeft size={20} />
               </button>
-              <div className="relative h-9 w-9 rounded-full overflow-hidden border border-gray-100 bg-[#fdf0ef] flex items-center justify-center shrink-0">
+              <div className="relative h-9 w-9 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
                 {activeThread.shop_avatar ? (
                   <Image src={activeThread.shop_avatar} alt={activeThread.shop_name} fill className="object-cover" />
                 ) : (
-                  <div className="text-xs uppercase font-bold text-[#BA5B55]">
-                    {activeThread.shop_name.slice(0, 2)}
+                  <div className="text-xs uppercase font-bold text-brand">
+                    {activeThread.shop_name.slice(0, 2).toUpperCase()}
                   </div>
                 )}
               </div>
               <div>
-                <Link href={`/shop/${activeShopId}`} className="font-bold text-sm text-[#1a1a1a] hover:text-[#BA5B55] hover:underline transition-colors">
+                <Link href={`/shop/${activeShopId}`} className="font-bold text-sm text-[#1a1a1a] hover:text-brand hover:underline transition-colors">
                   {activeThread.shop_name}
                 </Link>
-                <p className="text-[9px] text-gray-400 font-light mt-0.5">Student entrepreneur partner</p>
+                <p className="text-2xs text-muted font-normal mt-0.5">Shop</p>
               </div>
             </div>
 
             {/* Message Stream */}
             <div className="flex-1 p-3 md:p-5 overflow-y-auto flex flex-col gap-4 bg-white custom-scrollbar">
               {chatMessages.length === 0 ? (
-                <div className="text-center py-20 text-xs text-[#aaa] font-light">
+                <div className="text-center py-20 text-xs text-muted font-normal">
                   No conversation history. Send a message to start chatting!
                 </div>
               ) : (
@@ -467,7 +467,7 @@ export default function ChatClient({
                       className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
                     >
                       <ChatBubble msg={msg} currentUserId={currentUserId} isSellerView={false} />
-                      <span className="text-[8px] text-gray-400 mt-1 font-mono px-1">
+                      <span className="text-2xs text-muted mt-1 tabular-nums px-1">
                         {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
@@ -478,19 +478,19 @@ export default function ChatClient({
             </div>
 
             {/* Reply Input Form */}
-            <form onSubmit={handleSendMessage} className="p-2 md:p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
+            <form onSubmit={handleSendMessage} className="p-2 md:p-4 border-t border-line bg-white flex gap-2 shrink-0">
               <input
                 type="text"
                 value={newMessageText}
                 onChange={(e) => setNewMessageText(e.target.value)}
-                placeholder="Type your message..."
+                placeholder="Write a message"
                 disabled={sendingMessage}
-                className="flex-1 min-w-0 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
+                className="flex-1 min-w-0 text-xs border border-line rounded-lg px-4 py-2.5 outline-none focus:border-brand transition-all bg-gray-50/50"
               />
               <button
                 type="submit"
                 disabled={sendingMessage || !newMessageText.trim()}
-                className="w-10 h-10 bg-[#BA5B55] hover:bg-[#a34e48] disabled:opacity-40 text-white rounded-none transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                className="w-10 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white rounded-lg transition-colors flex items-center justify-center cursor-pointer shrink-0"
                 title="Send"
               >
                 <ChevronsRight size={16} />
@@ -498,12 +498,12 @@ export default function ChatClient({
             </form>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-12 text-xs text-[#787878] font-light">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#BA5B55" strokeWidth="1" className="opacity-20 mb-3">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-12 text-xs text-muted font-normal">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b3504a" strokeWidth="1" className="opacity-20 mb-3">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <p className="font-semibold text-sm text-[#1a1a1a]">Select a Conversation</p>
-            <p className="text-[10px] text-gray-400 mt-1">Pick a chat session from the sidebar threads list to start messaging.</p>
+            <p className="font-semibold text-sm text-[#1a1a1a]">Choose a conversation</p>
+            <p className="text-2xs text-muted mt-1">Choose a shop on the left to read and reply.</p>
           </div>
         )}
       </main>

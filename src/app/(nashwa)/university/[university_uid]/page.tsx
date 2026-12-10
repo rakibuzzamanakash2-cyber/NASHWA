@@ -108,9 +108,8 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
     console.error("Error loading university shops:", error);
   }
 
-  // Remove custom label prefix
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar bg-[#f2f4f7] py-6 px-4">
+    <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar">
       <UniversityShopsClient
         university={university}
         shops={shops}

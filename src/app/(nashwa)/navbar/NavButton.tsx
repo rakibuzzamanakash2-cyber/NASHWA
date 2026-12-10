@@ -6,8 +6,50 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/zustand/authStore";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
-import { Bookmark, Bell, ChatMessages, UserCircle } from "@mynaui/icons-react";
+import { Bookmark, Bell, ChatMessages } from "@mynaui/icons-react";
 import { useNotificationStore } from "@/zustand/notificationStore";
+
+const ITEM = "text-2xs cursor-pointer hover:text-brand transition-colors flex flex-col items-center justify-center gap-1 outline-offset-4";
+
+interface NavItemProps {
+  href: string;
+  label: string;
+  count: number;
+  Icon: typeof Bell;
+  isAuth: boolean;
+  onGuest: (message: string) => void;
+  bounce?: boolean;
+}
+
+function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemProps) {
+  const content = (
+    <>
+      <span className={`relative ${bounce ? "animate-bounce" : ""}`}>
+        <Icon stroke={1.5} size={22} />
+        {count > 0 && (
+          <span className="absolute -top-1.5 left-3 min-w-4.5 h-4.5 px-1 rounded-full bg-brand border-2 border-white text-white text-[10px] font-bold leading-none flex items-center justify-center box-content">
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
+      </span>
+      <span className="leading-none hidden lg:block whitespace-nowrap">{label}</span>
+    </>
+  );
+  const name = count > 0 ? `${label}, ${count} new` : label;
+
+  if (!isAuth) {
+    return (
+      <button type="button" aria-label={label} className={ITEM} onClick={() => onGuest(`Sign in to see your ${label.toLowerCase()}.`)}>
+        {content}
+      </button>
+    );
+  }
+  return (
+    <Link href={href} aria-label={href === "/saved-posts" ? `${label}, ${count}` : name} className={ITEM}>
+      {content}
+    </Link>
+  );
+}
 
 export default function NavButton({ serverUser }: { serverUser: any }) {
   const { user, isAuthenticated, setActiveShop } = useAuthStore();
@@ -128,92 +170,12 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
 
   return (
     <div
-      className="flex justify-center items-center gap-4 sm:gap-6 2xl:gap-10 relative"
+      className="flex justify-center items-center gap-5 sm:gap-6 2xl:gap-8 relative"
       ref={dropRef}
     >
-      {/* Saved Posts */}
-      {isAuth ? (
-        <Link href="/saved-posts">
-          <button aria-label="Saved posts" className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
-            <div className="flex justify-center items-center gap-1 leading-none">
-              <Bookmark stroke={1} size={20} />
-              <div>{`(${savedCount})`}</div>
-            </div>
-            <p className="leading-none hidden lg:block whitespace-nowrap">Saved posts</p>
-          </button>
-        </Link>
-      ) : (
-        <button
-          onClick={() => handleGuestClick("Please log in to view saved posts.")}
-          className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1 opacity-70"
-        >
-          <div className="flex justify-center items-center gap-1 leading-none">
-            <Bookmark stroke={1} size={20} />
-            <div>{`(${savedCount})`}</div>
-          </div>
-          <p className="leading-none hidden lg:block whitespace-nowrap">Saved posts</p>
-        </button>
-      )}
-
-      {/* Notifications */}
-      {isAuth ? (
-        <Link href="/notifications">
-          <button
-            className={`text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1 ${isNewNotif ? "animate-bounce" : ""}`}
-          >
-            <div className="flex justify-center items-center gap-1 leading-none">
-              <Bell
-                stroke={1}
-                size={20}
-                className={userUnreadCount > 0 ? "text-[#BA5B55]" : ""}
-              />
-              <div>{`(${userUnreadCount})`}</div>
-            </div>
-            <p className="leading-none hidden lg:block whitespace-nowrap">Notifications</p>
-          </button>
-        </Link>
-      ) : (
-        <button
-          onClick={() =>
-            handleGuestClick("Please log in to view notifications.")
-          }
-          className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1 opacity-70"
-        >
-          <div className="flex justify-center items-center gap-1 leading-none">
-            <Bell stroke={1} size={20} />
-            <div>{"(0)"}</div>
-          </div>
-          <p className="leading-none hidden lg:block whitespace-nowrap">Notifications</p>
-        </button>
-      )}
-
-      {/* Messages */}
-      {isAuth ? (
-        <Link href="/chat">
-          <button aria-label="Messages" className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
-            <div className="flex justify-center items-center gap-1 leading-none">
-              <ChatMessages
-                stroke={1}
-                size={20}
-                className={unreadMessagesCount > 0 ? "text-[#BA5B55]" : ""}
-              />
-              <div>{`(${unreadMessagesCount})`}</div>
-            </div>
-            <p className="leading-none hidden lg:block whitespace-nowrap">Messages</p>
-          </button>
-        </Link>
-      ) : (
-        <button
-          onClick={() => handleGuestClick("Please log in to view messages.")}
-          className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1 opacity-70"
-        >
-          <div className="flex justify-center items-center gap-1 leading-none">
-            <ChatMessages stroke={1} size={20} />
-            <div>{"(0)"}</div>
-          </div>
-          <p className="leading-none hidden lg:block whitespace-nowrap">Messages</p>
-        </button>
-      )}
+      <NavItem href="/saved-posts" label="Saved posts" count={savedCount} Icon={Bookmark} isAuth={isAuth} onGuest={handleGuestClick} />
+      <NavItem href="/notifications" label="Notifications" count={userUnreadCount} Icon={Bell} isAuth={isAuth} onGuest={handleGuestClick} bounce={isNewNotif} />
+      <NavItem href="/chat" label="Messages" count={unreadMessagesCount} Icon={ChatMessages} isAuth={isAuth} onGuest={handleGuestClick} />
 
       {/* Profile/My Account */}
       {isAuth && currentUser ? (
@@ -221,16 +183,16 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
           <button
             aria-label="My Account"
             onClick={() => setDropOpen(!dropOpen)}
-            className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-center justify-center gap-1 outline-none"
+            className={ITEM}
           >
             {currentUser.profile_photo_url ? (
               <img
                 src={currentUser.profile_photo_url}
                 alt={currentUser.username}
-                className="w-5 h-5 rounded-full object-cover border border-[#e2e2e2]"
+                className="w-5.5 h-5.5 rounded-full object-cover border border-line"
               />
             ) : (
-              <div className="w-5 h-5 bg-[#ba5b55] leading-none text-white text-xs font-semibold rounded-full flex justify-center items-center">
+              <div className="w-5.5 h-5.5 bg-brand leading-none text-white text-xs font-semibold rounded-full flex justify-center items-center">
                 {currentUser.username[0].toUpperCase()}
               </div>
             )}
@@ -238,28 +200,28 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
           </button>
 
           {dropOpen && (
-            <div className="absolute top-[calc(100%+12px)] right-0 bg-white border border-[#dcdcdc] w-60 z-10 flex flex-col p-2">
-              <div className="p-2 border-b border-[#dcdcdc] flex flex-col gap-1 leading-none">
+            <div className="absolute top-[calc(100%+12px)] right-0 bg-white border border-line w-60 z-10 flex flex-col p-2 rounded-xl shadow-lg">
+              <div className="p-2 border-b border-line flex flex-col gap-1 leading-none">
                 <p className="text-sm font-medium truncate">
                   {currentUser.username}
                 </p>
-                <p className="text-[10px] text-[#787878] truncate">
+                <p className="text-2xs text-muted truncate">
                   {currentUser.email}
                 </p>
               </div>
 
-              <div className="flex flex-col py-1 border-b border-[#f0f0f0]">
+              <div className={`flex flex-col pt-1 ${approvedShops.length > 0 ? "pb-1 border-b border-line" : ""}`}>
                 <Link
                   href="/profile"
                   onClick={() => setDropOpen(false)}
-                  className="px-4 py-2 text-left text-xs font-semibold text-[#ba5b55] hover:bg-[#eef7fd] hover:underline transition-colors"
+                  className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
                   My Profile
                 </Link>
                 <Link
                   href="/profile?tab=orders"
                   onClick={() => setDropOpen(false)}
-                  className="px-4 py-2 text-left text-xs font-semibold text-[#ba5b55] hover:bg-[#eef7fd] hover:underline transition-colors"
+                  className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
                   My Orders
                 </Link>
@@ -267,7 +229,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
                 <Link
                   href="/profile?tab=settings"
                   onClick={() => setDropOpen(false)}
-                  className="px-4 py-2 text-left text-xs font-semibold text-[#ba5b55] hover:bg-[#eef7fd] hover:underline transition-colors"
+                  className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
                   Settings
                 </Link>
@@ -275,7 +237,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
 
               {approvedShops.length > 0 && (
                 <div className="flex flex-col">
-                  <p className="p-2 text-xs text-[#787878]">
+                  <p className="p-2 text-xs text-muted">
                     Switch to Shop
                   </p>
                   {approvedShops.map((s: any) => (
@@ -283,9 +245,9 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
                       key={s.shop_uid}
                       onClick={() => handleSwitch(s.shop_uid)}
                       disabled={isPending}
-                      className="w-full p-2 border border-[#dcdcdc] flex items-center gap-2 text-left text-xs font-semibold text-gray-700 hover:bg-[#eef7fd] cursor-pointer hover:text-[#BA5B55] transition-colors disabled:opacity-50"
+                      className="w-full p-2 border border-line flex items-center gap-2 text-left text-xs font-semibold text-gray-700 hover:bg-brand/5 cursor-pointer hover:text-brand transition-colors disabled:opacity-50 rounded-lg"
                     >
-                      <div className="w-6 h-6 rounded-full bg-white border border-[#ba5b55] flex items-center justify-center text-[10px] font-bold text-[#BA5B55] overflow-hidden shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-white border border-brand flex items-center justify-center text-2xs font-bold text-brand overflow-hidden shrink-0">
                         {s.profile_photo_url ? (
                           <img
                             src={s.profile_photo_url}
@@ -306,11 +268,8 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
           )}
         </div>
       ) : (
-        <Link href="/email">
-          <button className="text-[#787878] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-center justify-center gap-1 outline-none">
-            <UserCircle stroke={1} size={20} />
-            <p className="leading-none hidden lg:block whitespace-nowrap">My Account</p>
-          </button>
+        <Link href="/email" className="px-3.5 py-2 rounded-lg bg-brand text-white text-sm font-semibold leading-none whitespace-nowrap hover:bg-brand-dark transition-colors">
+          Sign in
         </Link>
       )}
     </div>

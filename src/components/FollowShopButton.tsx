@@ -27,8 +27,8 @@ export default function FollowShopButton({
 
   const baseClass =
     variant === "solid"
-      ? "px-4 py-2 border border-[#BA5B55] bg-[#BA5B55] text-white hover:bg-white hover:text-[#BA5B55]"
-      : "px-3 py-1.5 border border-[#eaeaea] text-[#787878] hover:border-[#BA5B55] hover:text-[#BA5B55]";
+      ? "px-4 py-2 border border-brand bg-brand text-white hover:bg-white hover:text-brand"
+      : "px-3 py-1.5 border border-line text-muted hover:border-brand hover:text-brand";
 
   const handleClick = () => {
     if (!canFollow) {

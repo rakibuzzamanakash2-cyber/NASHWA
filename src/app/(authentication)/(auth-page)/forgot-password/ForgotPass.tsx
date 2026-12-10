@@ -56,7 +56,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
 
  return (
     <div className="min-w-full flex justify-center">
-      <div className="bg-white mt-12 flex flex-col p-6 gap-4 w-full max-w-md border border-gray-100 shadow-sm">
+      <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">
           Please reset your password. You will get an OTP to your email
@@ -73,7 +73,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
 
           <Link
             href="/email"
-            className="text-[#BA5B55] hover:underline w-fit"
+            className="text-brand hover:underline w-fit"
           >
             change
           </Link>
@@ -83,7 +83,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer mt-1"
+            className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-1 rounded-lg"
           >
             {isPending ? "Sending OTP..." : "Send password reset OTP"}
           </button>
@@ -93,7 +93,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
           <p className="text-sm">Remember your password?</p>
           <Link
             href="/password"
-            className="text-xs text-[#BA5B55] hover:underline"
+            className="text-xs text-brand hover:underline"
           >
             Login with password
           </Link>

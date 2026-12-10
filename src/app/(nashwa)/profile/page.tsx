@@ -92,7 +92,7 @@ export default async function ProfilePage() {
     const userReviews = reviewsRes.rows;
 
     return (
-      <div className="flex-1 bg-[#f2f4f7] overflow-y-auto custom-scrollbar py-1 px-1 md:py-6 md:px-4 flex justify-center items-start min-h-0 min-w-0">
+      <div className="flex-1 bg-page overflow-y-auto custom-scrollbar py-1 px-1 md:py-6 md:px-4 flex justify-center items-start min-h-0 min-w-0">
         <div className="max-w-6xl w-full">
           <ProfileClient
             initialUser={userProfile}

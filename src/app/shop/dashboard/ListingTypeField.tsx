@@ -52,7 +52,7 @@ export default function ListingTypeField({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#BA5B55]">Listing type</p>
+      <p className="text-2xs font-bold text-brand">Listing type</p>
       <div className={`grid grid-cols-1 gap-2 ${allowEvent ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {CHOICES.filter((choice) => allowEvent || choice.type !== "event").map((choice) => (
           <button
@@ -62,28 +62,28 @@ export default function ListingTypeField({
             onClick={() => onChange({ type: choice.type, eventUid: "" })}
             className={`border px-3 py-2.5 text-left cursor-pointer transition-colors ${
               value.type === choice.type
-                ? "border-[#BA5B55] bg-[#BA5B55]/5"
-                : "border-[#eadfdb] bg-white hover:border-[#BA5B55]"
+                ? "border-brand bg-brand/5"
+                : "border-line bg-white hover:border-brand"
             }`}
           >
             <span className="block text-xs font-bold text-[#1a1a1a]">{choice.label}</span>
-            <span className="block text-[11px] text-[#787878] mt-0.5">{choice.hint}</span>
+            <span className="block text-2xs text-muted mt-0.5">{choice.hint}</span>
           </button>
         ))}
       </div>
 
       {value.type === "event" &&
         (events === null ? (
-          <p className="text-xs text-[#787878]">Loading events...</p>
+          <p className="text-xs text-muted">Loading events...</p>
         ) : events.length === 0 ? (
-          <p className="text-xs text-[#787878]">There are no upcoming events right now.</p>
+          <p className="text-xs text-muted">There are no upcoming events right now.</p>
         ) : (
           <select
             required
             aria-label="Choose an event"
             value={value.eventUid}
             onChange={(e) => onChange({ type: "event", eventUid: e.target.value })}
-            className="w-full border border-[#eadfdb] bg-white px-3 py-2 text-xs outline-none focus:border-[#BA5B55]"
+            className="w-full border border-line bg-white px-3 py-2 text-xs outline-none focus:border-brand rounded-lg"
           >
             <option value="" disabled>Choose an event</option>
             {events.map((event) => (

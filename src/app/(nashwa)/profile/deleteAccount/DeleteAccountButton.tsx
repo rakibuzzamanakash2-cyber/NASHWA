@@ -31,9 +31,9 @@ const DeleteAccountButton = () => {
     <button
       onClick={handleDelete}
       disabled={isPending}
-       className=" text-xs hover:underline cursor-pointer flex justify-center items-center gap-0.5 hover:text-[#ba5b55]"
+       className=" text-xs hover:underline cursor-pointer flex justify-center items-center gap-0.5 hover:text-brand"
     >
-      <Trash stroke={1.5} size={18} className="text-[#ba5b55]" />
+      <Trash stroke={1.5} size={18} className="text-brand" />
       <p>Delete account</p>
     </button>
   );

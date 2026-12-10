@@ -25,7 +25,7 @@ export default async function NotificationsPage() {
   }
 
   return (
-    <div className="w-full h-full overflow-y-auto custom-scrollbar flex justify-center items-start pt-6 px-4">
+    <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar flex justify-center items-start px-2 py-3 md:px-4 md:py-5">
       <div className="w-full max-w-2xl">
         <NotificationsClient
           initialNotifications={notifications}

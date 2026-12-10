@@ -77,48 +77,48 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
-    <div className="bg-white border border-[#eadfdb] p-6 rounded-none shadow-none flex flex-col gap-4 text-left">
-      <div className="border-b border-[#eadfdb] pb-4 flex justify-between items-center gap-4">
+    <div className="flex flex-col gap-4 text-left">
+      <div className="flex justify-between items-end gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-[#1a1a1a]">Notifications</h3>
+            <h1 className="text-2xl md:text-3xl font-bold leading-tight">Notifications</h1>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 bg-[#BA5B55]/10 text-[#BA5B55] text-[10px] font-semibold rounded-none">
+              <span className="px-2 py-0.5 bg-brand/10 text-brand text-2xs font-semibold rounded-lg">
                 {unreadCount} new
               </span>
             )}
           </div>
-          <p className="text-xs text-[#787878] mt-0.5 font-light">
-            Stay updated on order status, shop approvals, and account updates.
+          <p className="text-xs text-muted mt-0.5 font-normal">
+            Orders, shop approvals and account changes.
           </p>
         </div>
         <button
           onClick={fetchNotifications}
           disabled={loading}
-          className="px-3.5 py-1.5 border border-[#eadfdb] hover:border-[#BA5B55] hover:text-[#BA5B55] transition-all text-[11px] font-semibold rounded-none bg-white cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-3.5 py-1.5 border border-line hover:border-brand hover:text-brand transition-all text-2xs font-semibold rounded-lg bg-white cursor-pointer disabled:opacity-50 shrink-0"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-xs text-gray-400 font-sans">Loading notifications...</div>
+        <div className="text-center py-12 text-xs text-muted">Loading notifications...</div>
       ) : notifications.length > 0 ? (
-        <div className="flex flex-col gap-3 mt-1">
+        <div className="card flex flex-col divide-y divide-line overflow-hidden">
           {notifications.map((notif) => (
             <div
               key={notif.notif_uid}
-              className={`p-4 rounded-none border flex gap-3.5 items-start justify-between ${
+              className={`p-4 flex gap-3.5 items-start justify-between ${
                 notif.is_read
-                  ? "border-[#eadfdb]/70 bg-gray-50/30 text-gray-700 font-sans"
-                  : "border-[#BA5B55]/20 bg-[#BA5B55]/2 text-[#1a1a1a] font-sans"
+                  ? "text-gray-700"
+                  : "bg-brand/5"
               }`}
             >
               <div className="flex gap-3 items-start min-w-0">
-                <div className={`p-2 rounded-none shrink-0 ${
+                <div className={`p-2 rounded-lg shrink-0 ${
                   notif.type === "shop_approved" ? "bg-blue-50 text-blue-600" :
                   notif.type === "order_update" ? "bg-amber-50 text-amber-600" :
-                  "bg-[#BA5B55]/10 text-[#BA5B55]"
+                  "bg-brand/10 text-brand"
                 }`}>
                   {notif.type === "shop_approved" ? (
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -141,11 +141,11 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
                   <h4 className="text-xs font-bold leading-tight flex items-center gap-2">
                     {notif.title}
                     {!notif.is_read && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#BA5B55] shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand shrink-0" />
                     )}
                   </h4>
-                  <p className="text-[11px] font-light mt-1 text-gray-500 leading-normal">{notif.body}</p>
-                  <span className="text-[9px] text-gray-400 font-mono mt-1.5 block">
+                  <p className="text-2xs font-normal mt-1 text-muted leading-normal">{notif.body}</p>
+                  <span className="text-2xs text-muted tabular-nums mt-1.5 block">
                     {timeAgo(notif.created_at)}
                   </span>
                 </div>
@@ -154,13 +154,13 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 border border-dashed border-[#eadfdb] rounded-none bg-gray-50/20 mt-2">
-          <div className="w-12 h-12 bg-[#BA5B55]/10 flex items-center justify-center mx-auto mb-3 rounded-none">
-            <Bell stroke={1.5} size={22} className="text-[#BA5B55]" />
+        <div className="text-center py-20 border border-dashed border-line rounded-lg bg-gray-50/20 mt-2">
+          <div className="w-12 h-12 bg-brand/10 flex items-center justify-center mx-auto mb-3 rounded-lg">
+            <Bell stroke={1.5} size={22} className="text-brand" />
           </div>
           <h4 className="text-xs font-bold text-[#1a1a1a]">No notifications yet</h4>
-          <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto leading-relaxed">
-            Updates about your order activity and community alerts will appear here to keep you informed.
+          <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
+            Order updates and shop news will show here.
           </p>
         </div>
       )}

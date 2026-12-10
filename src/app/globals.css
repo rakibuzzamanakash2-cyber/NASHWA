@@ -1,8 +1,113 @@
 @import "tailwindcss";
+@import "@fontsource-variable/anek-bangla/wght.css";
 
-body {
-  background-color: #f2f4f7;
-  color: #1a1a1a;
+/* Colors, corners and text sizes for the whole site. Change them here. */
+@theme {
+  --font-sans: "Anek Bangla Variable", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #b3504a;
+  --color-brand-dark: #8f3d38;
+  --color-muted: #66625f;
+  --color-line: #e4e1de;
+  --color-page: #f3f3f2;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-2xs: 0.8125rem;
+  --text-2xs--line-height: 1.125rem;
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+}
+
+/* Used by the comment section */
+:root {
+  --brand: var(--color-brand);
+  --brand-light: #f7e9e8;
+  --bg: var(--color-page);
+  --border: var(--color-line);
+  --border-soft: var(--color-line);
+  --text-primary: #1a1a1a;
+  --text-muted: var(--color-muted);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: #1a1a1a;
+    font-family: var(--font-sans);
+  }
+
+  button:not([class*="border-b-2"]),
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    border-radius: var(--radius-lg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Checks of a red gamcha. Used where a shop or an event has no cover photo. */
+.gamcha {
+  background-color: #b3504a;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgb(255 255 255 / 0.22) 22px 30px, transparent 30px 34px, rgb(255 255 255 / 0.5) 34px 35px, transparent 35px 44px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgb(90 16 12 / 0.28) 22px 30px, transparent 30px 34px, rgb(255 255 255 / 0.42) 34px 35px, transparent 35px 44px);
+}
+
+.card {
+  background-color: white;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+}
+
+.skeleton {
+  background-color: #e9e7e5;
+  border-radius: var(--radius-lg);
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Menus, windows and messages that open over the page */
+.animate-in,
+.animate-fadeIn {
+  animation: open 160ms ease-out;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 .custom-scrollbar {

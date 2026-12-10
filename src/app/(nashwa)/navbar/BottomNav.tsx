@@ -17,7 +17,7 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden shrink-0 flex bg-white border-t border-[#e2e2e2] pb-[env(safe-area-inset-bottom)]">
+    <nav className="md:hidden shrink-0 flex bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
       {TABS.map(({ href, label, Icon }) => {
         const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
         return (
@@ -25,8 +25,8 @@ export default function BottomNav() {
             key={href}
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex-1 min-h-12 flex flex-col items-center justify-center gap-1 text-[10px] leading-none ${
-              isActive ? "text-[#BA5B55] font-bold" : "text-[#787878]"
+            className={`flex-1 min-h-12 flex flex-col items-center justify-center gap-1 text-2xs leading-none ${
+              isActive ? "text-brand font-bold" : "text-muted"
             }`}
           >
             <Icon size={20} stroke={1.5} />

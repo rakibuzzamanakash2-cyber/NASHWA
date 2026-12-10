@@ -104,14 +104,14 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 bg-white border border-[#e2e2e2] shadow-2xl rounded-3xl max-w-md w-full overflow-hidden flex flex-col">
+      <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-md w-full overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="w-full px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-[#fafafa]">
+        <div className="w-full px-6 py-5 border-b border-line flex items-center justify-between bg-[#fafafa]">
           <div>
-            <h2 className="text-sm font-bold text-[#1a1a1a] uppercase tracking-wider">Join University Community</h2>
-            <p className="text-[10px] text-gray-500 mt-1">Connect your shop to a local campus.</p>
+            <h2 className="text-sm font-bold text-[#1a1a1a]">Join University Community</h2>
+            <p className="text-2xs text-muted mt-1">Connect your shop to a local campus.</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-[#BA5B55] outline-none">
+          <button onClick={onClose} className="text-muted hover:text-brand outline-none">
             <X size={20} />
           </button>
         </div>
@@ -128,7 +128,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
               onChange={(e) => setSelectedUni(e.target.value)}
               disabled={loadingUnis}
               required
-              className="w-full p-3 bg-[#fdfdfd] border border-gray-200 rounded-xl text-sm outline-none focus:border-[#BA5B55] text-gray-800 disabled:opacity-50"
+              className="w-full p-3 bg-[#fdfdfd] border border-line rounded-xl text-sm outline-none focus:border-brand text-gray-800 disabled:opacity-50"
             >
               <option value="" disabled>-- Select a university --</option>
               {universities.map((uni) => (
@@ -137,7 +137,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
                 </option>
               ))}
             </select>
-            {loadingUnis && <span className="text-[10px] text-gray-400">Loading available communities...</span>}
+            {loadingUnis && <span className="text-2xs text-muted">Loading available communities...</span>}
           </div>
 
           {/* Student ID */}
@@ -151,7 +151,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
               onChange={(e) => setStudentId(e.target.value)}
               placeholder="e.g. 1910001"
               required
-              className="w-full p-3 bg-[#fdfdfd] border border-gray-200 rounded-xl text-sm outline-none focus:border-[#BA5B55]"
+              className="w-full p-3 bg-[#fdfdfd] border border-line rounded-xl text-sm outline-none focus:border-brand"
             />
           </div>
 
@@ -160,13 +160,13 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
             <label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
               <Upload size={16} /> ID Verification Document
             </label>
-            <p className="text-[10px] text-gray-500 font-light mb-1">
+            <p className="text-2xs text-muted font-normal mb-1">
               Upload a clear photo or PDF of your valid Student ID card.
             </p>
             
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-gray-300 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-gray-50 hover:border-[#BA5B55] transition-colors"
+              className="border-2 border-dashed border-gray-300 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-gray-50 hover:border-brand transition-colors"
             >
               <input
                 type="file"
@@ -183,9 +183,9 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
                 </>
               ) : (
                 <>
-                  <Upload size={24} className="text-gray-400" />
+                  <Upload size={24} className="text-muted" />
                   <span className="text-xs font-medium text-gray-600">Click to select file</span>
-                  <span className="text-[10px] text-gray-400">Max size: 10MB (PDF/Images)</span>
+                  <span className="text-2xs text-muted">Max size: 10MB (PDF/Images)</span>
                 </>
               )}
             </div>
@@ -195,7 +195,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
             <button
               type="submit"
               disabled={isSubmitting || loadingUnis}
-              className="w-full py-3 bg-[#BA5B55] hover:bg-[#a34e48] text-white font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-50 text-sm shadow-sm"
+              className="w-full py-3 bg-brand hover:bg-brand-dark text-white font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-50 text-sm shadow-sm"
             >
               {isSubmitting ? "Submitting Request..." : "Submit Join Request"}
             </button>

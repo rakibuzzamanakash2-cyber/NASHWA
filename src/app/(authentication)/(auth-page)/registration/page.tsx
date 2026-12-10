@@ -16,9 +16,9 @@ const Registration = async () => {
   }
   return (
     <div className="min-w-full flex justify-center">
-      <div className="bg-white mt-12 flex flex-col p-6 gap-4 w-full max-w-md border border-gray-100 shadow-sm">
+      <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
-        <p className="text-sm">Create an account with valid credentials.</p>
+        <p className="text-sm">Create your account.</p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
           <Mail
@@ -30,7 +30,7 @@ const Registration = async () => {
           <p>{payload.email as string}</p>
           <Link
             href="/email"
-            className="text-[#BA5B55] hover:underline w-fit"
+            className="text-brand hover:underline w-fit"
           >
             change
           </Link>
@@ -42,7 +42,7 @@ const Registration = async () => {
           <p className="text-sm">Already a customer?</p>
           <Link
             href="/email"
-            className="text-xs text-[#BA5B55] hover:underline w-fit"
+            className="text-xs text-brand hover:underline w-fit"
           >
             Try with another email.
           </Link>

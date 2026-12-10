@@ -18,7 +18,7 @@ const Proceed = async () => {
 
   return (
     <div className="min-w-full flex justify-center">
-      <div className="bg-white mt-12 flex flex-col p-6 gap-4 w-full max-w-md border border-gray-100 shadow-sm">
+      <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">Looks like you're new to Nashwa</p>
 
@@ -32,7 +32,7 @@ const Proceed = async () => {
           <p>{payload.email as string}</p>
           <Link
             href="/email"
-            className="text-[#BA5B55] hover:underline w-fit"
+            className="text-brand hover:underline w-fit"
           >
             change
           </Link>
@@ -40,7 +40,7 @@ const Proceed = async () => {
 
         <Link
           href="/registration"
-          className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer mt-1"
+          className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-1 rounded-lg"
         >
           <p className="leading-none">Proceed to create an account</p>
         </Link>
@@ -49,7 +49,7 @@ const Proceed = async () => {
           <p className="text-sm">Already a customer?</p>
           <Link
             href="/email"
-            className="text-xs text-[#BA5B55] hover:underline w-fit"
+            className="text-xs text-brand hover:underline w-fit"
           >
             Try with another email.
           </Link>
