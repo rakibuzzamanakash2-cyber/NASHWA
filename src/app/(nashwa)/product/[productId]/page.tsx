@@ -1,9 +1,34 @@
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { taka } from "@/lib/taka";
 import ProductDetailsClient from "./ProductDetailsClient";
 
 export const dynamic = "force-dynamic";
+
+// The title, text and photo people see when the link is shared
+export async function generateMetadata({ params }: { params: Promise<{ productId: string }> }): Promise<Metadata> {
+  const { productId } = await params;
+  const res = await pool.query(
+    `SELECT p.title, p.description, p.price, s.shop_name,
+            (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1) AS image_url
+     FROM product p
+     JOIN shop s ON s.shop_uid = p.shop_uid
+     WHERE p.product_uid = $1 AND p.status = 'active' AND s.status = 'approved' AND s.is_blocked = FALSE`,
+    [productId],
+  );
+  const product = res.rows[0];
+  if (!product) return { title: "Nashwa" };
+
+  const title = `${product.title}, ${taka(product.price)}`;
+  const description = product.description?.slice(0, 160) || `Sold by ${product.shop_name} on Nashwa`;
+  return {
+    title: `${title} - Nashwa`,
+    description,
+    openGraph: { title, description, images: product.image_url ? [product.image_url] : undefined },
+  };
+}
 
 export default async function ProductDetailPage({
   params,
@@ -69,8 +94,8 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar w-full bg-page py-1 px-1 md:py-6 md:px-4">
-      <div className="max-w-5xl mx-auto">
+    <div className="h-full overflow-y-auto custom-scrollbar w-full pt-1 px-1 md:py-5 md:px-4">
+      <div className="max-w-6xl mx-auto">
         <ProductDetailsClient
           product={product}
           images={imageList}

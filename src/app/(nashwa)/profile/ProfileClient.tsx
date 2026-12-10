@@ -1,8 +1,7 @@
 "use client";
 
 
-import { taka } from "@/lib/taka";
-import { useState, useRef, useTransition, ChangeEvent, useEffect } from "react";
+import { useState, useRef, useTransition, ChangeEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +9,11 @@ import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import ImageCropModal from "@/components/ImageCropModal";
+import OrderCard, { OrderCardOrder } from "@/components/OrderCard";
+import OrderFilter, { OrderStatusFilter } from "@/components/OrderFilter";
+import { EmptyState } from "@/components/PageShell";
+import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
+import ItemReview, { Stars } from "./ItemReview";
 import { deleteAccount } from "./deleteAccount/deleteAccount";
 import { logout } from "./logout/logout";
 import {
@@ -30,38 +34,7 @@ import {
 } from "@mynaui/icons-react";
 
 
-interface OrderItem {
-  id: number;
-  order_uid: string;
-  product_uid: string;
-  product_title: string;
-  variant: string | null;
-  unit_price: string;
-  quantity: number;
-  line_total: string;
-}
-
-interface Order {
-  order_uid: string;
-  shop_uid: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  delivery_address: string;
-  city: string | null;
-  postal_code: string | null;
-  note: string | null;
-  delivery_type: string;
-  payment_method: string;
-  subtotal: string;
-  delivery_charge: string;
-  total_amount: string;
-  status: string;
-  created_at: string;
-  shop_name: string;
-  shop_photo: string | null;
-  items: OrderItem[];
-}
+type Order = OrderCardOrder & { shop_uid: string; shop_name: string };
 
 interface SessionLog {
   session_id: string;
@@ -85,6 +58,15 @@ interface UserProfile {
   sessionId: string;
 }
 
+interface Review {
+  product_uid: string;
+  rating: number;
+  review_text: string | null;
+  product_title?: string;
+  shop_name?: string;
+  image_url?: string | null;
+}
+
 interface ProfileClientProps {
   initialUser: UserProfile;
   initialShops: Array<{ shop_uid: string; shop_name: string; status: string; profile_photo_url: string | null }>;
@@ -92,7 +74,7 @@ interface ProfileClientProps {
   orders: Order[];
   sessions: SessionLog[];
   hasPasswordInitially: boolean;
-  initialReviews?: Array<{ product_uid: string; rating: number; review_text: string | null }>;
+  initialReviews?: Review[];
 }
 
 export default function ProfileClient({
@@ -117,19 +99,25 @@ export default function ProfileClient({
   const [user, setUser] = useState<UserProfile>(initialUser);
   const [hasPassword, setHasPassword] = useState(hasPasswordInitially);
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"orders" | "reviews" | "settings">(
-    (searchParams.get("tab") as "orders" | "reviews" | "settings") || "orders"
-  );
+  // The open tab is kept in the address, so links, refresh and the back button work
+  const tabParam = searchParams.get("tab");
+  const activeTab = tabParam === "reviews" || tabParam === "settings" ? tabParam : "orders";
+  const setActiveTab = (tab: "orders" | "reviews" | "settings") => {
+    window.history.pushState(null, "", `/profile?tab=${tab}`);
+  };
 
   const [reviewsList, setReviewsList] = useState(initialReviews);
-  const [reviewForms, setReviewForms] = useState<Record<string, { rating: number; text: string; submitting?: boolean }>>({});
-
-  useEffect(() => {
-    const tab = searchParams.get("tab") as "orders" | "reviews" | "settings";
-    if (tab && tab !== activeTab) {
-      setActiveTab(tab);
+  const [orderFilter, setOrderFilter] = useState<OrderStatusFilter>("all");
+  const shownOrders = orderFilter === "all" ? orders : orders.filter((order) => order.status === orderFilter);
+  // A product has one review, so it shows on the newest delivered order only
+  const reviewSpots = new Map<string, number>();
+  for (const order of orders) {
+    if (order.status !== "completed") continue;
+    for (const item of order.items) {
+      if (item.product_uid && !reviewSpots.has(item.product_uid)) reviewSpots.set(item.product_uid, item.id);
     }
-  }, [searchParams, activeTab]);
+  }
+  const [reviewForms, setReviewForms] = useState<Record<string, { rating: number; text: string; submitting?: boolean }>>({});
 
   // Editable Account Info States
   const [usernameInput, setUsernameInput] = useState(user.username);
@@ -466,10 +454,15 @@ export default function ProfileClient({
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Review submitted successfully!", "success");
+        addToast("Review posted", "success");
         setReviewsList((prev) => [
+          {
+            product_uid: productUid,
+            rating: form.rating,
+            review_text: form.text,
+            product_title: orders.flatMap((order) => order.items).find((item) => item.product_uid === productUid)?.product_title,
+          },
           ...prev,
-          { product_uid: productUid, rating: form.rating, review_text: form.text },
         ]);
         router.refresh();
       } else {
@@ -685,10 +678,10 @@ export default function ProfileClient({
       </div>
 
       {/* Right section: Active tab content */}
-      <div ref={tabsRef} className="md:flex-1 min-w-0 flex flex-col bg-white border border-line rounded-2xl md:rounded-3xl overflow-hidden shadow-xs">
+      <div ref={tabsRef} className="md:flex-1 min-w-0 flex flex-col">
         
         {/* Navigation tabs header */}
-        <div className="flex justify-between items-center bg-[#fafafa] border-b border-line py-3 px-3 md:px-5 flex-wrap gap-3 md:gap-4 shrink-0">
+        <div className="flex justify-between items-center card py-2.5 px-3 md:px-5 gap-3 md:gap-4 shrink-0">
           <div className="flex gap-4 md:gap-6 items-center text-xs whitespace-nowrap overflow-x-auto custom-scrollbar">
 
             <button
@@ -700,7 +693,7 @@ export default function ProfileClient({
               }`}
             >
               <Package size={16} />
-              <span>My Orders</span>
+              <span>Orders</span>
             </button>
             <button
               onClick={() => setActiveTab("reviews")}
@@ -711,7 +704,7 @@ export default function ProfileClient({
               }`}
             >
               <Eye size={16} />
-              <span>My Reviews</span>
+              <span>Reviews</span>
             </button>
             <button
               onClick={() => setActiveTab("settings")}
@@ -729,7 +722,7 @@ export default function ProfileClient({
           <div className="flex items-center gap-4">
             <button
               onClick={handleLogout}
-              className="text-xs font-semibold px-4 py-2 border border-line rounded-xl hover:border-red-500 hover:text-red-500 hover:bg-red-50/10 transition-colors cursor-pointer"
+              className="text-xs font-semibold px-4 py-2 border border-line rounded-lg whitespace-nowrap hover:border-red-500 hover:text-red-600 transition-colors cursor-pointer"
             >
               Log out
             </button>
@@ -737,236 +730,76 @@ export default function ProfileClient({
         </div>
 
         {/* Tab Body */}
-        <div className="flex-1 md:overflow-y-auto p-3 md:p-6 custom-scrollbar">
+        <div className="flex-1 md:overflow-y-auto pt-4 md:pb-5 custom-scrollbar">
           
 
 
-          {/* TAB 2: MY ORDERS LIST */}
           {activeTab === "orders" && (
             <div className="flex flex-col gap-4">
-              <div>
-                <h3 className="text-base font-bold text-[#1a1a1a]">My orders</h3>
-                <p className="text-xs text-muted font-normal mt-0.5">See where each order is.</p>
-              </div>
-
-              {orders.length > 0 ? (
-                <div className="flex flex-col gap-5 mt-2">
-                  {orders.map((order) => {
-                    const orderDate = new Date(order.created_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    });
-                    
-                    return (
-                      <div
-                        key={order.order_uid}
-                        className="border border-line rounded-3xl overflow-hidden bg-[#fafafa]/20 shadow-xs"
-                      >
-                        {/* Order Header */}
-                        <div className="bg-[#fafafa] border-b border-line px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-                          <div>
-                            <span className="text-2xs text-muted uppercase font-semibold tabular-nums">ID: {order.order_uid.slice(0, 8)}...</span>
-                            <h4 className="text-xs font-bold text-[#1a1a1a] mt-0.5">Purchased from <span className="text-brand">{order.shop_name}</span></h4>
-                            <p className="text-2xs text-muted mt-0.5 font-normal">{orderDate}</p>
-                          </div>
-                          
-                          <div className="flex items-center gap-3">
-                            {order.status === "pending" && (
-                              <button
-                                type="button"
-                                onClick={() => handleCancelOrder(order.order_uid)}
-                                className="px-3 py-1.5 text-2xs font-semibold border border-red-200 text-red-600 rounded-xl hover:bg-red-50 cursor-pointer"
-                              >
-                                Cancel order
-                              </button>
-                            )}
-                            <span className={`px-3 py-1 rounded-xl text-2xs font-bold capitalize ${
-                              order.status === "pending" && "bg-amber-50 text-amber-700 border border-amber-200"
-                            } ${
-                              order.status === "confirmed" && "bg-blue-50 text-blue-700 border border-blue-200"
-                            } ${
-                              order.status === "completed" && "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            } ${
-                              order.status === "cancelled" && "bg-red-50 text-red-700 border border-red-200"
-                            }`}>
-                              {order.status}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Order Details Body */}
-                        <div className="p-5 flex flex-col gap-4">
-                          {/* Items Grid */}
-                          <div className="divide-y divide-gray-100">
-                             {order.items.map((item) => {
-                               const existingReview = reviewsList.find((r) => r.product_uid === item.product_uid);
-                               const isCompleted = order.status === "completed";
-
-                               return (
-                                 <div key={item.id} className="py-3 flex flex-col gap-2 border-b border-line last:border-0">
-                                   <div className="flex items-center justify-between text-xs gap-4">
-                                     <div className="min-w-0">
-                                       <p className="font-bold text-[#1a1a1a] truncate">{item.product_title}</p>
-                                       {item.variant && <span className="text-2xs text-muted font-normal mt-0.5">Option: {item.variant}</span>}
-                                     </div>
-                                     <div className="shrink-0 text-right">
-                                       <span className="text-muted">Qty: {item.quantity}</span>
-                                       <span className="font-semibold text-[#1a1a1a] ml-4">{taka(item.line_total)}</span>
-                                     </div>
-                                   </div>
-
-                                   {isCompleted && (
-                                     <div className="bg-[#fafafa] border border-line rounded-2xl p-3 mt-1.5 flex flex-col gap-3">
-                                       {existingReview ? (
-                                         <div className="flex flex-col gap-1">
-                                           <div className="flex items-center justify-between">
-                                             <span className="text-2xs font-bold text-emerald-600">Your Review</span>
-                                             <div className="flex gap-0.5 text-amber-400">
-                                               {Array.from({ length: 5 }).map((_, sIdx) => (
-                                                 <svg
-                                                   key={sIdx}
-                                                   width="12"
-                                                   height="12"
-                                                   viewBox="0 0 24 24"
-                                                   fill={sIdx < existingReview.rating ? "currentColor" : "none"}
-                                                   stroke="currentColor"
-                                                   strokeWidth="2"
-                                                 >
-                                                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                                 </svg>
-                                               ))}
-                                             </div>
-                                           </div>
-                                           {existingReview.review_text && (
-                                             <p className="text-2xs text-[#555] font-normal italic">"{existingReview.review_text}"</p>
-                                           )}
-                                         </div>
-                                       ) : (
-                                         <div className="flex flex-col gap-2.5">
-                                           <div className="flex flex-wrap items-center justify-between gap-2">
-                                             <span className="text-2xs font-bold text-brand">Rate &amp; Review this product</span>
-                                             <div className="flex gap-1">
-                                               {Array.from({ length: 5 }).map((_, sIdx) => {
-                                                 const starVal = sIdx + 1;
-                                                 const formRating = reviewForms[item.product_uid]?.rating || 0;
-                                                 return (
-                                                   <button
-                                                     key={sIdx}
-                                                     type="button"
-                                                     onClick={() => setReviewForms((prev) => ({
-                                                       ...prev,
-                                                       [item.product_uid]: { ...(prev[item.product_uid] || { text: "" }), rating: starVal }
-                                                     }))}
-                                                     className="text-gray-300 hover:text-amber-400 transition-colors"
-                                                   >
-                                                     <svg
-                                                       width="16"
-                                                       height="16"
-                                                       viewBox="0 0 24 24"
-                                                       fill={starVal <= formRating ? "#fbbf24" : "none"}
-                                                       stroke={starVal <= formRating ? "#fbbf24" : "currentColor"}
-                                                       strokeWidth="2"
-                                                     >
-                                                       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                                     </svg>
-                                                   </button>
-                                                 );
-                                               })}
-                                             </div>
-                                           </div>
-
-                                           <div className="flex gap-2 items-end">
-                                             <textarea
-                                               placeholder="Write your review here..."
-                                               value={reviewForms[item.product_uid]?.text || ""}
-                                               onChange={(e) => setReviewForms((prev) => ({
-                                                 ...prev,
-                                                 [item.product_uid]: { ...(prev[item.product_uid] || { rating: 0 }), text: e.target.value }
-                                               }))}
-                                               rows={2}
-                                               className="flex-1 text-xs border border-line rounded-xl px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a] resize-none"
-                                             />
-                                             <button
-                                               type="button"
-                                               disabled={reviewForms[item.product_uid]?.submitting}
-                                               onClick={() => handleSubmitReview(item.product_uid)}
-                                               className="px-3.5 py-2 bg-brand hover:bg-brand-dark text-white text-2xs font-bold rounded-xl transition-all shadow-xs disabled:opacity-50"
-                                             >
-                                               {reviewForms[item.product_uid]?.submitting ? "..." : "Submit"}
-                                             </button>
-                                           </div>
-                                         </div>
-                                       )}
-                                     </div>
-                                   )}
-                                 </div>
-                               );
-                             })}
-                           </div>
-
-                          {/* Address, Note & Totals */}
-                          <div className="border-t border-[#f4f4f4] pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-normal">
-                            <div className="flex flex-col gap-1.5">
-                              <p className="font-semibold text-[#1a1a1a]">Deliver to</p>
-                              <p className="text-[#555] leading-relaxed">
-                                {order.customer_name} ({order.customer_phone})<br />
-                                {order.delivery_address}
-                                {order.city ? `, ${order.city}` : ""}
-                                {order.postal_code ? ` - ${order.postal_code}` : ""}
-                              </p>
-                              {order.note && <p className="text-muted italic mt-1 font-normal">"Note: {order.note}"</p>}
-                            </div>
-
-                            <div className="flex flex-col justify-end gap-1.5 md:items-end">
-                              <div className="flex justify-between w-full md:max-w-xs text-xs">
-                                <span className="text-muted">Subtotal</span>
-                                <span className="font-medium text-[#1a1a1a]">{taka(order.subtotal)}</span>
-                              </div>
-                              <div className="flex justify-between w-full md:max-w-xs text-xs">
-                                <span className="text-muted">Delivery ({order.delivery_type === "on_campus" ? "On Campus" : "Standard"})</span>
-                                <span className="font-medium text-[#1a1a1a]">{taka(order.delivery_charge)}</span>
-                              </div>
-                              <div className="flex justify-between w-full md:max-w-xs border-t border-[#f4f4f4] pt-2 text-xs">
-                                <span className="font-bold text-[#1a1a1a]">Total Cost</span>
-                                <span className="font-bold text-brand">{taka(order.total_amount)}</span>
-                              </div>
-                              <span className="text-2xs text-muted mt-1 font-semibold tabular-nums">{order.payment_method === "cod" ? "Cash on delivery" : order.payment_method}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              <h1 className="text-2xl font-bold leading-tight">My orders</h1>
+              {orders.length === 0 ? (
+                <EmptyState title="No orders yet" text="When you buy something, you can follow it here.">
+                  <Link href="/" className={btnPrimary}>Find products</Link>
+                </EmptyState>
               ) : (
-                <div className="text-center py-20 border border-dashed border-line rounded-3xl bg-gray-50/20 mt-2">
-                  <Package stroke={1} size={48} className="mx-auto text-gray-300 mb-3" />
-                  <h4 className="text-xs font-bold text-[#1a1a1a]">No purchase requests yet</h4>
-                  <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
-                    Your orders list is currently empty. Buy products from student merchants and follow up statuses right here.
-                  </p>
-                </div>
+                <>
+                  <OrderFilter orders={orders} value={orderFilter} onChange={setOrderFilter} pendingLabel="Waiting" confirmedLabel="Confirmed" />
+                  {shownOrders.length === 0 && <EmptyState title="Nothing here" text="None of your orders have this status right now." />}
+                  {shownOrders.map((order) => (
+                    <OrderCard
+                      key={order.order_uid}
+                      order={order}
+                      title={<Link href={`/shop/${order.shop_uid}`} className="hover:text-brand">{order.shop_name}</Link>}
+                      renderItemExtra={(item) =>
+                        item.product_uid && reviewSpots.get(item.product_uid) === item.id ? (
+                          <ItemReview
+                            review={reviewsList.find((review) => review.product_uid === item.product_uid)}
+                            form={reviewForms[item.product_uid]}
+                            onChange={(change) => {
+                              const uid = item.product_uid!;
+                              setReviewForms((prev) => ({ ...prev, [uid]: { ...(prev[uid] || { rating: 0, text: "" }), ...change } }));
+                            }}
+                            onSubmit={() => handleSubmitReview(item.product_uid!)}
+                          />
+                        ) : null
+                      }
+                      footer={
+                        <>
+                          <Link href={`/chat/${order.shop_uid}`} className={btnPlain}>Message shop</Link>
+                          {order.status === "pending" && (
+                            <button type="button" onClick={() => handleCancelOrder(order.order_uid)} className={btnDanger}>Cancel order</button>
+                          )}
+                        </>
+                      }
+                    />
+                  ))}
+                </>
               )}
             </div>
           )}
 
-          {/* TAB: REVIEWS */}
           {activeTab === "reviews" && (
             <div className="flex flex-col gap-4">
-              <div>
-                <h3 className="text-base font-bold text-[#1a1a1a]">My Reviews</h3>
-                <p className="text-xs text-muted font-normal mt-0.5">View all the product reviews you've written.</p>
-              </div>
-              <div className="text-center py-20 border border-dashed border-line rounded-3xl bg-gray-50/20 mt-2">
-                <Eye stroke={1} size={48} className="mx-auto text-gray-300 mb-3" />
-                <h4 className="text-xs font-bold text-[#1a1a1a]">No reviews yet</h4>
-                <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
-                  Purchase items and share your thoughts to help others discover great products!
-                </p>
-              </div>
+              <h1 className="text-2xl font-bold leading-tight">My reviews</h1>
+              {reviewsList.length === 0 ? (
+                <EmptyState title="No reviews yet" text="You can review a product after it is delivered." />
+              ) : (
+                <ul className="card divide-y divide-line overflow-hidden">
+                  {reviewsList.map((review) => (
+                    <li key={review.product_uid} className="flex items-start gap-3 p-4">
+                      <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
+                        {review.image_url ? <Image src={review.image_url} alt="" fill sizes="56px" className="object-cover" /> : <Package size={22} stroke={1.5} />}
+                      </span>
+                      <div className="min-w-0 text-sm">
+                        <Link href={`/product/${review.product_uid}`} className="font-semibold hover:text-brand">{review.product_title ?? "Product"}</Link>
+                        {review.shop_name && <p className="text-xs text-muted">{review.shop_name}</p>}
+                        <Stars rating={review.rating} />
+                        {review.review_text && <p className="mt-1 wrap-break-word">{review.review_text}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 

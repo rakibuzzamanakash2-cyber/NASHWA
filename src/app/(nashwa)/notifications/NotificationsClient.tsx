@@ -3,29 +3,12 @@
 import { useState, useEffect } from "react";
 import { connectSocket } from "@/lib/socket-client";
 import { useNotificationStore } from "@/zustand/notificationStore";
-import { Bell } from "@mynaui/icons-react";
-
-interface Notification {
-  notif_uid: string;
-  type: string;
-  title: string;
-  body: string;
-  link: string | null;
-  is_read: boolean;
-  created_at: string;
-}
+import NotificationList, { NotificationItem } from "@/components/NotificationList";
+import { EmptyState } from "@/components/PageShell";
 
 interface Props {
-  initialNotifications: Notification[];
+  initialNotifications: NotificationItem[];
   userId: string;
-}
-
-function timeAgo(dateStr: string) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  if (diff < 60000) return "just now";
-  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
-  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
-  return `${Math.floor(diff / 86400000)}d ago`;
 }
 
 export default function NotificationsClient({ initialNotifications, userId }: Props) {
@@ -37,7 +20,7 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
     const socket = connectSocket();
     socket.emit("join:user", { userId });
 
-    socket.on("notification:new", (notif: Notification) => {
+    socket.on("notification:new", (notif: NotificationItem) => {
       setNotifications((prev) => [notif, ...prev]);
     });
 
@@ -101,68 +84,10 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
         </button>
       </div>
 
-      {loading ? (
-        <div className="text-center py-12 text-xs text-muted">Loading notifications...</div>
-      ) : notifications.length > 0 ? (
-        <div className="card flex flex-col divide-y divide-line overflow-hidden">
-          {notifications.map((notif) => (
-            <div
-              key={notif.notif_uid}
-              className={`p-4 flex gap-3.5 items-start justify-between ${
-                notif.is_read
-                  ? "text-gray-700"
-                  : "bg-brand/5"
-              }`}
-            >
-              <div className="flex gap-3 items-start min-w-0">
-                <div className={`p-2 rounded-lg shrink-0 ${
-                  notif.type === "shop_approved" ? "bg-blue-50 text-blue-600" :
-                  notif.type === "order_update" ? "bg-amber-50 text-amber-600" :
-                  "bg-brand/10 text-brand"
-                }`}>
-                  {notif.type === "shop_approved" ? (
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                    </svg>
-                  ) : notif.type === "order_update" ? (
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                    </svg>
-                  ) : notif.type === "report_action" ? (
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-                    </svg>
-                  ) : (
-                    <Bell size={15} />
-                  )}
-                </div>
-
-                <div className="min-w-0">
-                  <h4 className="text-xs font-bold leading-tight flex items-center gap-2">
-                    {notif.title}
-                    {!notif.is_read && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand shrink-0" />
-                    )}
-                  </h4>
-                  <p className="text-2xs font-normal mt-1 text-muted leading-normal">{notif.body}</p>
-                  <span className="text-2xs text-muted tabular-nums mt-1.5 block">
-                    {timeAgo(notif.created_at)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+      {notifications.length === 0 ? (
+        <EmptyState title="No notifications yet" text="Order updates and shop news will show here." />
       ) : (
-        <div className="text-center py-20 border border-dashed border-line rounded-lg bg-gray-50/20 mt-2">
-          <div className="w-12 h-12 bg-brand/10 flex items-center justify-center mx-auto mb-3 rounded-lg">
-            <Bell stroke={1.5} size={22} className="text-brand" />
-          </div>
-          <h4 className="text-xs font-bold text-[#1a1a1a]">No notifications yet</h4>
-          <p className="text-2xs text-muted mt-1 max-w-xs mx-auto leading-relaxed">
-            Order updates and shop news will show here.
-          </p>
-        </div>
+        <NotificationList items={notifications} />
       )}
     </div>
   );

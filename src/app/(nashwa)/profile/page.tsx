@@ -62,7 +62,7 @@ export default async function ProfilePage() {
               o.subtotal, o.delivery_charge, o.total_amount, o.status, o.created_at,
               s.shop_name, s.profile_photo_url AS shop_photo,
               COALESCE((
-                SELECT json_agg(row_to_json(ori))
+                SELECT json_agg(to_jsonb(ori) || jsonb_build_object('image_url', (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = ori.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1)) ORDER BY ori.id)
                 FROM order_request_item ori
                 WHERE ori.order_uid = o.order_uid
               ), '[]') AS items
@@ -86,13 +86,19 @@ export default async function ProfilePage() {
 
     // Fetch user's reviews
     const reviewsRes = await pool.query(
-      `SELECT product_uid, rating, review_text FROM product_review WHERE user_uid = $1`,
+      `SELECT r.product_uid, r.rating, r.review_text, r.created_at, p.title AS product_title, s.shop_name,
+              (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1) AS image_url
+       FROM product_review r
+       JOIN product p ON p.product_uid = r.product_uid
+       JOIN shop s ON s.shop_uid = p.shop_uid
+       WHERE r.user_uid = $1
+       ORDER BY r.created_at DESC`,
       [user.uid]
     );
     const userReviews = reviewsRes.rows;
 
     return (
-      <div className="flex-1 bg-page overflow-y-auto custom-scrollbar py-1 px-1 md:py-6 md:px-4 flex justify-center items-start min-h-0 min-w-0">
+      <div className="flex-1 bg-page overflow-y-auto custom-scrollbar md:py-5 md:px-4 flex justify-center items-start min-h-0 min-w-0">
         <div className="max-w-6xl w-full">
           <ProfileClient
             initialUser={userProfile}
