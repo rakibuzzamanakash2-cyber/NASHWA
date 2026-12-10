@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getIp, takeRequest } from "@/lib/rateLimit";
+import { siteUrl } from "@/lib/siteUrl";
 
 export async function POST(req: NextRequest) {
   try {
@@ -50,7 +51,7 @@ Keep responses under 100 words.`,
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
+        "HTTP-Referer": siteUrl("/").toString(),
         "X-Title": "Nashwa Marketplace",
       },
       body: JSON.stringify({

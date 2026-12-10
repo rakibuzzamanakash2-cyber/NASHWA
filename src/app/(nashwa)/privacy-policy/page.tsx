@@ -18,7 +18,7 @@ const sections = [
   },
   {
     heading: "Services we use",
-    text: "Images and documents are stored with Cloudinary. Emails are sent through Gmail. If you sign in with Google, Google shares your name and email with us. Messages you write to Nashwa AI are sent to OpenRouter to create a reply.",
+    text: "Images and documents are stored with Cloudinary. Emails are sent through Gmail or Brevo. If you sign in with Google, Google shares your name and email with us. Messages you write to Nashwa AI are sent to OpenRouter to create a reply.",
   },
   {
     heading: "Cookies",

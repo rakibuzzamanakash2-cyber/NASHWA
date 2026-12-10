@@ -46,5 +46,8 @@
     "engine.io-client": {
       "ws": "^8.22.3"
     }
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

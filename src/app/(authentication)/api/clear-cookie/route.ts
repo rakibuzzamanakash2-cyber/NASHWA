@@ -1,19 +1,19 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { siteUrl } from "@/lib/siteUrl";
 
 export async function GET(request: Request) {
   const cookieStore = await cookies();
-  const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
   // The admin panel has its own login cookie
   if (new URL(request.url).searchParams.get("admin")) {
     cookieStore.delete("admin-token");
-    return NextResponse.redirect(new URL("/admin/login", base));
+    return NextResponse.redirect(siteUrl("/admin/login"));
   }
 
   cookieStore.delete("auth-intent-token");
   cookieStore.delete("access-token");
   cookieStore.delete("refresh-token");
 
-  return NextResponse.redirect(new URL("/", base));
+  return NextResponse.redirect(siteUrl("/"));
 }

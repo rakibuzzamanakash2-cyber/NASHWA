@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
@@ -29,11 +30,11 @@ export async function proxy(request: NextRequest) {
 
   if (isAdminAuthenticated) {
     if (pathname === "/admin/login" || !pathname.startsWith("/admin")) {
-      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+      return NextResponse.redirect(siteUrl("/admin/dashboard"));
     }
   } else {
     if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      return NextResponse.redirect(siteUrl("/admin/login"));
     }
   }
 
@@ -71,17 +72,17 @@ export async function proxy(request: NextRequest) {
   );
 
   if (isProtectedRoute && !isAuthenticated) {
-    return NextResponse.redirect(new URL("/email", request.url));
+    return NextResponse.redirect(siteUrl("/email"));
   }
 
   if (isAuthenticated) {
     if (isAuthRoute) {
       const destination = activeShopUid ? "/shop/dashboard" : "/";
-      return NextResponse.redirect(new URL(destination, request.url));
+      return NextResponse.redirect(siteUrl(destination));
     }
 
     if (pathname === "/" && activeShopUid) {
-      return NextResponse.redirect(new URL("/shop/dashboard", request.url));
+      return NextResponse.redirect(siteUrl("/shop/dashboard"));
     }
   }
 }

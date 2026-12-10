@@ -25,15 +25,26 @@ function readCookie(header, name) {
 
 app.prepare().then(async () => {
   // .env is loaded by now, so these can be read safely
+  const siteAddress = process.env.NEXT_PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL;
+  const missing = ["DATABASE_URL", "JWT_SECRET"].filter((name) => !process.env[name]);
+  if (!siteAddress) missing.push("NEXT_PUBLIC_BASE_URL");
+  if (missing.length > 0) {
+    console.error(`Nashwa can't start. Add these settings first: ${missing.join(", ")}`);
+    process.exit(1);
+  }
+  if (!dev && process.env.JWT_SECRET.length < 32) {
+    console.error("Nashwa can't start. JWT_SECRET must have at least 32 characters.");
+    process.exit(1);
+  }
+
   const { jwtVerify } = await import("jose");
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     // Hosted databases need SSL, a database on this computer doesn't
-    ssl:
-      dev || /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
-        ? false
-        : { rejectUnauthorized: false },
+    ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
+      ? false
+      : { rejectUnauthorized: false },
     max: 5,
   });
   pool.on("error", (error) => console.error("Socket database error:", error.message));
@@ -67,7 +78,7 @@ app.prepare().then(async () => {
   const io = new Server(httpServer, {
     path: "/api/socketio",
     cors: {
-      origin: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
+      origin: siteAddress,
       methods: ["GET", "POST"],
       credentials: true,
     },
