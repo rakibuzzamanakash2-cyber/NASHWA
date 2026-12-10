@@ -23,12 +23,12 @@ const AdminDashboardClient = ({
   const [activeTab, setActiveTab] = useState<"pending" | "approved">("pending");
 
   return (
-    <div className="flex flex-col gap-8 min-h-0 text-[#e0e0e0] font-sans">
+    <div className="flex flex-col gap-8 min-h-0 text-[#e0e0e0]">
       {/* Top Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-[#1e1e1e] border border-[#333] p-5 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-[#888] font-medium uppercase tracking-wider mb-1">Total Customers</p>
+            <p className="text-xs text-[#888] font-medium mb-1">Total Customers</p>
             <h3 className="text-2xl font-bold text-white">{counts.customer_count}</h3>
           </div>
           <div className="p-3 bg-blue-500/10 text-blue-400 rounded-2xl border border-blue-500/20">
@@ -38,7 +38,7 @@ const AdminDashboardClient = ({
 
         <div className="bg-[#1e1e1e] border border-[#333] p-5 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-[#888] font-medium uppercase tracking-wider mb-1">Total Sellers</p>
+            <p className="text-xs text-[#888] font-medium mb-1">Total Sellers</p>
             <h3 className="text-2xl font-bold text-white">{counts.seller_count}</h3>
           </div>
           <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20">
@@ -48,10 +48,10 @@ const AdminDashboardClient = ({
 
         <div className="bg-[#1e1e1e] border border-[#333] p-5 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-[#888] font-medium uppercase tracking-wider mb-1">Approved Shops</p>
+            <p className="text-xs text-[#888] font-medium mb-1">Approved Shops</p>
             <h3 className="text-2xl font-bold text-white">{counts.shop_count}</h3>
           </div>
-          <div className="p-3 bg-[#BA5B55]/10 text-[#BA5B55] rounded-2xl border border-[#BA5B55]/20">
+          <div className="p-3 bg-brand/10 text-brand rounded-2xl border border-brand/20">
             <Store size={24} stroke={1.5} />
           </div>
         </div>
@@ -68,11 +68,11 @@ const AdminDashboardClient = ({
           <button
             onClick={() => setActiveTab("pending")}
             className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "pending" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "pending" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Pending Requests</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {pendingRequests.length}
             </span>
           </button>
@@ -80,11 +80,11 @@ const AdminDashboardClient = ({
           <button
             onClick={() => setActiveTab("approved")}
             className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "approved" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "approved" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Approved Shops</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "approved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "approved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {approvedShops.length}
             </span>
           </button>

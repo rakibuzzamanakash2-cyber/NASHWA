@@ -144,7 +144,7 @@ export default function ImageUpload({
 
   return (
     <div className="flex flex-col gap-2">
-      {label && <p className="text-xs text-[#787878] font-semibold">{label}</p>}
+      {label && <p className="text-xs text-muted font-semibold">{label}</p>}
 
       <div
         onDragOver={(e) => {
@@ -158,17 +158,17 @@ export default function ImageUpload({
           handleFiles(e.dataTransfer.files);
         }}
         className={`w-full flex items-center justify-between border px-4 py-3 cursor-pointer transition-colors ${
-          dragOver ? "border-[#BA5B55]/60 bg-[#fff7f6]" : "border-gray-200"
+          dragOver ? "border-brand/60 bg-[#fff7f6]" : "border-line"
         }`}
         onClick={() => inputRef.current?.click()}
       >
-        <div className="flex items-center gap-2 text-sm text-[#787878]">
+        <div className="flex items-center gap-2 text-sm text-muted">
           <ImageRectangle size={16} stroke={1.5} className="shrink-0" />
           <span className="truncate max-w-50 text-xs">
             {files.length > 0 ? `${files.length} file(s) selected` : "Select image"}
           </span>
         </div>
-        <span className="text-xs text-[#BA5B55] font-medium">Browse</span>
+        <span className="text-xs text-brand font-medium">Browse</span>
       </div>
       <input
         ref={inputRef}
@@ -183,7 +183,7 @@ export default function ImageUpload({
       {previews.length > 0 && (
         <div className="grid grid-cols-4 gap-2 mt-2">
           {previews.map((p, i) => (
-            <div key={p} className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#eaeaea]">
+            <div key={p} className="relative w-20 h-20 rounded-xl overflow-hidden border border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt={`preview-${i}`} className="object-cover w-full h-full" />
               <button
@@ -192,7 +192,7 @@ export default function ImageUpload({
                   e.stopPropagation();
                   handleRemove(i);
                 }}
-                className="absolute top-1 right-1 bg-black/60 rounded-full w-4 h-4 flex items-center justify-center text-white text-[10px] cursor-pointer"
+                className="absolute top-1 right-1 bg-black/60 rounded-full w-4 h-4 flex items-center justify-center text-white text-2xs cursor-pointer"
                 title="Remove"
               >
                 &times;
@@ -208,7 +208,7 @@ export default function ImageUpload({
             type="button"
             onClick={handleUpload}
             disabled={isUploading}
-            className="px-4 py-2 text-xs font-semibold bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] text-white rounded-xl disabled:opacity-70 transition-all cursor-pointer shadow-xs"
+            className="px-4 py-2 text-xs font-semibold bg-brand border border-brand hover:bg-white hover:text-brand text-white rounded-xl disabled:opacity-70 transition-all cursor-pointer shadow-xs"
           >
             {isUploading ? "Uploading..." : "Upload Photos"}
           </button>

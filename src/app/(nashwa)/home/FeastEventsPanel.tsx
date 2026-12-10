@@ -1,4 +1,4 @@
-import React from "react";
+import Link from "next/link";
 
 interface Event {
   event_uid: string;
@@ -12,41 +12,42 @@ interface Event {
 
 export default function FeastEventsPanel({ events }: { events: Event[] }) {
   return (
-    <div className="flex flex-col gap-4 min-h-0 flex-1 overflow-hidden">
-      <div className="p-4 bg-white flex justify-start items-center gap-6 text-xs leading-none">
-        <p className="text-[#ba5b55] hover:cursor-pointer">Feasts & Events</p>
+    <div className="card flex flex-col min-h-0 max-h-1/2 overflow-hidden">
+      <div className="px-3.5 py-3 border-b border-line flex justify-between items-center text-sm leading-none">
+        <h2 className="font-semibold">Feasts &amp; events</h2>
+        <Link href="/feasts-events" className="text-brand hover:underline">See all</Link>
       </div>
 
       {/* Events List */}
-      <div className="flex flex-col flex-1 overflow-y-auto custom-scrollbar gap-4 bg-white">
+      <div className="flex flex-col overflow-y-auto custom-scrollbar divide-y divide-line">
         {events.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-xs text-[#787878]">No upcoming events</p>
+            <p className="text-xs text-muted">No upcoming events</p>
           </div>
         ) : (
           events.map((event) => {
             const start = new Date(event.start_at);
-            const day = start.toLocaleDateString("en-BD", { day: "numeric" });
-            const month = start.toLocaleDateString("en-BD", { month: "short" });
+            const day = start.toLocaleDateString("en-BD", { day: "numeric", timeZone: "Asia/Dhaka" });
+            const month = start.toLocaleDateString("en-BD", { month: "short", timeZone: "Asia/Dhaka" });
             return (
               <div
                 key={event.event_uid}
-                className="flex gap-3 border-b border-[#f0f0f0] pb-4 last:border-b-0 last:pb-0"
+                className="flex gap-3 px-3.5 py-3"
               >
                 {/* Date Block */}
-                <div className="shrink-0 w-12 flex flex-col items-center justify-center bg-[#fdf0ef] py-2 px-1 rounded-lg border border-[#e2e2e2] h-fit">
-                  <span className="text-[9px] text-[#BA5B55] font-bold uppercase">{month}</span>
-                  <span className="text-xl font-extrabold text-[#BA5B55] leading-none mt-0.5">{day}</span>
+                <div className="shrink-0 w-12 flex flex-col items-center justify-center bg-[#fdf0ef] py-2 px-1 rounded-lg border border-line h-fit">
+                  <span className="text-2xs text-brand font-semibold leading-none">{month}</span>
+                  <span className="text-xl font-bold text-brand leading-none mt-0.5">{day}</span>
                 </div>
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-[#1a1a1a] truncate leading-normal" title={event.title}>
+                  <p className="text-base font-semibold truncate leading-tight" title={event.title}>
                     {event.title}
                   </p>
-                  <p className="text-[10px] text-gray-500 mt-1 font-medium truncate">{event.venue}</p>
+                  <p className="text-xs text-muted truncate">{event.venue}</p>
                   {event.description && (
-                    <p className="text-[10px] text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs mt-1 line-clamp-2">
                       {event.description}
                     </p>
                   )}
@@ -54,7 +55,7 @@ export default function FeastEventsPanel({ events }: { events: Event[] }) {
 
                 {/* Event Image */}
                 {event.image_url && (
-                  <div className="shrink-0 w-11 h-11 overflow-hidden rounded border border-[#e2e2e2] bg-[#f4f4f4] relative">
+                  <div className="shrink-0 w-11 h-11 overflow-hidden rounded border border-line bg-[#f4f4f4] relative">
                     <img
                       src={event.image_url}
                       alt={event.title}

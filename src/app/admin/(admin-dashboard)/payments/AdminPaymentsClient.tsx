@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
@@ -24,7 +26,7 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
   const review = async (payment: PlatformPayment, action: "approve" | "reject") => {
     const question =
       action === "approve"
-        ? `Approve ৳${payment.amount} from ${payment.shop_name}? Only do this after you have seen the money arrive.`
+        ? `Approve ${taka(payment.amount)} from ${payment.shop_name}? Only do this after you have seen the money arrive.`
         : `Reject this payment from ${payment.shop_name}?`;
     if (!confirm(question)) return;
 
@@ -66,13 +68,13 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
           >
             <div className="flex flex-col gap-1">
               <p className="text-sm font-bold text-white">
-                {payment.shop_name} · ৳{payment.amount}
+                {payment.shop_name} · {taka(payment.amount)}
               </p>
               <p className="text-[#aaa]">
-                {payment.method} · Transaction ID: <span className="font-mono">{payment.reference}</span>
+                {payment.method} · Transaction ID: <span className="tabular-nums">{payment.reference}</span>
               </p>
               <p className="text-[#888]">
-                {payment.shop_phone} · Still owes ৳{payment.platform_debt} ·{" "}
+                {payment.shop_phone} · Still owes {taka(payment.platform_debt)} ·{" "}
                 {payment.created_at.slice(0, 10)}
               </p>
             </div>
@@ -90,13 +92,13 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
                   type="button"
                   disabled={busyId !== null}
                   onClick={() => review(payment, "approve")}
-                  className="px-4 py-2 bg-[#BA5B55] text-white font-bold rounded-xl hover:bg-[#a34e48] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 bg-brand text-white font-bold rounded-xl hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
                 >
                   Approve
                 </button>
               </div>
             ) : (
-              <span className="uppercase font-bold text-[#888]">{payment.status}</span>
+              <span className="capitalize font-bold text-[#888]">{payment.status}</span>
             )}
           </div>
         ))

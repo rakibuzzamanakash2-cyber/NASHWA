@@ -34,7 +34,7 @@ export default function ShopProfileHeader({
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   return (
-    <div className="bg-white border border-[#eaeaea] shadow-sm relative rounded-3xl overflow-hidden">
+    <div className="bg-white border border-line shadow-sm relative rounded-3xl overflow-hidden">
       
       {/* Cover Photo */}
       <div className="h-48 md:h-64 relative bg-[#f3f4f6] group">
@@ -57,7 +57,7 @@ export default function ShopProfileHeader({
             </div>
           </>
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#fdfaf9] to-[#eceff3] text-[#BA5B55] text-xs font-semibold uppercase tracking-[0.2em]">
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#fdfaf9] to-[#eceff3] text-brand text-xs font-semibold">
             Shop Cover
           </div>
         )}
@@ -87,7 +87,7 @@ export default function ShopProfileHeader({
               </div>
             </>
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#f5f5f5] text-[#BA5B55] text-xs font-semibold uppercase tracking-[0.2em]">
+            <div className="flex h-full w-full items-center justify-center bg-[#f5f5f5] text-brand text-xs font-semibold">
               Shop
             </div>
           )}
@@ -98,8 +98,8 @@ export default function ShopProfileHeader({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-[#1a1a1a]">{shop.shop_name}</h1>
-              <p className="text-xs text-[#787878] font-light flex items-center gap-1.5 mt-0.5">
-                <User size={14} className="text-[#BA5B55]" />
+              <p className="text-xs text-muted font-normal flex items-center gap-1.5 mt-0.5">
+                <User size={14} className="text-brand" />
                 Owned by <span className="font-medium text-[#1a1a1a]">{shop.owner_username}</span>
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function ShopProfileHeader({
             </div>
           </div>
 
-          <div className="mt-1 text-xs text-[#8a8a8a] font-semibold">
+          <div className="mt-1 text-xs text-muted font-semibold">
             {shop.followers_count} Followers
           </div>
         </div>
@@ -131,22 +131,22 @@ export default function ShopProfileHeader({
       {lightboxSrc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setLightboxSrc(null)} />
-          <div className="relative z-10 bg-white border border-[#e2e2e2] shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
+          <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
             
-            <div className="w-full px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
-              <span className="text-xs font-bold text-[#1a1a1a] uppercase tracking-wider">
+            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-gray-50">
+              <span className="text-xs font-bold text-[#1a1a1a]">
                 Full Image View
               </span>
               <button
                 onClick={() => setLightboxSrc(null)}
-                className="text-gray-400 hover:text-[#BA5B55] outline-none"
+                className="text-muted hover:text-brand outline-none"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-6 w-full flex justify-center items-center bg-[#fafafa]">
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-gray-150 shadow-sm bg-white">
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line shadow-sm bg-white">
                 <Image src={lightboxSrc} alt="Shop view" fill className="object-contain" />
               </div>
             </div>

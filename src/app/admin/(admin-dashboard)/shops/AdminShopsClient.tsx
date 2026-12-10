@@ -16,7 +16,7 @@ export default function AdminShopsClient({
   const [activeTab, setActiveTab] = useState<"pending" | "approved">("pending");
 
   return (
-    <div className="flex flex-col gap-6 text-[#e0e0e0] font-sans selection:bg-[#BA5B55] selection:text-white">
+    <div className="flex flex-col gap-6 text-[#e0e0e0] selection:bg-brand selection:text-white">
       {/* Header section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#2a2a2a] pb-4 gap-4">
         <div>
@@ -28,11 +28,11 @@ export default function AdminShopsClient({
           <button
             onClick={() => setActiveTab("pending")}
             className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "pending" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "pending" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Pending Approvals</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {pendingRequests.length}
             </span>
           </button>
@@ -40,11 +40,11 @@ export default function AdminShopsClient({
           <button
             onClick={() => setActiveTab("approved")}
             className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "approved" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "approved" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Approved Shops</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "approved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "approved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {approvedShops.length}
             </span>
           </button>

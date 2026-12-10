@@ -125,7 +125,7 @@ export default function ContactSellerWidget({
         <button
           onClick={handleOpenChat}
           type="button"
-          className="w-9 h-9 bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] text-white transition-all rounded-none flex items-center justify-center cursor-pointer shadow-sm shrink-0"
+          className="w-9 h-9 bg-brand border border-brand hover:bg-white hover:text-brand text-white transition-all rounded-lg flex items-center justify-center cursor-pointer shadow-sm shrink-0"
           title="Contact Seller"
         >
           <ChatMessages size={16} />
@@ -134,7 +134,7 @@ export default function ContactSellerWidget({
         <button
           onClick={handleOpenChat}
           type="button"
-          className="px-4 py-2 bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] text-white transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm rounded-none"
+          className="px-4 py-2 bg-brand border border-brand hover:bg-white hover:text-brand text-white transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm rounded-lg"
         >
           <ChatMessages size={14} />
           <span>Contact Seller</span>
@@ -143,12 +143,12 @@ export default function ContactSellerWidget({
 
       {/* Slide-out Chat Drawer Popup */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 sm:w-96 h-[450px] bg-white border border-[#eadfdb] flex flex-col rounded-none overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 w-80 sm:w-96 h-[450px] bg-white border border-line flex flex-col rounded-lg overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
           
           {/* Header Row */}
-          <div className="bg-[#BA5B55] text-white px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-brand text-white px-4 py-3.5 flex items-center justify-between rounded-lg">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative h-8 w-8 rounded-none overflow-hidden border border-white/20 bg-white/10 flex justify-center items-center shrink-0">
+              <div className="relative h-8 w-8 rounded-lg overflow-hidden border border-white/20 bg-white/10 flex justify-center items-center shrink-0">
                 {shopAvatar ? (
                   <Image src={shopAvatar} alt={shopName} fill className="object-cover" />
                 ) : (
@@ -157,7 +157,7 @@ export default function ContactSellerWidget({
               </div>
               <div className="min-w-0">
                 <h4 className="font-semibold text-sm truncate">{shopName}</h4>
-                <p className="text-[10px] text-white/80 font-light truncate">Direct messaging</p>
+                <p className="text-2xs text-white/80 font-normal truncate">Direct messaging</p>
               </div>
             </div>
             <button
@@ -172,10 +172,10 @@ export default function ContactSellerWidget({
           {/* Messages Stream */}
           <div className="flex-1 p-4 overflow-y-auto bg-[#fdfbf9] flex flex-col gap-3 custom-scrollbar">
             {messages.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center text-xs text-[#787878] font-light">
-                <ChatMessages size={24} className="text-[#BA5B55]/30 mb-1.5" />
+              <div className="flex-1 flex flex-col items-center justify-center text-center text-xs text-muted font-normal">
+                <ChatMessages size={24} className="text-brand/30 mb-1.5" />
                 <p>Start chatting with <span className="font-semibold">{shopName}</span>!</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Send a message to ask about products, deals, or delivery.</p>
+                <p className="text-2xs text-muted mt-0.5">Send a message to ask about products, deals, or delivery.</p>
               </div>
             ) : (
               messages.map((msg) => {
@@ -188,13 +188,13 @@ export default function ContactSellerWidget({
                     <div
                       className={`px-3 py-2 text-xs ${
                         isMe
-                          ? "bg-[#BA5B55] text-white rounded-[12px_12px_3px_12px]"
-                          : "bg-white border border-[#e8e1df] text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
+                          ? "bg-brand text-white rounded-[12px_12px_3px_12px]"
+                          : "bg-white border border-line text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
                       }`}
                     >
                       {msg.message_text}
                     </div>
-                    <span className="text-[9px] text-gray-400 mt-1 font-light font-mono px-1">
+                    <span className="text-2xs text-muted mt-1 font-normal tabular-nums px-1">
                       {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
@@ -205,19 +205,19 @@ export default function ContactSellerWidget({
           </div>
 
           {/* Message Input Box */}
-          <form onSubmit={handleSendMessage} className="p-3 border-t border-[#eadfdb] bg-white flex gap-2 items-center">
+          <form onSubmit={handleSendMessage} className="p-3 border-t border-line bg-white flex gap-2 items-center">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Type your message..."
+              placeholder="Write a message"
               disabled={loading}
-              className="flex-1 text-xs border border-[#e8e1df] rounded-none px-3.5 py-2 outline-none focus:border-[#BA5B55] transition-all disabled:opacity-50"
+              className="flex-1 text-xs border border-line rounded-lg px-3.5 py-2 outline-none focus:border-brand transition-all disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={loading || !inputText.trim()}
-              className="p-2 bg-[#BA5B55] hover:bg-[#BA5B55]/90 disabled:bg-gray-200 text-white rounded-none transition-colors flex items-center justify-center cursor-pointer shrink-0"
+              className="p-2 bg-brand hover:bg-brand/90 disabled:bg-gray-200 text-white rounded-lg transition-colors flex items-center justify-center cursor-pointer shrink-0"
               title="Send message"
             >
               <ChevronsRight size={14} />

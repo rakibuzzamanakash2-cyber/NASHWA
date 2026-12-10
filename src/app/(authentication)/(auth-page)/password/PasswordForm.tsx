@@ -89,7 +89,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="email" value={email} />
 
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Lock color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type={showPassword ? "text" : "password"}
@@ -102,7 +102,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="outline-none text-[#787878] hover:text-[#BA5B55] cursor-pointer"
+          className="outline-none text-muted hover:text-brand cursor-pointer"
         >
           {showPassword ? (
             <EyeOff size={20} stroke={1.5} />
@@ -115,7 +115,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
       <div className="flex justify-center items-center w-full">
         <Link
           href="/forgot-password"
-          className="text-xs text-[#BA5B55] hover:underline"
+          className="text-xs text-brand hover:underline"
         >
           Forgot password?
         </Link>
@@ -124,21 +124,21 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer"
+        className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">{isPending ? "Logging in..." : "Login"}</p>
       </button>
 
-      <p className="text-xs text-[#787878] text-center">
+      <p className="text-xs text-muted text-center">
         By continuing, you agree to Nashwa's{" "}
         <Link
           href="/terms-conditions"
-          className="text-[#BA5B55] hover:underline"
+          className="text-brand hover:underline"
         >
           Terms & Conditions
         </Link>{" "}
         and{" "}
-        <Link href="/privacy-policy" className="text-[#BA5B55] hover:underline">
+        <Link href="/privacy-policy" className="text-brand hover:underline">
           Privacy Policy
         </Link>
       </p>

@@ -13,7 +13,7 @@ export default function ErrorPage({ error }: { error: Error & { digest?: string 
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="px-5 py-2.5 border border-[#BA5B55] text-[#BA5B55] text-xs font-bold cursor-pointer"
+        className="px-5 py-2.5 border border-brand text-brand text-xs font-bold cursor-pointer rounded-lg"
       >
         Try again
       </button>

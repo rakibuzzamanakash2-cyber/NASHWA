@@ -37,23 +37,28 @@ const CreateShop = async () => {
   };
 
   return (
-    <div className="min-w-full flex justify-center">
-      <div className="flex flex-col justify-center items-center mt-4 gap-4 w-full max-w-[920px]">
-        <div className="bg-white w-full px-6 py-4 flex justify-between items-center">
-          <Logo />
-          <CreateShopSteps step={currentStep} />
-        </div>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-2 py-3 md:gap-4 md:px-4 md:py-5">
+      <div className="card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 md:px-6">
+        <Logo />
+        <CreateShopSteps step={currentStep} />
+      </div>
 
-        <div className="flex justify-center items-start gap-4 min-h-120">
-          <div className="bg-white w-full md:w-[452px] p-6 gap-4 h-full border border-gray-100 shadow-xs">
-            <p className="text-sm">
-              Start your business with
-              <span className="text-[#BA5B55] ml-1">Nashwa</span>
+      <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">
+        <div className="card order-first p-4 md:order-last md:p-6">{renderStepForm()}</div>
+
+        <div className="card overflow-hidden">
+          <div className="gamcha h-14 md:h-28" aria-hidden="true" />
+          <div className="p-4 md:p-6">
+            <h1 className="text-xl font-bold leading-tight">Open your shop on Nashwa</h1>
+            <p className="mt-1 text-sm text-muted">Keep these ready. It takes a few minutes.</p>
+            <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm marker:text-brand">
+              <li>A shop name, email and phone number</li>
+              <li>Your location and a short description</li>
+              <li>A PDF of both sides of your National ID</li>
+            </ul>
+            <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
+              An admin checks your request before the shop opens. Nashwa charges 5% of the product total on each completed order.
             </p>
-          </div>
-
-          <div className="bg-white w-full md:w-[452px] p-6 flex flex-col justify-between h-full border border-gray-100 shadow-xs">
-            {renderStepForm()}
           </div>
         </div>
       </div>

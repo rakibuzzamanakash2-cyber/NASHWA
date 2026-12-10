@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { useToastStore } from "@/zustand/toastStore";
 
@@ -41,18 +43,18 @@ export default function PayFeeModal({ shopUid, debt, paymentInfo, onClose }: Pay
   };
 
   const inputClass =
-    "w-full border border-[#eadfdb] rounded-xl px-3 py-2 text-xs outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]";
+    "w-full border border-line rounded-xl px-3 py-2 text-xs outline-none focus:border-brand bg-white text-[#1a1a1a]";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 bg-white border border-[#e2e2e2] shadow-2xl rounded-3xl max-w-sm w-full p-6 flex flex-col gap-4 text-xs text-[#1a1a1a]"
+        className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-sm w-full p-6 flex flex-col gap-4 text-xs text-[#1a1a1a]"
       >
         <div>
           <h3 className="text-base font-bold">Pay platform fee</h3>
-          <p className="text-[#787878] mt-1">You owe ৳{debt.toFixed(2)}.</p>
+          <p className="text-muted mt-1">You owe {taka(debt)}.</p>
         </div>
 
         <p className="bg-[#fcf8f7] border border-[#f7e6e3] rounded-xl p-3 whitespace-pre-line">
@@ -79,10 +81,10 @@ export default function PayFeeModal({ shopUid, debt, paymentInfo, onClose }: Pay
         </label>
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 border border-[#eadfdb] rounded-xl font-semibold cursor-pointer">
+          <button type="button" onClick={onClose} className="px-4 py-2 border border-line rounded-xl font-semibold cursor-pointer">
             Cancel
           </button>
-          <button type="submit" disabled={sending || !paymentInfo} className="px-4 py-2 bg-[#BA5B55] text-white rounded-xl font-bold disabled:opacity-50 cursor-pointer">
+          <button type="submit" disabled={sending || !paymentInfo} className="px-4 py-2 bg-brand text-white rounded-xl font-bold disabled:opacity-50 cursor-pointer">
             {sending ? "Sending..." : "Send for checking"}
           </button>
         </div>

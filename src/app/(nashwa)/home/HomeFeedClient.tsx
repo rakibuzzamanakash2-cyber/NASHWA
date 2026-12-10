@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import FilterBar, { FilterState } from "./FilterBar";
+import { EmptyState } from "@/components/PageShell";
 import ProductCard from "./ProductCard";
 
 export type FeedProduct = {
@@ -41,6 +42,7 @@ interface Props {
   initialFollowedShops: string[];
   initialSavedProducts: string[];
   initialReactedProducts: string[];
+  intro?: React.ReactNode;
 }
 
 export default function HomeFeedClient({
@@ -51,6 +53,7 @@ export default function HomeFeedClient({
   initialFollowedShops,
   initialSavedProducts,
   initialReactedProducts,
+  intro,
 }: Props) {
   const [products, setProducts] = useState<FeedProduct[]>(initialProducts);
   const [loading, setLoading] = useState(false);
@@ -111,6 +114,7 @@ export default function HomeFeedClient({
 
   return (
     <div className="flex flex-col gap-2.5 h-full min-h-0">
+      {intro}
       <FilterBar onFilterChange={fetchFeed} communities={communities} />
 
       {/* Scrollable container with custom scrollbar */}
@@ -120,7 +124,7 @@ export default function HomeFeedClient({
             {[1, 2, 3].map(i => (
               <div key={i} className="card p-3.5">
                 <div className="flex items-center gap-2.5 mb-3">
-                  <div className="skeleton w-11 h-11 rounded-sm" />
+                  <div className="skeleton w-11 h-11 rounded-lg" />
                   <div className="flex-1 flex flex-col gap-1.5">
                     <div className="skeleton h-3 w-2/5" />
                     <div className="skeleton h-2.5 w-1/3" />
@@ -136,11 +140,10 @@ export default function HomeFeedClient({
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="card p-10 text-center">
-            <div className="text-4xl mb-3">🛍️</div>
-            <p className="font-bold text-sm">No products found</p>
-            <p className="text-xs text-gray-500 mt-1">Try adjusting your filters or check back later.</p>
-          </div>
+          <EmptyState
+            title={activeFilters?.tab === "following" ? "Nothing from shops you follow yet" : "No products found"}
+            text={activeFilters?.tab === "following" ? "Follow a shop and its products will show here." : "Change the filters, or check again later."}
+          />
         ) : (
           <div className="flex flex-col gap-2.5">
             {products.map(product => (
@@ -180,7 +183,7 @@ export default function HomeFeedClient({
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="bg-white border border-[#e2e2e2] rounded-xl py-3 text-xs font-bold text-[#BA5B55] hover:border-[#BA5B55] disabled:opacity-50 cursor-pointer"
+                className="bg-white border border-line rounded-xl py-3 text-xs font-bold text-brand hover:border-brand disabled:opacity-50 cursor-pointer"
               >
                 {loadingMore ? "Loading..." : "Show more products"}
               </button>

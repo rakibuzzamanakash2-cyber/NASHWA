@@ -95,7 +95,7 @@ export default function ProfilePhotoEditor({
       {/* Avatar Container */}
       <div className="relative group">
         {currentPhotoUrl ? (
-          <div className="relative p-1 border-4 w-24 h-24 flex justify-center items-center rounded-full border-[rgba(103,101,101,0.2)] hover:border-[#BA5B55]/50 bg-white shadow-sm transition-all duration-200">
+          <div className="relative p-1 border-4 w-24 h-24 flex justify-center items-center rounded-full border-[rgba(103,101,101,0.2)] hover:border-brand/50 bg-white shadow-sm transition-all duration-200">
             <div
               onClick={() => setShowLightbox(true)}
               className="relative w-full h-full rounded-full overflow-hidden cursor-pointer"
@@ -111,7 +111,7 @@ export default function ProfilePhotoEditor({
             {/* Hover overlay to change photo */}
             <div
               onClick={triggerFileSelect}
-              className="absolute inset-1 bg-black/45 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-[10px] font-medium"
+              className="absolute inset-1 bg-black/45 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-2xs font-medium"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mb-0.5">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -121,21 +121,21 @@ export default function ProfilePhotoEditor({
             </div>
           </div>
         ) : (
-          <div className="relative w-full max-w-xs rounded-sm border border-dashed border-[#d9d9d9] bg-[#fcfcfd] px-4 py-5 flex flex-col items-center justify-center gap-3 text-center">
+          <div className="relative w-full max-w-xs rounded-lg border border-dashed border-[#d9d9d9] bg-[#fcfcfd] px-4 py-5 flex flex-col items-center justify-center gap-3 text-center">
             <div
               onClick={triggerFileSelect}
-              className="w-24 h-24 rounded-full border-4 border-[#eaeaea] bg-white flex items-center justify-center text-[#BA5B55] overflow-hidden cursor-pointer hover:border-[#BA5B55]/30 hover:scale-102 transition-all duration-200"
+              className="w-24 h-24 rounded-full border-4 border-line bg-white flex items-center justify-center text-brand overflow-hidden cursor-pointer hover:border-brand/30 hover:scale-102 transition-all duration-200"
               title="Click to upload"
             >
               {isUploading ? (
-                <div className="w-5 h-5 border-2 border-[#BA5B55] border-t-transparent rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
               ) : (
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#BA5B55]">Add</span>
+                <span className="text-xs font-semibold text-brand">Add</span>
               )}
             </div>
             <div>
               <p className="text-xs font-semibold text-[#1a1a1a]">Add profile photo</p>
-              <p className="text-[10px] text-[#787878] mt-0.5">
+              <p className="text-2xs text-muted mt-0.5">
                 Upload a photo to complete your account.
               </p>
             </div>
@@ -145,7 +145,7 @@ export default function ProfilePhotoEditor({
         {/* Uploading overlay if in progress */}
         {isUploading && currentPhotoUrl && (
           <div className="absolute inset-0 bg-white/70 rounded-full flex items-center justify-center backdrop-blur-xs">
-            <div className="w-6 h-6 border-2 border-[#BA5B55] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin" />
           </div>
         )}
       </div>
@@ -156,7 +156,7 @@ export default function ProfilePhotoEditor({
           type="button"
           disabled={isUploading}
           onClick={triggerFileSelect}
-          className="px-3.5 py-1.5 text-[11px] font-semibold border border-[#e8e8e8] text-[#555] rounded-full hover:border-[#BA5B55] hover:text-[#BA5B55] transition-colors cursor-pointer bg-white"
+          className="px-3.5 py-1.5 text-2xs font-semibold border border-line text-[#555] rounded-full hover:border-brand hover:text-brand transition-colors cursor-pointer bg-white"
         >
           {isUploading ? "Uploading..." : "Change photo"}
         </button>

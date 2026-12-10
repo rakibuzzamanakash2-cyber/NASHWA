@@ -95,7 +95,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="email" value={email} />
 
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <User color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type="text"
@@ -107,7 +107,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         />
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Lock color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type={showPassword ? "text" : "password"}
@@ -120,7 +120,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="outline-none text-[#787878] hover:text-[#BA5B55] cursor-pointer"
+          className="outline-none text-muted hover:text-brand cursor-pointer"
         >
           {showPassword ? (
             <EyeOff size={20} stroke={1.5} />
@@ -130,16 +130,16 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         </button>
       </div>
 
-      <p className="text-xs text-[#787878] text-center">
+      <p className="text-xs text-muted text-center">
         By continuing, you agree to Nashwa's{" "}
         <Link
           href="/terms-conditions"
-          className="text-[#BA5B55] hover:underline"
+          className="text-brand hover:underline"
         >
           Terms & Conditions
         </Link>{" "}
         and{" "}
-        <Link href="/privacy-policy" className="text-[#BA5B55] hover:underline">
+        <Link href="/privacy-policy" className="text-brand hover:underline">
           Privacy Policy
         </Link>
       </p>
@@ -147,14 +147,14 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 cursor-pointer"
+        className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 cursor-pointer rounded-lg"
       >
         <p className="leading-none">
           {isPending ? "Creating account..." : "Create account"}
         </p>
       </button>
 
-      <div className="text-xs flex justify-center items-center leading-none text-[#787878]">
+      <div className="text-xs flex justify-center items-center leading-none text-muted">
         OR
       </div>
 
@@ -164,7 +164,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         onClick={() =>
           (window.location.href = "/api/google-auth?from=" + pathname)
         }
-        className="w-full text-sm bg-white hover:text-[#BA5B55] border border-[#23262D] hover:border-[#BA5B55] transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-[#787878] cursor-pointer"
+        className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted cursor-pointer rounded-lg"
       >
         <Image src={google} alt="google-logo" className="w-5 h-5" />
         <p className="leading-none">Continue with Google</p>

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import Lightbox from "@/components/Lightbox";
@@ -83,7 +85,7 @@ export default function AdminReportsClient({
   const resolvedReports = reports.filter((r) => r.status === "resolved");
 
   return (
-    <div className="flex flex-col gap-6 text-[#e0e0e0] font-sans selection:bg-[#BA5B55] selection:text-white">
+    <div className="flex flex-col gap-6 text-[#e0e0e0] selection:bg-brand selection:text-white">
       {/* Header and Tab Switcher */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#2a2a2a] pb-4 gap-4">
         <div>
@@ -95,11 +97,11 @@ export default function AdminReportsClient({
           <button
             onClick={() => setActiveTab("pending")}
             className={`px-4 py-2 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "pending" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "pending" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Pending Flags</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {pendingReports.length}
             </span>
           </button>
@@ -107,11 +109,11 @@ export default function AdminReportsClient({
           <button
             onClick={() => setActiveTab("resolved")}
             className={`px-4 py-2 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "resolved" ? "bg-[#BA5B55] text-white shadow-sm" : "text-[#aaa] hover:text-white"
+              activeTab === "resolved" ? "bg-brand text-white shadow-sm" : "text-[#aaa] hover:text-white"
             }`}
           >
             <span>Resolved Flags</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "resolved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-2xs ${activeTab === "resolved" ? "bg-white/20 text-white" : "bg-[#252525] text-[#888]"}`}>
               {resolvedReports.length}
             </span>
           </button>
@@ -143,7 +145,7 @@ export default function AdminReportsClient({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={rep.product_image} alt={rep.product_title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-[#BA5B55]">
+                    <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-brand">
                       No Image
                     </div>
                   )}
@@ -155,16 +157,16 @@ export default function AdminReportsClient({
                     <Link
                       href={`/product/${rep.product_uid}`}
                       target="_blank"
-                      className="font-bold text-white text-sm hover:underline hover:text-[#BA5B55] transition-colors truncate"
+                      className="font-bold text-white text-sm hover:underline hover:text-brand transition-colors truncate"
                     >
                       {rep.product_title}
                     </Link>
                     <span className="text-xs text-gray-500">&bull;</span>
-                    <span className="text-xs text-[#BA5B55] font-semibold">{rep.product_price} BDT</span>
+                    <span className="text-xs text-brand font-semibold">{taka(rep.product_price)}</span>
                   </div>
 
                   <p className="text-xs text-gray-400">
-                    Merchant: <strong className="text-gray-300">{rep.shop_name}</strong> &bull; Reporter: <strong className="text-gray-300">{rep.reporter_name}</strong>
+                    Shop: <strong className="text-gray-300">{rep.shop_name}</strong> &bull; Reporter: <strong className="text-gray-300">{rep.reporter_name}</strong>
                   </p>
 
                   <div className="mt-3 bg-[#141414] p-3 rounded-xl border border-[#2b2b2b] text-xs">
@@ -172,7 +174,7 @@ export default function AdminReportsClient({
                     <p className="text-gray-400 leading-normal">{rep.reason}</p>
                   </div>
 
-                  <span className="inline-block text-[10px] text-gray-500 mt-2.5">
+                  <span className="inline-block text-2xs text-gray-500 mt-2.5">
                     Flagged on: {new Date(rep.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -214,7 +216,7 @@ export default function AdminReportsClient({
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <h4 className="font-bold text-gray-300 text-sm truncate">{rep.product_title}</h4>
-                  <span className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wider ${
+                  <span className={`px-2 py-0.5 text-2xs font-bold rounded ${
                     rep.action_taken === "removed_post"
                       ? "bg-red-500/20 text-red-400 border border-red-500/20"
                       : "bg-gray-700 text-gray-300"
@@ -227,7 +229,7 @@ export default function AdminReportsClient({
                 </p>
                 <p className="text-xs text-[#888] mt-2 italic">Reason: &ldquo;{rep.reason}&rdquo;</p>
               </div>
-              <div className="text-right shrink-0 text-[10px] text-gray-500">
+              <div className="text-right shrink-0 text-2xs text-gray-500">
                 Resolved
               </div>
             </div>

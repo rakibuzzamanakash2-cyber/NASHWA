@@ -32,9 +32,9 @@ const LogoutButton = () => {
     <button
       onClick={handleLogout}
       disabled={isPending}
-      className=" text-xs hover:underline cursor-pointer flex justify-center items-center gap-0.5 hover:text-[#ba5b55]"
+      className=" text-xs hover:underline cursor-pointer flex justify-center items-center gap-0.5 hover:text-brand"
     >
-      <Logout stroke={1.5} size={18} className="text-[#ba5b55]" />
+      <Logout stroke={1.5} size={18} className="text-brand" />
       <p className="leading-none">Logout</p>
     </button>
   );

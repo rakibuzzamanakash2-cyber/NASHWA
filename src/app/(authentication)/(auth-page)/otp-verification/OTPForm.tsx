@@ -91,7 +91,7 @@ const OTPForm = () => {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Hash color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type="text"
@@ -112,7 +112,7 @@ const OTPForm = () => {
       <button
         type="submit"
         disabled={isPending || isResending}
-        className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer"
+        className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
           {isPending ? "Verifying..." : "Verify OTP"}
@@ -123,7 +123,7 @@ const OTPForm = () => {
         type="button"
         disabled={isPending || isResending}
         onClick={handleResend}
-        className="w-full text-sm bg-white hover:text-[#BA5B55] border border-[#787878] hover:border-[#BA5B55] transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-[#787878] disabled:border-transparent cursor-pointer"
+        className="w-full text-sm bg-white hover:text-brand border border-[#787878] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted disabled:border-transparent cursor-pointer rounded-lg"
       >
         <Refresh size={16} stroke={1.5} />
         <p className="leading-none">

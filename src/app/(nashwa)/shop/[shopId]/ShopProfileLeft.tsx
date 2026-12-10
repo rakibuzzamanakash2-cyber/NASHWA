@@ -38,9 +38,9 @@ export default function ShopProfileLeft({
   canFollow,
 }: ShopProfileLeftProps) {
   return (
-    <div className="flex flex-col border border-[#e2e2e2] bg-white rounded-none overflow-hidden font-sans">
+    <div className="flex flex-col border border-line bg-white rounded-2xl overflow-hidden">
       {/* Cover Photo Container */}
-      <div className="relative h-40 w-full bg-gray-100">
+      <div className="relative h-36 md:h-40 w-full bg-gray-100">
         {shop.cover_photo_url ? (
           <Image
             src={shop.cover_photo_url}
@@ -50,7 +50,7 @@ export default function ShopProfileLeft({
             priority
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[#fcf7f6] to-[#f4ece9]" />
+          <div className="gamcha w-full h-full" />
         )}
 
         {/* Profile Photo Overlapping bottom-left */}
@@ -63,7 +63,7 @@ export default function ShopProfileLeft({
               className="object-cover"
             />
           ) : (
-            <div className="w-full h-full bg-[#fdf0ef] flex items-center justify-center text-2xl font-bold text-[#ba5b55]">
+            <div className="w-full h-full bg-[#fdf0ef] flex items-center justify-center text-2xl font-bold text-brand">
               {shop.shop_name[0]?.toUpperCase()}
             </div>
           )}
@@ -73,11 +73,11 @@ export default function ShopProfileLeft({
       {/* Row Beside Profile Photo */}
       <div className="pl-28 pr-4 pt-3 pb-4 flex flex-wrap justify-between items-start gap-3 sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-sm font-bold text-[#1a1a1a] truncate leading-tight">
+          <h1 className="text-xl font-bold leading-tight wrap-break-word">
             {shop.shop_name}
           </h1>
-          <p className="text-[11px] text-[#787878] truncate leading-normal mt-0.5">
-            @{shop.owner_username}
+          <p className="text-2xs text-muted truncate leading-normal mt-0.5">
+            Run by {shop.owner_username}
           </p>
         </div>
 
@@ -96,27 +96,27 @@ export default function ShopProfileLeft({
             initialIsFollowing={shop.is_following}
             canFollow={canFollow}
             variant="solid"
-            className="h-9 rounded-none shadow-sm"
+            className="h-9 rounded-lg shadow-sm"
           />
         </div>
       </div>
 
       {/* Bio Section (skip if empty) */}
       {shop.shop_bio && shop.shop_bio.trim() !== "" && (
-        <div className="px-5 py-4 border-t border-[#f0f0f0] flex flex-col gap-1.5">
-          <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider">Bio</h3>
-          <p className="text-xs text-[#4f4f4f] leading-relaxed font-light whitespace-pre-wrap font-sans">
+        <div className="px-5 py-4 border-t border-line flex flex-col gap-1.5">
+          <h2 className="text-base font-bold">About</h2>
+          <p className="text-xs text-[#4f4f4f] leading-relaxed font-normal whitespace-pre-wrap">
             {shop.shop_bio}
           </p>
         </div>
       )}
 
       {/* About Section */}
-      <div className="px-5 py-4 border-t border-[#f0f0f0] flex flex-col gap-3.5">
-        <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider">About Info</h3>
+      <div className="px-5 py-4 border-t border-line flex flex-col gap-3.5">
+        <h2 className="text-base font-bold">Contact</h2>
         <div className="flex flex-col gap-3 text-xs text-[#4f4f4f]">
           <div className="flex items-center gap-3">
-            <Mail size={15} className="text-[#BA5B55] shrink-0" />
+            <Mail size={15} className="text-brand shrink-0" />
             <span className="truncate leading-tight select-all">{shop.shop_email}</span>
           </div>
           <div className="flex items-center gap-3">
@@ -124,7 +124,7 @@ export default function ShopProfileLeft({
               viewBox="0 0 24 24"
               width="15"
               height="15"
-              stroke="#BA5B55"
+              stroke="#b3504a"
               strokeWidth="2"
               fill="none"
               strokeLinecap="round"
@@ -137,7 +137,7 @@ export default function ShopProfileLeft({
           </div>
           {shop.university_name && (
             <div className="flex items-center gap-3">
-              <Building size={15} className="text-[#BA5B55] shrink-0" />
+              <Building size={15} className="text-brand shrink-0" />
               <span className="leading-tight">{shop.university_name}</span>
             </div>
           )}
@@ -147,7 +147,7 @@ export default function ShopProfileLeft({
                 viewBox="0 0 24 24"
                 width="15"
                 height="15"
-                stroke="#BA5B55"
+                stroke="#b3504a"
                 strokeWidth="2"
                 fill="none"
                 strokeLinecap="round"
@@ -174,7 +174,7 @@ export default function ShopProfileLeft({
                 viewBox="0 0 24 24"
                 width="15"
                 height="15"
-                stroke="#BA5B55"
+                stroke="#b3504a"
                 strokeWidth="2"
                 fill="none"
                 strokeLinecap="round"
@@ -194,42 +194,42 @@ export default function ShopProfileLeft({
             </div>
           )}
           <div className="flex items-center gap-3">
-            <Pin size={15} className="text-[#BA5B55] shrink-0" />
+            <Pin size={15} className="text-brand shrink-0" />
             <span className="leading-tight">{shop.shop_location}</span>
           </div>
         </div>
       </div>
 
       {/* Metrics Section */}
-      <div className="px-5 py-4 border-t border-[#f0f0f0] bg-[#fafafa] flex justify-between items-center text-center">
-        <div className="flex flex-col items-center flex-1 border-r border-gray-150">
-          <span className="text-xs font-bold text-[#BA5B55]">{shop.followers_count}</span>
-          <span className="text-[9px] text-[#787878] font-bold uppercase tracking-wider mt-0.5">
+      <div className="px-2 py-3 border-t border-line flex justify-between items-center text-center">
+        <div className="flex flex-col items-center flex-1 border-r border-line">
+          <span className="text-lg leading-tight font-bold">{shop.followers_count}</span>
+          <span className="text-2xs text-muted">
             Followers
           </span>
         </div>
-        <div className="flex flex-col items-center flex-1 border-r border-gray-150">
-          <span className="text-xs font-bold text-[#BA5B55] flex items-center justify-center gap-0.5">
-            {shop.avg_rating ? Number(shop.avg_rating).toFixed(1) : "—"}
+        <div className="flex flex-col items-center flex-1 border-r border-line">
+          <span className="text-lg leading-tight font-bold flex items-center justify-center gap-0.5">
+            {Number(shop.avg_rating) ? Number(shop.avg_rating).toFixed(1) : "—"}
             <Star
               size={11}
-              fill={shop.avg_rating ? "#BA5B55" : "none"}
-              className="text-[#BA5B55] shrink-0"
+              fill={shop.avg_rating ? "#b3504a" : "none"}
+              className="text-brand shrink-0"
             />
           </span>
-          <span className="text-[9px] text-[#787878] font-bold uppercase tracking-wider mt-0.5">
+          <span className="text-2xs text-muted">
             Rating ({shop.rating_count})
           </span>
         </div>
-        <div className="flex flex-col items-center flex-1 border-r border-gray-150">
-          <span className="text-xs font-bold text-[#BA5B55]">{shop.posts_count}</span>
-          <span className="text-[9px] text-[#787878] font-bold uppercase tracking-wider mt-0.5">
-            Posts
+        <div className="flex flex-col items-center flex-1 border-r border-line">
+          <span className="text-lg leading-tight font-bold">{shop.posts_count}</span>
+          <span className="text-2xs text-muted">
+            Products
           </span>
         </div>
         <div className="flex flex-col items-center flex-1">
-          <span className="text-xs font-bold text-[#BA5B55]">{shop.items_sold_count}</span>
-          <span className="text-[9px] text-[#787878] font-bold uppercase tracking-wider mt-0.5">
+          <span className="text-lg leading-tight font-bold">{shop.items_sold_count}</span>
+          <span className="text-2xs text-muted">
             Sold
           </span>
         </div>

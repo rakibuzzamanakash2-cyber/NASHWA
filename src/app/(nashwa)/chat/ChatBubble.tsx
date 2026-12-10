@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
@@ -166,7 +168,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
     return (
       <div className="flex flex-col gap-1">
         <div
-          className="relative max-w-xs h-48 border border-gray-200 rounded-none overflow-hidden cursor-pointer hover:opacity-95 transition-opacity bg-gray-50"
+          className="relative max-w-xs h-48 border border-line rounded-lg overflow-hidden cursor-pointer hover:opacity-95 transition-opacity bg-gray-50"
           onClick={() => msg.image_url && setLightboxSrc(msg.image_url)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -182,26 +184,26 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
     const productData = formData || {};
     return (
       <div className="flex flex-col gap-1 max-w-sm">
-        <div className="bg-white border border-[#eadfdb] rounded-none p-3 flex gap-3">
+        <div className="bg-white border border-line rounded-lg p-3 flex gap-3">
           <div
-            className="w-14 h-14 bg-gray-50 border border-gray-100 rounded-none overflow-hidden shrink-0 cursor-pointer"
+            className="w-14 h-14 bg-gray-50 border border-line rounded-lg overflow-hidden shrink-0 cursor-pointer"
             onClick={() => productData.image_url && setLightboxSrc(productData.image_url)}
           >
             {productData.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={productData.image_url} alt={productData.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#BA5B55]">Pic</div>
+              <div className="w-full h-full flex items-center justify-center text-xs font-bold text-brand">Pic</div>
             )}
           </div>
           <div className="flex-1 min-w-0 flex flex-col justify-between text-xs">
             <div>
               <h5 className="font-bold text-[#1a1a1a] truncate leading-tight">{productData.title || "Product Listing"}</h5>
-              <p className="text-[#BA5B55] font-semibold mt-1">{productData.price || "N/A"} BDT</p>
+              <p className="text-brand font-semibold mt-1">{taka(productData.price)}</p>
             </div>
             <Link
               href={`/product/${msg.product_ref_uid}`}
-              className="text-[10px] text-[#BA5B55] hover:underline font-bold mt-2 inline-block self-start"
+              className="text-2xs text-brand hover:underline font-bold mt-2 inline-block self-start"
             >
               View Listing details &rarr;
             </Link>
@@ -217,14 +219,14 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
     const status = formData.status;
 
     return (
-      <div className="bg-white border border-[#efe5e2] rounded-none p-5 max-w-md w-full text-xs text-[#1a1a1a] font-sans text-left">
+      <div className="bg-white border border-line rounded-lg p-5 max-w-md w-full text-xs text-[#1a1a1a] text-left">
         {/* Form Header */}
         <div className="border-b border-[#f7ecea] pb-3 mb-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className="p-1 bg-[#BA5B55]/10 text-[#BA5B55] rounded-none font-bold text-[10px]">ORDER FORM</span>
+            <span className="p-1 bg-brand/10 text-brand rounded-lg font-bold text-2xs">Order form</span>
             <span className="font-bold text-gray-800">#{formData.order_uid ? formData.order_uid.slice(0, 8) : "Draft"}</span>
           </div>
-          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+          <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold capitalize ${
             status === "pending"
               ? "bg-amber-100 text-amber-700"
               : status === "submitted"
@@ -240,122 +242,122 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         </div>
 
         {/* Product Summary */}
-        <div className="bg-[#fdf9f8] border border-[#f5ecea] p-3 rounded-none mb-4">
-          <h5 className="font-bold text-[#BA5B55] mb-1">{formData.product_title}</h5>
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-gray-500 text-[10px]">
-            <span>Unit Price: {unitPrice} BDT</span>
+        <div className="bg-[#fdf9f8] border border-line p-3 rounded-lg mb-4">
+          <h5 className="font-bold text-brand mb-1">{formData.product_title}</h5>
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-muted text-2xs">
+            <span>Unit Price: {taka(unitPrice)}</span>
             <span>Quantity: {qty}</span>
-            <span className="font-semibold text-gray-800">Subtotal: {subtotal} BDT</span>
+            <span className="font-semibold text-gray-800">Subtotal: {taka(subtotal)}</span>
           </div>
         </div>
 
         {/* STATUS 1: PENDING (Fill details) */}
         {status === "pending" && (
           isSellerView ? (
-            <div className="text-center py-6 text-gray-400">
-              <div className="w-8 h-8 border-2 border-[#BA5B55] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-[11px] font-light">Awaiting customer shipping &amp; delivery confirmation...</p>
+            <div className="text-center py-6 text-muted">
+              <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-2xs font-normal">Awaiting customer shipping &amp; delivery confirmation...</p>
             </div>
           ) : (
             <form onSubmit={handleSubmitOrder} className="flex flex-col gap-3">
-              <h6 className="font-bold text-gray-800 mb-1 border-b border-gray-100 pb-1">Shipping &amp; Delivery Details</h6>
+              <h6 className="font-bold text-gray-800 mb-1 border-b border-line pb-1">Shipping &amp; Delivery Details</h6>
               
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label className="text-gray-500 text-[10px] font-semibold">Recipient Name</label>
+                  <label className="text-muted text-2xs font-semibold">Recipient Name</label>
                   <input
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full name"
-                    className="p-2.5 bg-gray-50 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                    className="p-2.5 bg-gray-50 border border-line rounded-lg outline-none focus:border-brand text-xs transition-colors"
                     required
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-gray-500 text-[10px] font-semibold">Phone Number</label>
+                  <label className="text-muted text-2xs font-semibold">Phone Number</label>
                   <input
                     type="text"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Phone number"
-                    className="p-2.5 bg-gray-50 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                    className="p-2.5 bg-gray-50 border border-line rounded-lg outline-none focus:border-brand text-xs transition-colors"
                     required
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-gray-500 text-[10px] font-semibold">Delivery Address</label>
+                <label className="text-muted text-2xs font-semibold">Delivery Address</label>
                 <input
                   type="text"
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
                   placeholder="Street, Campus Dorm, Room/Department"
-                  className="p-2.5 bg-gray-50 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                  className="p-2.5 bg-gray-50 border border-line rounded-lg outline-none focus:border-brand text-xs transition-colors"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label className="text-gray-500 text-[10px] font-semibold">City</label>
+                  <label className="text-muted text-2xs font-semibold">City</label>
                   <input
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Dhaka"
-                    className="p-2.5 bg-gray-50 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                    className="p-2.5 bg-gray-50 border border-line rounded-lg outline-none focus:border-brand text-xs transition-colors"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-gray-500 text-[10px] font-semibold">Postal Code</label>
+                  <label className="text-muted text-2xs font-semibold">Postal Code</label>
                   <input
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="e.g. 1216"
-                    className="p-2.5 bg-gray-50 border border-gray-200 rounded-none outline-none focus:border-[#BA5B55] text-xs transition-colors"
+                    className="p-2.5 bg-gray-50 border border-line rounded-lg outline-none focus:border-brand text-xs transition-colors"
                   />
                 </div>
               </div>
 
               {/* Delivery Type */}
               <div className="flex flex-col gap-1 mt-1">
-                <label className="text-gray-500 text-[10px] font-semibold">Delivery Type</label>
+                <label className="text-muted text-2xs font-semibold">Delivery Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setDeliveryType("on_campus")}
-                    className={`p-2.5 rounded-none border text-xs font-semibold cursor-pointer text-center ${
+                    className={`p-2.5 rounded-lg border text-xs font-semibold cursor-pointer text-center ${
                       deliveryType === "on_campus"
-                        ? "bg-[#BA5B55]/10 border-[#BA5B55] text-[#BA5B55]"
-                        : "bg-gray-50 border-gray-200 text-gray-600"
+                        ? "bg-brand/10 border-brand text-brand"
+                        : "bg-gray-50 border-line text-gray-600"
                     }`}
                   >
-                    On Campus Delivery {isFreeCampus && <span className="block text-[8px] text-emerald-500">(FREE)</span>}
+                    On campus {isFreeCampus && <span className="block text-2xs text-emerald-500">(FREE)</span>}
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeliveryType("standard")}
-                    className={`p-2.5 rounded-none border text-xs font-semibold cursor-pointer text-center ${
+                    className={`p-2.5 rounded-lg border text-xs font-semibold cursor-pointer text-center ${
                       deliveryType === "standard"
-                        ? "bg-[#BA5B55]/10 border-[#BA5B55] text-[#BA5B55]"
-                        : "bg-gray-50 border-gray-200 text-gray-600"
+                        ? "bg-brand/10 border-brand text-brand"
+                        : "bg-gray-50 border-line text-gray-600"
                     }`}
                   >
-                    Home Shipping
+                    Home delivery
                   </button>
                 </div>
               </div>
 
               {/* Payment Method */}
               <div className="flex flex-col gap-1 mt-1">
-                <label className="text-gray-500 text-[10px] font-semibold">Payment Method</label>
+                <label className="text-muted text-2xs font-semibold">Payment Method</label>
                 <div className="grid grid-cols-1">
                   <button
                     type="button"
-                    className="p-2 bg-[#BA5B55]/10 border border-[#BA5B55] text-[#BA5B55] rounded-none text-[10px] font-bold text-center truncate cursor-default"
+                    className="p-2 bg-brand/10 border border-brand text-brand rounded-lg text-2xs font-bold text-center truncate cursor-default"
                   >
                     Cash on Delivery (COD)
                   </button>
@@ -363,27 +365,27 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
               </div>
 
               {/* Order total info */}
-              <div className="border-t border-gray-100 pt-3 mt-2 flex flex-col gap-1 text-[11px]">
-                <div className="flex justify-between text-gray-500">
+              <div className="border-t border-line pt-3 mt-2 flex flex-col gap-1 text-2xs">
+                <div className="flex justify-between text-muted">
                   <span>Subtotal:</span>
-                  <span>{subtotal} BDT</span>
+                  <span>{taka(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-gray-500">
+                <div className="flex justify-between text-muted">
                   <span>Delivery Charge:</span>
-                  <span>{deliveryCharge} BDT</span>
+                  <span>{taka(deliveryCharge)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-gray-800 text-sm mt-1">
                   <span>Grand Total:</span>
-                  <span>{totalAmount} BDT</span>
+                  <span>{taka(totalAmount)}</span>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full py-2.5 bg-[#BA5B55] hover:bg-[#a34e48] text-white font-bold rounded-none transition-colors cursor-pointer text-center text-xs mt-2"
+                className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg transition-colors cursor-pointer text-center text-xs mt-2"
               >
-                {isPending ? "Confirming..." : "Place Cash on Delivery Order"}
+                {isPending ? "Confirming..." : "Place order"}
               </button>
             </form>
           )
@@ -392,12 +394,12 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         {/* STATUS 2: SUBMITTED (Awaiting Seller Confirmation) */}
         {status === "submitted" && (
           <div className="flex flex-col gap-3 text-left">
-            <div className="bg-[#f0f9ff] border border-[#d0e5ff] p-3 rounded-none text-[10px] text-blue-700 leading-normal mb-1">
+            <div className="bg-[#f0f9ff] border border-[#d0e5ff] p-3 rounded-lg text-2xs text-blue-700 leading-normal mb-1">
               <strong className="block mb-0.5">Shipping Details Submitted</strong>
               <p>Recipient: {formData.customer_name} ({formData.customer_phone})</p>
               <p className="mt-0.5">Address: {formData.delivery_address}, {formData.city} {formData.postal_code}</p>
-              <p className="mt-0.5">Method: {formData.delivery_type === "on_campus" ? "On Campus" : "Home Shipping"} &bull; {formData.payment_method?.toUpperCase()}</p>
-              <p className="font-bold mt-1 text-[11px] text-blue-800">Total Charged: {formData.total_amount} BDT</p>
+              <p className="mt-0.5">Method: {formData.delivery_type === "on_campus" ? "On Campus" : "Home delivery"} &bull; {formData.payment_method?.toUpperCase()}</p>
+              <p className="font-bold mt-1 text-2xs text-blue-800">Total Charged: {taka(formData.total_amount)}</p>
             </div>
 
             {isSellerView ? (
@@ -406,7 +408,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
                   type="button"
                   onClick={() => handleUpdateStatus("cancelled")}
                   disabled={isPending}
-                  className="flex-1 py-2 text-xs font-semibold border border-red-200 text-red-600 rounded-none hover:bg-red-50 transition-colors cursor-pointer"
+                  className="flex-1 py-2 text-xs font-semibold border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                 >
                   Cancel Order
                 </button>
@@ -414,13 +416,13 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
                   type="button"
                   onClick={() => handleUpdateStatus("confirmed")}
                   disabled={isPending}
-                  className="flex-1 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-none hover:bg-emerald-500 transition-colors cursor-pointer"
+                  className="flex-1 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors cursor-pointer"
                 >
                   Confirm Order
                 </button>
               </div>
             ) : (
-              <div className="text-center py-2 text-amber-600 font-semibold bg-amber-50 rounded-none border border-amber-100 animate-pulse text-[11px]">
+              <div className="text-center py-2 text-amber-600 font-semibold bg-amber-50 rounded-lg border border-amber-100 animate-pulse text-2xs">
                 Awaiting shop owner order confirmation...
               </div>
             )}
@@ -430,11 +432,11 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         {/* STATUS 3: CONFIRMED */}
         {status === "confirmed" && (
           <div className="flex flex-col gap-3 text-left">
-            <div className="bg-[#f0fdf4] border border-[#dcfce7] p-3 rounded-none text-[10px] text-emerald-800 leading-normal">
+            <div className="bg-[#f0fdf4] border border-[#dcfce7] p-3 rounded-lg text-2xs text-emerald-800 leading-normal">
               <strong className="block mb-0.5">Order Confirmed by Seller</strong>
               <p>Recipient: {formData.customer_name} ({formData.customer_phone})</p>
               <p className="mt-0.5">Address: {formData.delivery_address}, {formData.city} {formData.postal_code}</p>
-              <p className="font-bold mt-1 text-[11px]">Amount Due: {formData.total_amount} BDT (COD)</p>
+              <p className="font-bold mt-1 text-2xs">Amount Due: {taka(formData.total_amount)} (COD)</p>
             </div>
 
             {isSellerView ? (
@@ -442,12 +444,12 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
                 type="button"
                 onClick={() => handleUpdateStatus("completed")}
                 disabled={isPending}
-                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-none transition-colors cursor-pointer text-center"
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition-colors cursor-pointer text-center"
               >
                 Mark Delivered &amp; Completed
               </button>
             ) : (
-              <div className="text-center py-2 text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 rounded-none text-[11px]">
+              <div className="text-center py-2 text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 rounded-lg text-2xs">
                 Your package is being prepared for delivery!
               </div>
             )}
@@ -457,15 +459,15 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         {/* STATUS 4: COMPLETED */}
         {status === "completed" && (
           <div className="flex flex-col gap-3 text-left">
-            <div className="bg-emerald-600 text-white p-3.5 rounded-none text-[10px] leading-normal">
+            <div className="bg-emerald-600 text-white p-3.5 rounded-lg text-2xs leading-normal">
               <strong className="block mb-0.5 text-xs text-white">Order Completed &amp; Delivered</strong>
-              <p>Recipient: {formData.customer_name} &bull; Total: {formData.total_amount} BDT</p>
+              <p>Recipient: {formData.customer_name} &bull; Total: {taka(formData.total_amount)}</p>
             </div>
 
             {!isSellerView && (
               <Link
                 href={`/product/${formData.product_uid}`}
-                className="w-full py-2 bg-[#BA5B55] hover:bg-[#a34e48] text-white font-semibold rounded-none text-center cursor-pointer block transition-colors mt-1"
+                className="w-full py-2 bg-brand hover:bg-brand-dark text-white font-semibold rounded-lg text-center cursor-pointer block transition-colors mt-1"
               >
                 Leave a Product Review &amp; Rating &rarr;
               </Link>
@@ -475,7 +477,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
 
         {/* STATUS 5: CANCELLED */}
         {status === "cancelled" && (
-          <div className="bg-red-50 border border-red-100 text-red-800 p-3.5 rounded-none text-[10px] leading-normal text-left">
+          <div className="bg-red-50 border border-red-100 text-red-800 p-3.5 rounded-lg text-2xs leading-normal text-left">
             <strong className="block text-red-900 mb-0.5">Order Cancelled</strong>
             <p>This order request has been cancelled and voided.</p>
           </div>
@@ -489,8 +491,8 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
     <div
       className={`px-3.5 py-2.5 text-xs leading-relaxed max-w-sm whitespace-pre-wrap break-words text-left ${
         isMe
-          ? "bg-[#BA5B55] text-white rounded-[12px_12px_3px_12px]"
-          : "bg-white border border-[#e8e8e8] text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
+          ? "bg-brand text-white rounded-[12px_12px_3px_12px]"
+          : "bg-white border border-line text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
       }`}
     >
       {msg.message_text}

@@ -57,9 +57,9 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
     return (
       <button
         onClick={handleShopClick}
-        className="flex gap justify-start items-center w-full px-3 py-2 gap-2 border border-[#bababa] cursor-pointer hover:shadow-sm hover:bg-[#fefcf2] hover:shadow-[#fffbe9] "
+        className="flex gap justify-start items-center w-full px-3 py-2 gap-2 border border-[#bababa] cursor-pointer hover:shadow-sm hover:bg-[#fefcf2] hover:shadow-[#fffbe9] rounded-lg"
       >
-        <Store stroke={1} size={25} className="text-[#787878]" />
+        <Store stroke={1} size={25} className="text-muted" />
         <div className="flex flex-col justify-center items-start text-xs gap-1 border-l px-2 border-[#bababa]">
           <p className="leading-none text-sm">
             {shop.shop_name}
@@ -73,9 +73,9 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
     return (
       <button
         onClick={handleShopClick}
-        className="flex gap justify-start items-center w-full px-3 py-2 gap-2 border border-[#bababa] cursor-pointer hover:shadow-sm hover:bg-[#f2fef4] hover:shadow-[#e9ffef] "
+        className="flex gap justify-start items-center w-full px-3 py-2 gap-2 border border-[#bababa] cursor-pointer hover:shadow-sm hover:bg-[#f2fef4] hover:shadow-[#e9ffef] rounded-lg"
       >
-        <Store stroke={1} size={25} className="text-[#787878]" />
+        <Store stroke={1} size={25} className="text-muted" />
         <div className="flex flex-col justify-center items-start text-xs gap-1 border-l px-2 border-[#bababa]">
           <p className="leading-none text-sm">
             {shop.shop_name}

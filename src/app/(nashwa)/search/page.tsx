@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 
 export default function SearchPage() {
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar bg-[#f2f4f7]">
-      <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar">
+      <div className="max-w-6xl mx-auto px-2 py-3 md:px-4 md:py-5">
         <Suspense fallback={
           <div className="flex flex-col gap-4">
             {[1, 2, 3].map((i) => (

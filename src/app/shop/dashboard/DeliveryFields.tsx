@@ -16,7 +16,7 @@ export function toDeliveryNumbers(values: DeliveryValues) {
 }
 
 const inputClass =
-  "w-full border border-[#eadfdb] bg-white px-2.5 py-2 text-xs outline-none focus:border-[#BA5B55] disabled:bg-gray-100 disabled:text-gray-400";
+  "w-full border border-line bg-white px-2.5 py-2 text-xs outline-none focus:border-brand disabled:bg-gray-100 disabled:text-muted";
 
 export default function DeliveryFields({
   values,
@@ -26,13 +26,13 @@ export default function DeliveryFields({
   onChange: (values: DeliveryValues) => void;
 }) {
   return (
-    <fieldset className="flex flex-col gap-3 border-t border-gray-100 pt-5">
+    <fieldset className="flex flex-col gap-3 border-t border-line pt-5">
       <legend className="sr-only">Delivery charge</legend>
-      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#BA5B55]">
-        5. Delivery Charge (BDT)
+      <p className="text-2xs font-bold text-brand">
+        5. Delivery charge (৳)
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label className="flex flex-col gap-1 text-xs text-[#787878]">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           On campus
           <input
             type="number"
@@ -45,7 +45,7 @@ export default function DeliveryFields({
             className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-[#787878]">
+        <label className="flex flex-col gap-1 text-xs text-muted">
           Home delivery
           <input
             type="number"
@@ -63,7 +63,7 @@ export default function DeliveryFields({
           type="checkbox"
           checked={values.freeCampus}
           onChange={(e) => onChange({ ...values, freeCampus: e.target.checked })}
-          className="w-4 h-4 accent-[#BA5B55]"
+          className="w-4 h-4 accent-brand"
         />
         Free delivery on campus
       </label>

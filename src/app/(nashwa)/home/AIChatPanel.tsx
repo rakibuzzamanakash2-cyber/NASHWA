@@ -13,7 +13,7 @@ export default function AIChatPanel() {
     {
       role: "assistant",
       content:
-        "Hi! I'm Nashwa AI I can help you find products, shops, events, or answer questions about our platform. How can I help you today?",
+        "Hi! I can help you find products, shops and events, or explain how Nashwa works.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -56,17 +56,17 @@ export default function AIChatPanel() {
   };
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white h-55">
+    <div className="card flex flex-col overflow-hidden h-72 lg:h-auto lg:flex-1 lg:min-h-55 lg:max-h-96">
       {/* Header */}
-      <div className="p-3 bg-white flex justify-between items-center border-b border-[#e8e8e8]">
+      <div className="p-3 bg-white flex justify-between items-center border-b border-line">
         <div className="flex justify-center items-center gap-2">
           {" "}
-          <div className="w-6 h-6 border-2 border-[#787878] rounded-md  flex items-center justify-center">
+          <div className="w-6 h-6 border-2 border-[#787878] rounded-lg flex items-center justify-center">
             <DazeGhost size={18} className="mb-px"/>
           </div>
-          <p className="text-xs font-semibold text-[#787878]">Nashwa AI</p>
+          <h2 className="text-sm font-semibold">Nashwa AI</h2>
         </div>
-        <div className="text-[9px]  text-green-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-green-300 shrink-0">
+        <div className="text-2xs text-green-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-green-300 shrink-0">
           <p>Online</p>
         </div>
       </div>
@@ -79,10 +79,10 @@ export default function AIChatPanel() {
             className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[85%] px-3 py-1.5 text-[11px] leading-relaxed border ${
+              className={`max-w-[85%] px-3 py-2 text-xs border ${
                 m.role === "user"
-                  ? "bg-[#BA5B55] border-[#BA5B55] text-white rounded-[12px_12px_3px_12px]"
-                  : "bg-gray-50 border-[#e2e2e2] text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
+                  ? "bg-brand border-brand text-white rounded-[12px_12px_3px_12px]"
+                  : "bg-gray-50 border-line text-[#1a1a1a] rounded-[12px_12px_12px_3px]"
               }`}
             >
               {m.content}
@@ -91,7 +91,7 @@ export default function AIChatPanel() {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="px-3 py-2 bg-gray-50 border border-[#e2e2e2] rounded-[12px_12px_12px_3px] flex gap-1 items-center">
+            <div className="px-3 py-2 bg-gray-50 border border-line rounded-[12px_12px_12px_3px] flex gap-1 items-center">
               {[0, 150, 300].map((d) => (
                 <span
                   key={d}
@@ -106,21 +106,21 @@ export default function AIChatPanel() {
       </div>
 
       {/* Input Form */}
-      <div className="p-2 border-t border-[#e8e8e8] bg-white flex gap-2">
+      <div className="p-2 border-t border-line bg-white flex gap-2">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
-          placeholder="Ask me anything..."
-          className="flex-1 px-3 py-1.5 text-xs border border-[#dcdcdc] outline-none bg-white focus:bg-white focus:border-[#BA5B55] transition-all text-[#1a1a1a]"
+          placeholder="Ask about a product or shop"
+          className="flex-1 px-3 py-1.5 text-xs border border-line outline-none bg-white focus:bg-white focus:border-brand transition-all text-[#1a1a1a] rounded-lg"
         />
         <button
           onClick={send}
           disabled={!input.trim() || loading}
-          className="px-3.5 bg-[#BA5B55] text-white border border-[#BA5B55] rounded-lg cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:bg-[#9e4f4a] hover:border-[#9e4f4a]"
+          className="px-3.5 bg-brand text-white border border-brand rounded-lg cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:bg-brand-dark hover:border-brand-dark"
         >
-<ChevronsRight  size={16}/>
+          <ChevronsRight size={16} aria-label="Send" />
         </button>
       </div>
     </div>

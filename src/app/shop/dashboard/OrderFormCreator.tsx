@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { X } from "@mynaui/icons-react";
 import { useToastStore } from "@/zustand/toastStore";
@@ -60,7 +62,7 @@ export default function OrderFormCreator({
 
   const total = Number(quantity) * Number(price);
   const inputClass =
-    "w-full border border-[#eadfdb] rounded-xl px-3 py-2 text-xs font-normal outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]";
+    "w-full border border-line rounded-xl px-3 py-2 text-xs font-normal outline-none focus:border-brand bg-white text-[#1a1a1a]";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
@@ -72,9 +74,9 @@ export default function OrderFormCreator({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-base font-bold">Send an order form</h3>
-            <p className="text-[#787878] mt-1">{customerName} fills in the address and confirms the order.</p>
+            <p className="text-muted mt-1">{customerName} fills in the address and confirms the order.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-[#787878] cursor-pointer">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-muted cursor-pointer">
             <X size={20} />
           </button>
         </div>
@@ -94,7 +96,7 @@ export default function OrderFormCreator({
             <option value="" disabled>Choose a product</option>
             {products.map((product) => (
               <option key={product.product_uid} value={product.product_uid}>
-                {product.title} (৳{Number(product.price).toFixed(0)})
+                {product.title} ({taka(product.price)})
               </option>
             ))}
           </select>
@@ -111,12 +113,12 @@ export default function OrderFormCreator({
           </label>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#f0f0f0] pt-4">
+        <div className="flex items-center justify-between border-t border-line pt-4">
           <p>
-            Total <span className="font-bold text-sm text-[#BA5B55]">৳{Number.isFinite(total) ? total.toFixed(0) : 0}</span>
-            <span className="block text-[11px] text-[#787878]">Delivery is added by address</span>
+            Total <span className="font-bold text-sm text-brand">{taka(total)}</span>
+            <span className="block text-2xs text-muted">Delivery is added by address</span>
           </p>
-          <button type="submit" disabled={sending || !productUid} className="px-5 py-2.5 bg-[#BA5B55] text-white rounded-xl font-bold disabled:opacity-50 cursor-pointer">
+          <button type="submit" disabled={sending || !productUid} className="px-5 py-2.5 bg-brand text-white rounded-xl font-bold disabled:opacity-50 cursor-pointer">
             {sending ? "Sending..." : "Send form"}
           </button>
         </div>

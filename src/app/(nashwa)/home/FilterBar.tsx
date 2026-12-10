@@ -1,5 +1,7 @@
 "use client";
 
+
+import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { Filter } from "@mynaui/icons-react";
 import { CATEGORIES } from "@/lib/categories";
@@ -42,12 +44,12 @@ function SearchableDropdown({
     : value.map(v => options.find(o => o.value === v)?.label).filter(Boolean).join(", ");
 
   return (
-    <div className="relative flex flex-col gap-1 w-full font-sans z-30">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787878]">{label}</span>
+    <div className="relative flex flex-col gap-1 w-full z-30">
+      <span className="text-2xs font-semibold text-muted">{label}</span>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full text-left text-xs border border-[#eadfdb] bg-white px-3 py-2 outline-none flex justify-between items-center rounded-none font-semibold text-[#1a1a1a]"
+        className="w-full text-left text-xs border border-line bg-white px-3 py-2 outline-none flex justify-between items-center rounded-lg font-semibold text-[#1a1a1a]"
       >
         <span className="truncate">{displayValue}</span>
         <svg
@@ -66,14 +68,14 @@ function SearchableDropdown({
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#eadfdb] z-50 flex flex-col max-h-60 shadow-none rounded-none animate-in fade-in slide-in-from-top-1 duration-100">
+          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line z-50 flex flex-col max-h-60 shadow-none rounded-lg animate-in fade-in slide-in-from-top-1 duration-100">
             <div className="p-2 border-b border-[#f4ecea]">
               <input
                 type="text"
                 placeholder="Search..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full text-xs border border-[#eadfdb] px-2.5 py-1.5 outline-none focus:border-[#BA5B55] bg-[#fafafa] rounded-none text-[#1a1a1a]"
+                className="w-full text-xs border border-line px-2.5 py-1.5 outline-none focus:border-brand bg-[#fafafa] rounded-lg text-[#1a1a1a]"
               />
             </div>
             <div className="flex-1 overflow-y-auto py-1">
@@ -83,7 +85,7 @@ function SearchableDropdown({
                   onChange([]);
                   setSearch("");
                 }}
-                className="w-full text-left text-xs px-3 py-2 hover:bg-[#BA5B55]/5 hover:text-[#BA5B55] transition-colors font-semibold"
+                className="w-full text-left text-xs px-3 py-2 hover:bg-brand/5 hover:text-brand transition-colors font-semibold"
               >
                 Clear All
               </button>
@@ -101,8 +103,8 @@ function SearchableDropdown({
                     }}
                     className={`w-full text-left text-xs px-3 py-2 transition-colors flex items-center justify-between ${
                       isSelected
-                        ? "bg-[#BA5B55]/10 text-[#BA5B55] font-bold"
-                        : "hover:bg-[#BA5B55]/5 hover:text-[#BA5B55] text-gray-700 font-medium"
+                        ? "bg-brand/10 text-brand font-bold"
+                        : "hover:bg-brand/5 hover:text-brand text-gray-700 font-medium"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -110,7 +112,7 @@ function SearchableDropdown({
                         type="checkbox"
                         checked={isSelected}
                         readOnly
-                        className="accent-[#BA5B55] h-3.5 w-3.5 shrink-0"
+                        className="accent-brand h-3.5 w-3.5 shrink-0"
                       />
                       <span className="truncate pr-2">{opt.label}</span>
                     </div>
@@ -118,7 +120,7 @@ function SearchableDropdown({
                 );
               })}
               {filtered.length === 0 && (
-                <p className="text-[10px] text-center text-gray-400 py-3">No results found</p>
+                <p className="text-2xs text-center text-muted py-3">No results found</p>
               )}
             </div>
           </div>
@@ -152,7 +154,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
 
   const tabs: Array<{ id: FilterState["tab"]; label: string }> = [
     { id: "explore", label: "Explore" },
-    { id: "preorder", label: "Pre orders" },
+    { id: "preorder", label: "Pre-orders" },
     { id: "following", label: "Following" },
   ];
 
@@ -163,16 +165,17 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
   }));
 
   return (
-    <div className="flex flex-col overflow-visible bg-white rounded-none">
+    <div className="card flex flex-col overflow-visible">
       {/* Tab Row */}
-      <div className="p-3.5 flex justify-between items-center text-xs leading-none">
-        <div className="flex gap-6 leading-none">
+      <div className="px-2 py-1.5 flex justify-between items-center text-sm leading-none">
+        <div className="flex gap-1 leading-none">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => update({ tab: t.id })}
-              className={`cursor-pointer transition-colors duration-300 font-semibold ${
-                filters.tab === t.id ? "text-[#ba5b55]" : "text-[#787878] hover:text-[#ba5b55]"
+              aria-pressed={filters.tab === t.id}
+              className={`px-3 py-2 cursor-pointer transition-colors font-semibold ${
+                filters.tab === t.id ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
               }`}
             >
               {t.label}
@@ -184,15 +187,15 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
           {hasActive && (
             <button
               onClick={() => update({ minPrice: 0, maxPrice: 10000, category: [], communityId: [] })}
-              className="text-[#ba5b55] bg-transparent font-semibold cursor-pointer hover:underline"
+              className="text-brand bg-transparent font-semibold cursor-pointer hover:underline"
             >
-              ✕ Clear
+              Clear
             </button>
           )}
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex justify-center items-center gap-1 leading-none text-xs transition cursor-pointer font-semibold ${
-              showFilters ? "text-[#ba5b55]" : "hover:text-[#ba5b55] text-[#1a1a1a]"
+            className={`flex justify-center items-center gap-1 px-2 py-2 leading-none text-sm transition cursor-pointer font-semibold ${
+              showFilters ? "text-brand" : "hover:text-brand text-[#1a1a1a]"
             }`}
           >
             <Filter size={16} />
@@ -203,7 +206,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
 
       {/* Expandable Filter Panel */}
       {showFilters && (
-        <div className="p-5 bg-[#fafafa] flex flex-col gap-6 border-t border-[#f0f0f0] animate-in fade-in duration-150 overflow-visible">
+        <div className="p-5 flex flex-col gap-6 border-t border-line animate-in fade-in duration-150 overflow-visible">
           {/* Custom Searchable Dropdowns (stacked vertically / column-wise) */}
           <div className="flex flex-col gap-4 w-full">
             <SearchableDropdown
@@ -225,22 +228,22 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
             )}
           </div>
 
-          {/* Single Price Range Slider (Dual Thumbs) */}
-          <div className="flex flex-col gap-1 w-full max-w-xl font-sans">
+          {/* Single Price Slider (Dual Thumbs) */}
+          <div className="flex flex-col gap-1 w-full max-w-xl">
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Price Range</span>
-              <span className="text-xs font-semibold text-[#BA5B55] bg-[#BA5B55]/5 px-2 py-0.5 border border-[#BA5B55]/10">
-                ৳{filters.minPrice} — ৳{filters.maxPrice}
+              <span className="text-2xs font-bold text-muted">Price</span>
+              <span className="text-xs font-semibold text-brand bg-brand/5 px-2 py-0.5 border border-brand/10 rounded-lg">
+                {taka(filters.minPrice)} to {taka(filters.maxPrice)}{filters.maxPrice >= 10000 && "+"}
               </span>
             </div>
 
             <div className="relative w-full h-5 mt-2 flex items-center">
               {/* Background Track */}
-              <div className="absolute w-full h-[2px] bg-gray-200 rounded-none" />
+              <div className="absolute w-full h-[2px] bg-gray-200 rounded-lg" />
               
               {/* Active Track Highlight */}
               <div
-                className="absolute h-[2px] bg-[#BA5B55] rounded-none"
+                className="absolute h-[2px] bg-brand rounded-lg"
                 style={{
                   left: `${(filters.minPrice / 10000) * 100}%`,
                   right: `${100 - (filters.maxPrice / 10000) * 100}%`,
@@ -258,7 +261,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
                   const val = Math.min(Number(e.target.value), filters.maxPrice - 100);
                   update({ minPrice: val });
                 }}
-                className="absolute pointer-events-none appearance-none w-full h-[2px] bg-transparent outline-none top-1/2 -translate-y-1/2 left-0 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:bg-[#BA5B55] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:bg-[#BA5B55] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0"
+                className="absolute pointer-events-none appearance-none w-full h-[2px] bg-transparent outline-none top-1/2 -translate-y-1/2 left-0 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0"
                 style={{ zIndex: filters.minPrice > 8000 ? 5 : 3 }}
               />
 
@@ -273,7 +276,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
                   const val = Math.max(Number(e.target.value), filters.minPrice + 100);
                   update({ maxPrice: val });
                 }}
-                className="absolute pointer-events-none appearance-none w-full h-[2px] bg-transparent outline-none top-1/2 -translate-y-1/2 left-0 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:bg-[#BA5B55] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:bg-[#BA5B55] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0"
+                className="absolute pointer-events-none appearance-none w-full h-[2px] bg-transparent outline-none top-1/2 -translate-y-1/2 left-0 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0"
                 style={{ zIndex: 4 }}
               />
             </div>
@@ -281,17 +284,17 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
 
           {/* Selected Pills */}
           {(filters.category.length > 0 || filters.communityId.length > 0) && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#eadfdb]/70">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-line/70">
               {filters.category.map((cat) => (
                 <span
                   key={`cat-${cat}`}
-                  className="inline-flex items-center gap-1 bg-[#BA5B55]/5 border border-[#BA5B55]/20 text-[#BA5B55] text-[10px] font-semibold px-2.5 py-1 rounded-none"
+                  className="inline-flex items-center gap-1 bg-brand/5 border border-brand/20 text-brand text-2xs font-semibold px-2.5 py-1 rounded-lg"
                 >
                   <span>{cat}</span>
                   <button
                     type="button"
                     onClick={() => update({ category: filters.category.filter(c => c !== cat) })}
-                    className="hover:text-red-500 font-extrabold cursor-pointer ml-1 text-[11px]"
+                    className="hover:text-red-500 font-bold cursor-pointer ml-1 text-2xs"
                   >
                     ✕
                   </button>
@@ -302,13 +305,13 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
                 return (
                   <span
                     key={`uni-${id}`}
-                    className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200 text-blue-600 text-[10px] font-semibold px-2.5 py-1 rounded-none"
+                    className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200 text-blue-600 text-2xs font-semibold px-2.5 py-1 rounded-lg"
                   >
                     <span>{name}</span>
                     <button
                       type="button"
                       onClick={() => update({ communityId: filters.communityId.filter(x => x !== id) })}
-                      className="hover:text-red-500 font-extrabold cursor-pointer ml-1 text-[11px]"
+                      className="hover:text-red-500 font-bold cursor-pointer ml-1 text-2xs"
                     >
                       ✕
                     </button>

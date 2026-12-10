@@ -43,22 +43,19 @@ export default function EventCountdown({ endsAt }: EventCountdownProps) {
 
   if (timeLeft.expired) {
     return (
-      <span className="text-[11px] font-bold uppercase tracking-wider text-[#BA5B55]">
-        Event Ended
+      <span className="text-2xs font-bold text-brand">
+        This event has ended
       </span>
     );
   }
 
   return (
-    <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#BA5B55]">
-      <span>Ends In :</span>
-      <span className="bg-[#BA5B55]/10 px-1.5 py-0.5 rounded text-[#BA5B55]">{timeLeft.days}d</span>
-      <span>:</span>
-      <span className="bg-[#BA5B55]/10 px-1.5 py-0.5 rounded text-[#BA5B55]">{timeLeft.hours}h</span>
-      <span>:</span>
-      <span className="bg-[#BA5B55]/10 px-1.5 py-0.5 rounded text-[#BA5B55]">{timeLeft.minutes}m</span>
-      <span>:</span>
-      <span className="bg-[#BA5B55]/10 px-1.5 py-0.5 rounded text-[#BA5B55]">{timeLeft.seconds}s</span>
+    <div className="flex items-center gap-1.5 tabular-nums text-xs font-semibold text-brand">
+      <span>Ends in</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.days}d</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.hours}h</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.minutes}m</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.seconds}s</span>
     </div>
   );
 }

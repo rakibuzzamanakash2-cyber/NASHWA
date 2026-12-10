@@ -127,7 +127,7 @@ export default function ImageCropModal({
         {/* Controls */}
         <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <label className="block text-xs font-semibold text-[#555] uppercase tracking-wider mb-1.5">Zoom</label>
+            <label className="block text-xs font-semibold text-[#555] mb-1.5">Zoom</label>
             <input
               type="range" min={1} max={3} step={0.05}
               value={zoom} onChange={(e) => setZoom(Number(e.target.value))}
@@ -135,7 +135,7 @@ export default function ImageCropModal({
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <label className="block text-xs font-semibold text-[#555] uppercase tracking-wider mb-1.5">Rotation</label>
+            <label className="block text-xs font-semibold text-[#555] mb-1.5">Rotation</label>
             <input
               type="range" min={-180} max={180} step={1}
               value={rotation} onChange={(e) => setRotation(Number(e.target.value))}
@@ -144,8 +144,8 @@ export default function ImageCropModal({
           </div>
 
           <div className="flex gap-2.5 justify-end">
-            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-gray-200 bg-transparent text-[#555] hover:bg-[#f4f4f4] hover:border-gray-400 rounded transition-all cursor-pointer" onClick={onClose}>Cancel</button>
-            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#BA5B55] text-white hover:bg-[#9e4f4a] rounded transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleDone} disabled={processing}>
+            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-line bg-transparent text-[#555] hover:bg-[#f4f4f4] hover:border-gray-400 rounded transition-all cursor-pointer" onClick={onClose}>Cancel</button>
+            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand text-white hover:bg-brand-dark rounded transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleDone} disabled={processing}>
               {processing ? "Processing…" : "Apply Crop"}
             </button>
           </div>

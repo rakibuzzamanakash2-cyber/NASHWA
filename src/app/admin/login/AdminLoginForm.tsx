@@ -60,7 +60,7 @@ const AdminLoginForm = () => {
   return (
     <form action={formAction} className="flex flex-col gap-4">
 
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Mail color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type="email"
@@ -71,7 +71,7 @@ const AdminLoginForm = () => {
         />
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-[#BA5B55]">
+      <div className="flex items-center gap-2 px-3 py-2 border border-[#787878] focus-within:border-brand rounded-lg">
         <Lock color="#787878" size={20} stroke={1.5} className="min-w-4.5" />
         <input
           type={showPassword ? "text" : "password"}
@@ -83,7 +83,7 @@ const AdminLoginForm = () => {
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="outline-none text-[#787878] hover:text-[#BA5B55] cursor-pointer"
+          className="outline-none text-[#787878] hover:text-brand cursor-pointer"
         >
           {showPassword ? (
             <EyeOff size={20} stroke={1.5} />
@@ -96,7 +96,7 @@ const AdminLoginForm = () => {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full text-sm bg-[#BA5B55] border border-[#BA5B55] hover:bg-white hover:text-[#BA5B55] hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-[#BA5B55]/70 disabled:border-transparent cursor-pointer mt-2"
+        className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-2 rounded-lg"
       >
         <p className="leading-none">
           {isPending ? "Authenticating..." : "Admin Login"}

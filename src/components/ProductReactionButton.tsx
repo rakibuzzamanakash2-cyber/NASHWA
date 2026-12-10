@@ -74,12 +74,12 @@ export default function ProductReactionButton({ productUid }: ProductReactionBut
         disabled={loading}
         className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
           reacted
-            ? "border-[#BA5B55] bg-[#BA5B55]/10 text-[#BA5B55]"
-            : "border-[#e8e1df] text-[#4f4f4f] hover:border-[#BA5B55] hover:text-[#BA5B55]"
+            ? "border-brand bg-brand/10 text-brand"
+            : "border-line text-[#4f4f4f] hover:border-brand hover:text-brand"
         }`}
       >
         {isOwner ? (
-          <span className="text-xs text-[#787878]">(Owner)</span>
+          <span className="text-xs text-muted">(Owner)</span>
         ) : null}
         <Heart size={14} fill={reacted ? "currentColor" : "none"} />
         React ({count})
@@ -87,26 +87,26 @@ export default function ProductReactionButton({ productUid }: ProductReactionBut
 
       {showModal && (
         <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40">
-          <div className="max-h-[70vh] w-[90%] max-w-md overflow-auto rounded-3xl bg-white p-6 border border-[#eadfdb] shadow-2xl">
+          <div className="max-h-[70vh] w-[90%] max-w-md overflow-auto rounded-3xl bg-white p-6 border border-line shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#f4ecea] pb-3">
               <h3 className="text-sm font-semibold text-[#1a1a1a]">Reacted Users</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="text-xs text-[#787878] hover:text-[#BA5B55] font-semibold"
+                className="text-xs text-muted hover:text-brand font-semibold"
               >
                 Close
               </button>
             </div>
             <div className="mt-3 space-y-2 max-h-80 overflow-y-auto custom-scrollbar pr-1">
               {reactors.length === 0 ? (
-                <p className="text-xs text-[#787878] font-light">No reactions yet.</p>
+                <p className="text-xs text-muted font-normal">No reactions yet.</p>
               ) : (
                 reactors.map((u) => (
                   <div key={u.uid} className="flex items-center justify-between border-b border-[#fcf8f6] py-2">
                     <div>
                       <p className="font-semibold text-xs text-[#1a1a1a]">{u.username || "(unknown)"}</p>
-                      <p className="text-[10px] text-gray-400 font-mono mt-0.5">{new Date(u.created_at).toLocaleString()}</p>
+                      <p className="text-2xs text-muted tabular-nums mt-0.5">{new Date(u.created_at).toLocaleString()}</p>
                     </div>
                   </div>
                 ))
