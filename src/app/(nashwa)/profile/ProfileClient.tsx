@@ -9,6 +9,7 @@ import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import ImageCropModal from "@/components/ImageCropModal";
+import PhotoWindow from "@/components/PhotoWindow";
 import OrderCard, { OrderCardOrder } from "@/components/OrderCard";
 import OrderFilter, { OrderStatusFilter } from "@/components/OrderFilter";
 import { EmptyState } from "@/components/PageShell";
@@ -16,22 +17,7 @@ import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import ItemReview, { Stars } from "./ItemReview";
 import { deleteAccount } from "./deleteAccount/deleteAccount";
 import { logout } from "./logout/logout";
-import {
-  Mail,
-  Telephone,
-  CalendarArrowDown,
-  Pencil,
-  Plus,
-  Store,
-  Trash,
-  Users,
-  Package,
-  Cog,
-  PlusCircle,
-  Eye,
-  X,
-  UserCircle
-} from "@mynaui/icons-react";
+import { Mail, Telephone, CalendarArrowDown, Pencil, Plus, Store, Trash, Package, Cog, Eye, UserCircle } from "@mynaui/icons-react";
 
 
 type Order = OrderCardOrder & { shop_uid: string; shop_name: string };
@@ -146,20 +132,6 @@ export default function ProfileClient({
   const tabsRef = useRef<HTMLDivElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
-  // Helper: dataURL to Blob
-  const dataURLtoBlob = (dataurl: string) => {
-    const arr = dataurl.split(",");
-    const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new Blob([u8arr], { type: mime });
-  };
-
-  // Trigger file select
   const handlePhotoSelected = (e: ChangeEvent<HTMLInputElement>, type: "avatar") => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
@@ -173,12 +145,10 @@ export default function ProfileClient({
   };
 
   // Complete cropping and upload
-  const handleCropComplete = async (croppedDataUrl: string) => {
+  const handleCropComplete = async (croppedBlob: Blob) => {
     setCropSrc(null);
     const type = cropType;
     setCropType(null);
-
-    const croppedBlob = dataURLtoBlob(croppedDataUrl);
 
     if (type === "avatar") {
       setIsAvatarUploading(true);
@@ -1046,69 +1016,35 @@ export default function ProfileClient({
         </div>
       </div>
 
-      {/* Large View Photo Modal */}
       {lightboxSrc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => { setLightboxSrc(null); setLightboxType(null); }} />
-          <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
-            
-            {/* Modal Header */}
-            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-gray-50">
-              <span className="text-xs font-bold text-[#1a1a1a]">
-                Full Image View
-              </span>
-              <button
-                onClick={() => { setLightboxSrc(null); setLightboxType(null); }}
-                className="text-muted hover:text-brand outline-none"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Photo Rendering */}
-            <div className="p-6 w-full flex justify-center items-center bg-[#fafafa]">
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line shadow-sm bg-white">
-                <Image src={lightboxSrc} alt="Full view" fill className="object-contain" />
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="w-full border-t border-line px-5 py-4 flex gap-3 justify-end bg-white">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => avatarInputRef.current?.click()}
-                  className="mt-4 px-4 py-1.5 border border-brand text-brand text-xs font-semibold rounded-full hover:bg-brand hover:text-white transition-colors cursor-pointer"
-                >
-                  {user.profile_photo_url ? "Change Avatar" : "Upload Avatar"}
-                </button>
-                {user.profile_photo_url && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemovePhoto("avatar")}
-                    className="mt-4 px-4 py-1.5 border border-red-200 text-red-600 text-xs font-semibold rounded-full hover:bg-red-50 transition-colors cursor-pointer"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <PhotoWindow
+          title="Profile photo"
+          src={lightboxSrc}
+          onChange={() => {
+            avatarInputRef.current?.click();
+            setLightboxSrc(null);
+            setLightboxType(null);
+          }}
+          onRemove={() => handleRemovePhoto("avatar")}
+          onClose={() => {
+            setLightboxSrc(null);
+            setLightboxType(null);
+          }}
+        />
       )}
 
       {/* Image Crop Modal */}
       {cropSrc && cropType && (
         <ImageCropModal
           src={cropSrc}
-          circularCrop={cropType === "avatar"}
+          round
           aspect={1}
-          title={"Crop Profile Avatar"}
+          title="Crop your photo"
           onClose={() => {
             setCropSrc(null);
             setCropType(null);
           }}
-          onCropComplete={handleCropComplete}
+          onCropped={handleCropComplete}
         />
       )}
 

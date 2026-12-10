@@ -51,24 +51,25 @@ export function orderDate(date: string) {
   });
 }
 
-function OrderProgress({ status }: { status: string }) {
+export function OrderProgress({ status, compact = false }: { status: string; compact?: boolean }) {
   if (status === "cancelled") {
     return <p className="w-fit rounded-full bg-red-50 px-3 py-1.5 text-sm font-semibold leading-none text-red-700">Cancelled</p>;
   }
   const current = STEPS.findIndex((step) => step.status === status);
 
   return (
-    <ol className="flex items-center gap-2 text-sm leading-none" aria-label={`Order status: ${STEPS[current]?.label ?? status}`}>
+    <ol className={`flex items-center text-sm leading-none ${compact ? "gap-1.5" : "gap-2"}`} aria-label={`Order status: ${STEPS[current]?.label ?? status}`}>
       {STEPS.map((step, index) => {
         const done = index <= current;
         return (
-          <li key={step.status} className={`flex items-center gap-2 ${index > 0 ? "flex-1 sm:flex-none" : ""}`}>
-            {index > 0 && <span className={`h-0.5 flex-1 min-w-3 sm:w-8 ${done ? "bg-brand" : "bg-line"}`} />}
+          <li key={step.status} className={`flex items-center ${compact ? "gap-1.5" : "gap-2"} ${index > 0 ? `flex-1 ${compact ? "" : "sm:flex-none"}` : ""}`}>
+            {index > 0 && <span className={`h-0.5 flex-1 min-w-3 ${compact ? "" : "sm:w-8"} ${done ? "bg-brand" : "bg-line"}`} />}
             <span className={`flex items-center gap-1.5 ${done ? "text-brand" : "text-muted"} ${index === current ? "font-bold" : ""}`}>
               <span className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border ${done ? "border-brand bg-brand text-white" : "border-[#a09b97]"}`}>
                 {done && <Check size={12} stroke={3} />}
               </span>
-              {step.label}
+              {/* In a chat there is room for the current step only */}
+              {(!compact || index === current) && step.label}
             </span>
           </li>
         );

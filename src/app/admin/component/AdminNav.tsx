@@ -1,34 +1,46 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Building, CalendarArrowDown, Dollar, Flag, Home, Store } from "@mynaui/icons-react";
+import type { WaitingCounts } from "../lib/waitingCounts";
 
-const LINKS = [
-  { href: "/admin/dashboard", label: "Dashboard" },
-  { href: "/admin/shops", label: "Shops" },
-  { href: "/admin/universities", label: "Universities" },
-  { href: "/admin/events", label: "Events" },
-  { href: "/admin/reports", label: "Reports" },
-  { href: "/admin/payments", label: "Fee payments" },
+const LINKS: { href: string; label: string; Icon: typeof Home; count?: keyof WaitingCounts }[] = [
+  { href: "/admin/dashboard", label: "Overview", Icon: Home },
+  { href: "/admin/shops", label: "Shops", Icon: Store, count: "shops" },
+  { href: "/admin/universities", label: "Universities", Icon: Building, count: "universities" },
+  { href: "/admin/events", label: "Events", Icon: CalendarArrowDown, count: "events" },
+  { href: "/admin/reports", label: "Reports", Icon: Flag, count: "reports" },
+  { href: "/admin/payments", label: "Fee payments", Icon: Dollar, count: "payments" },
 ];
 
-export default function AdminNav() {
+export default function AdminNav({ counts }: { counts: WaitingCounts }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the menu scrolls sideways, so bring the open page into view
+  useEffect(() => {
+    navRef.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
 
   return (
-    <nav className="flex-1 px-2 pb-2 md:p-4 flex md:flex-col gap-1 whitespace-nowrap overflow-x-auto custom-scrollbar md:overflow-y-auto">
-      {LINKS.map(({ href, label }) => {
+    <nav ref={navRef} aria-label="Admin menu" className="flex shrink-0 gap-1 overflow-x-auto custom-scrollbar border-b border-line bg-white px-2 py-2 md:w-52 md:flex-col md:overflow-y-auto md:border-r md:border-b-0 md:p-3 lg:w-60">
+      {LINKS.map(({ href, label, Icon, count }) => {
         const isActive = pathname.startsWith(href);
+        const waiting = count ? counts[count] : 0;
         return (
           <Link
             key={href}
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={`px-3 py-2 md:px-4 md:py-2.5 text-sm rounded-lg transition-colors ${
-              isActive ? "bg-brand text-white font-semibold" : "text-[#b5b5b5] hover:text-white hover:bg-white/5"
+            className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm whitespace-nowrap transition-colors md:gap-3 ${
+              isActive ? "bg-brand/10 font-semibold text-brand" : "hover:bg-page"
             }`}
           >
-            {label}
+            <Icon size={20} stroke={1.5} className="hidden md:block" />
+            <span className="md:flex-1">{label}</span>
+            {waiting > 0 && <span className="min-w-5 rounded-full bg-brand px-1.5 py-1 text-center text-xs font-bold leading-none text-white">{waiting}</span>}
           </Link>
         );
       })}

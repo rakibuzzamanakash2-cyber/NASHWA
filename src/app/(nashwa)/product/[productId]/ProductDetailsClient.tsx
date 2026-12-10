@@ -12,7 +12,7 @@ import { getDeliveryCharge } from "@/lib/orderRules";
 import ProductCommentThread from "../../home/ProductCommentThread";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import Lightbox from "@/components/Lightbox";
-import OrderWindow from "./OrderWindow";
+import OrderWindow from "@/components/OrderWindow";
 import ProductTile from "@/components/ProductTile";
 import { Stars } from "../../profile/ItemReview";
 import { btnPlain, btnPrimary } from "@/lib/buttons";

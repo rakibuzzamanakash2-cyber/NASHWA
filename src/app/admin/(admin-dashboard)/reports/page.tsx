@@ -39,7 +39,7 @@ export default async function AdminReportsPage() {
 
   return (
     <AdminReportsClient
-      initialReports={reports}
+      reports={reports}
     />
   );
 }

@@ -1,512 +1,195 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useToastStore } from "@/zustand/toastStore";
+import { ArrowLeft, ChatMessages, Search } from "@mynaui/icons-react";
+import Conversation from "@/components/chat/Conversation";
+import ThreadRow, { ChatAvatar } from "@/components/chat/ThreadRow";
 import { connectSocket } from "@/lib/socket-client";
-import ChatBubble from "./ChatBubble";
 import { useNotificationStore } from "@/zustand/notificationStore";
-import { ArrowLeft, ChevronsRight } from "@mynaui/icons-react";
 
 interface Thread {
   shop_uid: string;
   shop_name: string;
   shop_avatar: string | null;
   last_message: string;
-  last_message_time: string;
-  isTemp?: boolean;
+  last_message_time?: string;
   unread_count?: number;
 }
 
-interface Message {
-  message_uid: string;
-  sender_uid: string;
-  receiver_uid: string;
+interface ShopResult {
   shop_uid: string;
-  sender_role: string;
-  message_text: string;
-  message_type: string;
-  image_url: string | null;
-  form_data: any;
-  product_ref_uid: string | null;
-  created_at: string;
-  sender_name: string;
-  sender_avatar: string | null;
+  shop_name: string;
+  profile_photo_url: string | null;
+  university_name: string | null;
+  shop_location: string;
 }
 
 interface ChatClientProps {
   initialShopId: string | null;
   currentUserId: string;
-  currentUsername: string;
 }
 
-export default function ChatClient({
-  initialShopId,
-  currentUserId,
-  currentUsername,
-}: ChatClientProps) {
-  const addToast = useToastStore((s) => s.addToast);
-
+export default function ChatClient({ initialShopId, currentUserId }: ChatClientProps) {
   const setUnreadMessagesCount = useNotificationStore((s) => s.setUnreadMessagesCount);
-
   const [threads, setThreads] = useState<Thread[]>([]);
-  const [loadingThreads, setLoadingThreads] = useState(true);
+  // A shop without messages yet, opened from its page or from the search
+  const [newShop, setNewShop] = useState<Thread | null>(null);
+  const [loading, setLoading] = useState(true);
   const [activeShopId, setActiveShopId] = useState<string | null>(initialShopId);
-  const [chatMessages, setChatMessages] = useState<Message[]>([]);
-  const [newMessageText, setNewMessageText] = useState("");
-  const [sendingMessage, setSendingMessage] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [searching, setSearching] = useState(false);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState<ShopResult[]>([]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleSearchChange = async (query: string) => {
-    setSearchQuery(query);
-    if (!query.trim()) {
-      setSearchResults([]);
-      return;
-    }
-    setSearching(true);
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      const data = await res.json();
-      if (res.ok) {
-        const threadShopIds = new Set(threads.map((t) => t.shop_uid));
-        const filteredShops = (data.shops || []).filter(
-          (s: any) => !threadShopIds.has(s.shop_uid)
-        );
-        setSearchResults(filteredShops);
-      }
-    } catch (err) {
-      console.error("Search shops error:", err);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const fetchThreads = async (showLoading = true) => {
-    if (showLoading) setLoadingThreads(true);
+  const loadThreads = useCallback(async () => {
     try {
       const res = await fetch("/api/chat?listThreads=true");
       const data = await res.json();
-      if (res.ok && data.success) {
-        let fetchedThreads = data.threads || [];
-
-        // If initialShopId is provided, check if it already exists in the fetched threads
-        if (initialShopId && !fetchedThreads.some((t: Thread) => t.shop_uid === initialShopId)) {
-          const tempThread: Thread = {
-            shop_uid: initialShopId,
-            shop_name: "New Chat Session",
-            shop_avatar: null,
-            last_message: "Start of your conversation",
-            last_message_time: new Date().toISOString(),
-            isTemp: true,
-            unread_count: 0,
-          };
-
-          // Fetch real shop name
-          fetch(`/api/search?q=${encodeURIComponent(initialShopId)}`)
-            .then((r) => r.json())
-            .then((sd) => {
-              const matchedShop = sd.shops?.find((s: any) => s.shop_uid === initialShopId);
-              if (matchedShop) {
-                setThreads((prev) =>
-                  prev.map((t) =>
-                    t.shop_uid === initialShopId
-                      ? {
-                          ...t,
-                          shop_name: matchedShop.shop_name,
-                          shop_avatar: matchedShop.profile_photo_url,
-                        }
-                      : t
-                  )
-                );
-              }
-            })
-            .catch(() => {});
-
-          fetchedThreads = [tempThread, ...fetchedThreads];
-        }
-
-        setThreads(fetchedThreads);
-      }
+      if (res.ok) setThreads(data.threads || []);
     } catch (err) {
-      console.error("Failed to fetch threads:", err);
+      console.error("Couldn't load conversations:", err);
     } finally {
-      if (showLoading) setLoadingThreads(false);
+      setLoading(false);
     }
-  };
-
-  // 1. Fetch all customer chat threads
-  useEffect(() => {
-    fetchThreads(true);
-  }, [initialShopId]);
-
-  // Update global unread messages count state
-  useEffect(() => {
-    const totalUnread = threads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
-    setUnreadMessagesCount(totalUnread);
-  }, [threads, setUnreadMessagesCount]);
-
-  // Listen to global socket notifications to re-fetch threads in real-time
-  useEffect(() => {
-    const socket = connectSocket();
-
-    const handleNewNotification = (data: any) => {
-      if (data && data.title && data.title.startsWith("New message from")) {
-        fetchThreads(false);
-      }
-    };
-
-    socket.on("notification:new", handleNewNotification);
-
-    return () => {
-      socket.off("notification:new", handleNewNotification);
-    };
   }, []);
 
-  // 2. Fetch messages & Join Socket.io room when activeShopId changes
   useEffect(() => {
-    if (!activeShopId) return;
-
-    let active = true;
-    const fetchChatMessages = async () => {
-      try {
-        const res = await fetch(
-          `/api/chat?shopUid=${encodeURIComponent(activeShopId)}&customerUid=${encodeURIComponent(currentUserId)}&isSellerView=false`
-        );
-        const data = await res.json();
-        if (active && res.ok && data.success) {
-          setChatMessages(data.messages || []);
-        }
-      } catch (err) {
-        console.error("Failed to load chat log:", err);
-      }
-    };
-
-    fetchChatMessages();
-
-    // Socket.io
+    loadThreads();
     const socket = connectSocket();
-    socket.emit("join:chat", { shopId: activeShopId, userId: currentUserId });
-
-    const handleNewMessage = (message: Message) => {
-      if (active && message.shop_uid === activeShopId) {
-        setChatMessages((prev) => {
-          // An order form is sent again when its status changes
-          if (prev.some((m) => m.message_uid === message.message_uid)) {
-            return prev.map((m) => (m.message_uid === message.message_uid ? message : m));
-          }
-          return [...prev, message];
-        });
-
-        // Update threads preview list
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.shop_uid === activeShopId
-              ? {
-                  ...t,
-                  last_message: message.message_text,
-                  last_message_time: message.created_at,
-                  isTemp: false,
-                }
-              : t
-          )
-        );
-      }
+    const onNotification = (data: { title?: string }) => {
+      if (data?.title?.startsWith("New message from")) loadThreads();
     };
-
-    socket.on("chat:message", handleNewMessage);
-
+    socket.on("notification:new", onNotification);
     return () => {
-      active = false;
-      socket.emit("leave:chat", { shopId: activeShopId, userId: currentUserId });
-      socket.off("chat:message", handleNewMessage);
+      socket.off("notification:new", onNotification);
     };
-  }, [activeShopId, currentUserId]);
+  }, [loadThreads]);
 
-  // Auto-scroll chat window
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [chatMessages]);
+    if (!initialShopId) return;
+    fetch(`/api/shops/${encodeURIComponent(initialShopId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.shop) {
+          setNewShop({ shop_uid: data.shop.shop_uid, shop_name: data.shop.shop_name, shop_avatar: data.shop.profile_photo_url, last_message: "New conversation" });
+        }
+      })
+      .catch(() => {});
+  }, [initialShopId]);
 
-  // Send message
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessageText.trim() || sendingMessage || !activeShopId) return;
+  const unreadOf = (thread: Thread) => (thread.shop_uid === activeShopId ? 0 : thread.unread_count || 0);
+  const totalUnread = threads.reduce((sum, thread) => sum + unreadOf(thread), 0);
+  useEffect(() => {
+    if (!loading) setUnreadMessagesCount(totalUnread);
+  }, [loading, totalUnread, setUnreadMessagesCount]);
 
-    setSendingMessage(true);
-    const text = newMessageText.trim();
-    setNewMessageText("");
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: JSON.stringify({
-          shopUid: activeShopId,
-          messageText: text,
-          messageType: "text",
-          isShopMode: false,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        addToast(data.error || "Failed to send message", "error");
-        setNewMessageText(text);
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (!value.trim()) return setResults([]);
+    timerRef.current = setTimeout(async () => {
+      try {
+        const data = await (await fetch(`/api/search?q=${encodeURIComponent(value)}`)).json();
+        setResults(data.shops || []);
+      } catch {
+        setResults([]);
       }
-    } catch {
-      addToast("Failed to send message due to network error", "error");
-      setNewMessageText(text);
-    } finally {
-      setSendingMessage(false);
-    }
+    }, 300);
   };
 
-  const activeThread = threads.find((t) => t.shop_uid === activeShopId);
+  const open = (shopUid: string) => {
+    setActiveShopId(shopUid);
+    setThreads((prev) => prev.map((thread) => (thread.shop_uid === shopUid ? { ...thread, unread_count: 0 } : thread)));
+  };
+
+  const all = newShop && !threads.some((thread) => thread.shop_uid === newShop.shop_uid) ? [newShop, ...threads] : threads;
+  const matching = all.filter((thread) => thread.shop_name.toLowerCase().includes(search.trim().toLowerCase()));
+  const otherShops = results.filter((shop) => !all.some((thread) => thread.shop_uid === shop.shop_uid));
+  const active = all.find((thread) => thread.shop_uid === activeShopId);
 
   return (
-    <div className="w-full h-full flex bg-white overflow-hidden rounded-lg">
-      {/* Left Pane: Conversations */}
-      <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full md:w-72 lg:w-80 bg-white md:border-r border-line flex-col shrink-0`}>
-        <div className="px-6 py-4 border-b border-line bg-gray-50/50 flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h3 className="font-bold text-sm text-[#1a1a1a]">My Messages</h3>
-            <p className="text-2xs text-muted font-normal">Your chats with shops.</p>
-          </div>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search shops..."
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full text-xs px-3 py-1.5 border border-line rounded-lg outline-none focus:border-brand bg-white text-[#1a1a1a]"
-            />
-          </div>
+    <div className="card flex h-full w-full overflow-hidden">
+      <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-line md:w-72 md:border-r lg:w-80`}>
+        <div className="flex flex-col gap-3 border-b border-line p-4">
+          <h1 className="text-xl font-bold leading-tight">Messages</h1>
+          <label className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 focus-within:border-brand">
+            <Search size={17} className="shrink-0 text-muted" />
+            <input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Find a shop" aria-label="Find a shop" className="w-full bg-transparent text-sm leading-tight outline-none" />
+          </label>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5 custom-scrollbar">
-          {loadingThreads ? (
-            <div className="text-center py-12 text-xs text-muted font-normal">Loading chats...</div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {loading ? (
+            <div className="flex flex-col gap-3 p-4">
+              {[1, 2, 3].map((i) => <div key={i} className="skeleton h-12" />)}
+            </div>
           ) : (
             <>
-              {/* Active Threads (Filtered locally) */}
-              {(() => {
-                const filteredThreads = threads.filter((t) =>
-                  t.shop_name.toLowerCase().includes(searchQuery.toLowerCase())
-                );
-
-                if (filteredThreads.length === 0 && searchQuery.trim() === "") {
-                  return (
-                    <div className="text-center py-16 text-xs text-muted font-normal">
-                      No messages yet. Chat with shops directly from their product listings!
-                    </div>
-                  );
-                }
-
-                return filteredThreads.map((thread) => {
-                  const isActive = activeShopId === thread.shop_uid;
-                  const hasUnread = !!(thread.unread_count && thread.unread_count > 0);
-                  return (
-                    <button
-                      key={thread.shop_uid}
-                      onClick={() => {
-                        if (isActive) {
-                          setActiveShopId(null);
-                        } else {
-                          setActiveShopId(thread.shop_uid);
-                          setChatMessages([]);
-                          // Reset unread count locally when thread is clicked
-                          setThreads((prev) =>
-                            prev.map((t) =>
-                              t.shop_uid === thread.shop_uid
-                                ? { ...t, unread_count: 0 }
-                                : t
-                            )
-                          );
-                        }
-                      }}
-                      className={`w-full p-3 text-left flex gap-3 transition-all cursor-pointer border ${
-                        isActive
-                          ? "border-brand bg-brand/5 text-brand"
-                          : "border-transparent border-b-gray-50 bg-white text-[#1a1a1a] hover:bg-gray-50/30"
-                      }`}
-                    >
-                      <div className="relative h-10 w-10 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
-                        {thread.shop_avatar ? (
-                          <Image src={thread.shop_avatar} alt={thread.shop_name} fill className="object-cover" />
-                        ) : (
-                          <div className="text-xs uppercase font-bold text-brand">
-                            {thread.shop_name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <h4 className={`text-xs truncate ${hasUnread ? "font-bold text-brand" : "font-bold"}`}>{thread.shop_name}</h4>
-                          <span className="text-2xs text-muted tabular-nums shrink-0">
-                            {new Date(thread.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 mt-0.5 min-w-0">
-                          <p className={`text-2xs truncate ${hasUnread ? "font-bold text-gray-800" : "text-muted font-normal"}`}>{thread.last_message}</p>
-                          {hasUnread && (
-                            <span className="bg-brand text-white text-2xs font-bold px-1.5 py-0.5 rounded-lg min-w-4 h-4 flex items-center justify-center shrink-0 animate-pulse">
-                              {thread.unread_count}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                });
-              })()}
-
-              {/* Remote Search Results (For new shops not currently in chat list) */}
-              {searchQuery.trim() !== "" && (
-                <div className="mt-4">
-                  <div className="px-3 py-1.5 text-2xs font-bold text-brand border-b border-[#f5f5f5] mb-1">
-                    Search new shops
-                  </div>
-                  {searching ? (
-                    <div className="text-center py-4 text-xs text-muted font-normal">Searching...</div>
-                  ) : searchResults.length > 0 ? (
-                    searchResults.map((shop) => (
-                      <button
-                        key={shop.shop_uid}
-                        onClick={() => {
-                          if (!threads.some((t) => t.shop_uid === shop.shop_uid)) {
-                            const tempThread: Thread = {
-                              shop_uid: shop.shop_uid,
-                              shop_name: shop.shop_name,
-                              shop_avatar: shop.profile_photo_url,
-                              last_message: "Start of your conversation",
-                              last_message_time: new Date().toISOString(),
-                              isTemp: true,
-                            };
-                            setThreads((prev) => [tempThread, ...prev]);
-                          }
-                          setActiveShopId(shop.shop_uid);
-                          setSearchQuery("");
-                          setSearchResults([]);
-                        }}
-                        className="w-full p-2.5 rounded-lg border border-transparent text-left flex gap-2 hover:bg-brand/5 hover:border-brand/10 transition-all cursor-pointer"
-                      >
-                        <div className="relative h-8 w-8 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
-                          {shop.profile_photo_url ? (
-                            <img src={shop.profile_photo_url} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="text-2xs uppercase font-bold text-brand">{shop.shop_name.slice(0, 2).toUpperCase()}</div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1 flex flex-col justify-center">
-                          <h4 className="font-bold text-xs truncate text-[#1a1a1a]">{shop.shop_name}</h4>
-                          <span className="text-2xs text-muted truncate leading-none mt-0.5">{shop.university_name || shop.shop_location}</span>
-                        </div>
-                      </button>
-                    ))
-                  ) : (
-                    <div className="text-center py-4 text-xs text-muted font-normal">No new shops found matching query.</div>
-                  )}
-                </div>
+              {matching.map((thread) => (
+                <ThreadRow
+                  key={thread.shop_uid}
+                  name={thread.shop_name}
+                  avatar={thread.shop_avatar}
+                  text={thread.last_message}
+                  time={thread.last_message_time}
+                  unread={unreadOf(thread)}
+                  isActive={thread.shop_uid === activeShopId}
+                  onClick={() => open(thread.shop_uid)}
+                />
+              ))}
+              {otherShops.length > 0 && <p className="px-4 pt-4 pb-1 text-sm font-semibold">Other shops</p>}
+              {otherShops.map((shop) => (
+                <ThreadRow
+                  key={shop.shop_uid}
+                  name={shop.shop_name}
+                  avatar={shop.profile_photo_url}
+                  text={shop.university_name || shop.shop_location}
+                  onClick={() => {
+                    setNewShop({ shop_uid: shop.shop_uid, shop_name: shop.shop_name, shop_avatar: shop.profile_photo_url, last_message: "New conversation" });
+                    setActiveShopId(shop.shop_uid);
+                    handleSearch("");
+                  }}
+                />
+              ))}
+              {matching.length === 0 && otherShops.length === 0 && (
+                <p className="px-6 py-10 text-center text-sm text-muted">
+                  {search.trim() ? "No shop has this name." : "No messages yet. Find a shop above and ask about a product."}
+                </p>
               )}
             </>
           )}
         </div>
       </aside>
 
-      {/* Right Pane: Message Thread */}
-      <main className={`${activeShopId ? "flex" : "hidden md:flex"} flex-1 min-w-0 bg-white flex-col overflow-hidden`}>
-        {activeShopId && activeThread ? (
+      <section className={`${activeShopId ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+        {active ? (
           <>
-            {/* Header */}
-            <div className="px-3 md:px-5 py-3 border-b border-line flex items-center gap-3 bg-white shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveShopId(null)}
-                aria-label="Back to conversations"
-                className="md:hidden p-2 -ml-1 text-[#1a1a1a] cursor-pointer"
-              >
-                <ArrowLeft size={20} />
+            <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2.5 md:px-5">
+              <button type="button" onClick={() => setActiveShopId(null)} aria-label="Back to conversations" className="-ml-1 p-2 cursor-pointer md:hidden">
+                <ArrowLeft size={22} />
               </button>
-              <div className="relative h-9 w-9 rounded-full overflow-hidden border border-line bg-[#fdf0ef] flex items-center justify-center shrink-0">
-                {activeThread.shop_avatar ? (
-                  <Image src={activeThread.shop_avatar} alt={activeThread.shop_name} fill className="object-cover" />
-                ) : (
-                  <div className="text-xs uppercase font-bold text-brand">
-                    {activeThread.shop_name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+              <ChatAvatar name={active.shop_name} url={active.shop_avatar} size="h-10 w-10 text-base" />
+              <div className="min-w-0">
+                <h2 className="truncate text-base font-bold leading-tight">{active.shop_name}</h2>
+                <Link href={`/shop/${active.shop_uid}`} className="text-sm leading-tight text-brand hover:underline">See shop</Link>
               </div>
-              <div>
-                <Link href={`/shop/${activeShopId}`} className="font-bold text-sm text-[#1a1a1a] hover:text-brand hover:underline transition-colors">
-                  {activeThread.shop_name}
-                </Link>
-                <p className="text-2xs text-muted font-normal mt-0.5">Shop</p>
-              </div>
-            </div>
-
-            {/* Message Stream */}
-            <div className="flex-1 p-3 md:p-5 overflow-y-auto flex flex-col gap-4 bg-white custom-scrollbar">
-              {chatMessages.length === 0 ? (
-                <div className="text-center py-20 text-xs text-muted font-normal">
-                  No conversation history. Send a message to start chatting!
-                </div>
-              ) : (
-                chatMessages.map((msg) => {
-                  const isMe = msg.sender_role === "customer";
-                  return (
-                    <div
-                      key={msg.message_uid}
-                      className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
-                    >
-                      <ChatBubble msg={msg} currentUserId={currentUserId} isSellerView={false} />
-                      <span className="text-2xs text-muted mt-1 tabular-nums px-1">
-                        {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                    </div>
-                  );
-                })
-              )}
-              <div ref={chatEndRef} />
-            </div>
-
-            {/* Reply Input Form */}
-            <form onSubmit={handleSendMessage} className="p-2 md:p-4 border-t border-line bg-white flex gap-2 shrink-0">
-              <input
-                type="text"
-                value={newMessageText}
-                onChange={(e) => setNewMessageText(e.target.value)}
-                placeholder="Write a message"
-                disabled={sendingMessage}
-                className="flex-1 min-w-0 text-xs border border-line rounded-lg px-4 py-2.5 outline-none focus:border-brand transition-all bg-gray-50/50"
-              />
-              <button
-                type="submit"
-                disabled={sendingMessage || !newMessageText.trim()}
-                className="w-10 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white rounded-lg transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                title="Send"
-              >
-                <ChevronsRight size={16} />
-              </button>
-            </form>
+            </header>
+            <Conversation
+              key={active.shop_uid}
+              shopUid={active.shop_uid}
+              customerUid={currentUserId}
+              asShop={false}
+              emptyText={`Ask ${active.shop_name} about a product, a price or delivery.`}
+              onSent={loadThreads}
+            />
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-12 text-xs text-muted font-normal">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b3504a" strokeWidth="1" className="opacity-20 mb-3">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            <p className="font-semibold text-sm text-[#1a1a1a]">Choose a conversation</p>
-            <p className="text-2xs text-muted mt-1">Choose a shop on the left to read and reply.</p>
+          <div className="m-auto flex flex-col items-center gap-2 p-8 text-center text-sm text-muted">
+            <ChatMessages size={36} stroke={1.25} className="text-brand" />
+            <p>Choose a shop to read and reply.</p>
           </div>
         )}
-      </main>
+      </section>
     </div>
   );
 }

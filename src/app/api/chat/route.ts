@@ -159,6 +159,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid message type" }, { status: 400 });
     }
 
+    if (messageType === "image" && !(typeof imageUrl === "string" && imageUrl.startsWith("https://res.cloudinary.com/"))) {
+      return NextResponse.json({ error: "The photo was not uploaded. Try again." }, { status: 400 });
+    }
+
     const shopCheck = await pool.query(
       `SELECT owner_uid FROM shop WHERE shop_uid = $1 AND status = 'approved'`,
       [shopUid]

@@ -7,15 +7,16 @@ export const metadata = {
 
 const AdminLoginPage = () => {
   return (
-    <div className="flex justify-center items-center w-full h-screen bg-[#f5f5f5] px-5">
-      <div className="w-full max-w-md bg-white p-8 shadow-sm border border-line flex flex-col gap-6 rounded-lg">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold text-[#1a1a1a]">Nashwa Admin</h1>
-          <p className="text-xs text-[#787878]">
-            Enter your administrative credentials to access the dashboard.
-          </p>
+    <div className="flex min-h-dvh flex-col">
+      <div className="gamcha h-16 shrink-0" aria-hidden="true" />
+      <div className="flex flex-1 items-start justify-center px-3 py-6 md:items-center">
+        <div className="card flex w-full max-w-md flex-col gap-5 p-6">
+          <div>
+            <h1 className="text-2xl font-bold leading-tight text-brand">Nashwa <span className="text-[#1a1a1a]">admin</span></h1>
+            <p className="text-sm text-muted">Sign in with your admin email.</p>
+          </div>
+          <AdminLoginForm />
         </div>
-        <AdminLoginForm />
       </div>
     </div>
   );

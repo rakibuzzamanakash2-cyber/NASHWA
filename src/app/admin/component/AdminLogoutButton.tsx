@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Logout } from "@mynaui/icons-react";
+import { btnPlain } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
 
 const AdminLogoutButton = () => {
@@ -35,10 +36,10 @@ const AdminLogoutButton = () => {
     <button
       onClick={handleLogout}
       disabled={isPending}
-      className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-[#a04e49] text-white text-sm font-medium rounded-xl transition-colors cursor-pointer disabled:opacity-70"
+      className={btnPlain}
     >
       <Logout size={18} stroke={1.5} />
-      <p className="leading-none">{isPending ? "Logging out..." : "Logout"}</p>
+      {isPending ? "Logging out..." : "Log out"}
     </button>
   );
 };

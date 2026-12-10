@@ -3,7 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useToastStore } from "@/zustand/toastStore";
 import { uploadPrivateDocument } from "@/lib/cloudinary-upload";
-import { X, Building, FileText, Upload, CheckCircle } from "@mynaui/icons-react";
+import Field, { FIELD } from "@/components/Field";
+import Modal from "@/components/Modal";
+import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { useRouter } from "next/navigation";
 
 interface University {
@@ -51,22 +53,23 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setDocumentFile(e.target.files[0]);
+      const file = e.target.files[0];
+      if (file.size > 10 * 1024 * 1024) return addToast("Choose a file smaller than 10 MB.", "error");
+      setDocumentFile(file);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!selectedUni) return addToast("Please select a university.", "error");
-    if (!studentId.trim()) return addToast("Please enter your Student ID.", "error");
-    if (!documentFile) return addToast("Please upload your student ID document.", "error");
+    if (!selectedUni) return addToast("Choose your university.", "error");
+    if (!studentId.trim()) return addToast("Enter your student ID number.", "error");
+    if (!documentFile) return addToast("Choose a photo or PDF of your student ID.", "error");
 
     setIsSubmitting(true);
 
     try {
       // 1. Upload to Cloudinary
-      addToast("Uploading document...", "success");
       const sidDocument = await uploadPrivateDocument(documentFile, "sid");
 
       // 2. Submit to API
@@ -87,7 +90,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
       const data = await res.json();
 
       if (res.ok) {
-        addToast("Request submitted successfully! Waiting for admin approval.", "success");
+        addToast("Request sent. An admin will check it.", "success");
         onClose();
         router.refresh();
       } else {
@@ -102,106 +105,39 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-md w-full overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="w-full px-6 py-5 border-b border-line flex items-center justify-between bg-[#fafafa]">
-          <div>
-            <h2 className="text-sm font-bold text-[#1a1a1a]">Join University Community</h2>
-            <p className="text-2xs text-muted mt-1">Connect your shop to a local campus.</p>
-          </div>
-          <button onClick={onClose} className="text-muted hover:text-brand outline-none">
-            <X size={20} />
+    <Modal
+      title="Join a university"
+      text="An admin checks your student ID first."
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
+          <button type="submit" form="join-form" disabled={isSubmitting || loadingUnis} className={btnPrimary}>
+            {isSubmitting ? "Sending..." : "Send request"}
           </button>
+        </>
+      }
+    >
+      <form id="join-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Field label="University">
+          <select required disabled={loadingUnis} value={selectedUni} onChange={(e) => setSelectedUni(e.target.value)} className={FIELD}>
+            <option value="" disabled>{loadingUnis ? "Loading..." : "Choose your university"}</option>
+            {universities.map((uni) => <option key={uni.university_uid} value={uni.university_uid}>{uni.university_name}</option>)}
+          </select>
+        </Field>
+        <Field label="Student ID number">
+          <input required value={studentId} onChange={(e) => setStudentId(e.target.value)} className={FIELD} />
+        </Field>
+        <div className="flex flex-col gap-1 text-sm">
+          <span className="font-semibold">Student ID card</span>
+          <button type="button" onClick={() => fileInputRef.current?.click()} className={`${btnPlain} w-full !justify-between overflow-hidden`}>
+            <span className="truncate">{documentFile ? documentFile.name : "Choose a photo or PDF"}</span>
+            <span className="text-brand">Browse</span>
+          </button>
+          <span className="text-xs text-muted">Only admins can see it. Up to 10 MB.</span>
+          <input ref={fileInputRef} type="file" accept="image/*,application/pdf" aria-label="Student ID card" onChange={handleFileChange} className="hidden" />
         </div>
-
-        {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
-          {/* University Selection */}
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <Building size={16} /> Select Campus
-            </label>
-            <select
-              value={selectedUni}
-              onChange={(e) => setSelectedUni(e.target.value)}
-              disabled={loadingUnis}
-              required
-              className="w-full p-3 bg-[#fdfdfd] border border-line rounded-xl text-sm outline-none focus:border-brand text-gray-800 disabled:opacity-50"
-            >
-              <option value="" disabled>-- Select a university --</option>
-              {universities.map((uni) => (
-                <option key={uni.university_uid} value={uni.university_uid}>
-                  {uni.university_name}
-                </option>
-              ))}
-            </select>
-            {loadingUnis && <span className="text-2xs text-muted">Loading available communities...</span>}
-          </div>
-
-          {/* Student ID */}
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <FileText size={16} /> Student ID Number
-            </label>
-            <input
-              type="text"
-              value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
-              placeholder="e.g. 1910001"
-              required
-              className="w-full p-3 bg-[#fdfdfd] border border-line rounded-xl text-sm outline-none focus:border-brand"
-            />
-          </div>
-
-          {/* Verification Document */}
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <Upload size={16} /> ID Verification Document
-            </label>
-            <p className="text-2xs text-muted font-normal mb-1">
-              Upload a clear photo or PDF of your valid Student ID card.
-            </p>
-            
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-gray-300 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-gray-50 hover:border-brand transition-colors"
-            >
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                accept="image/*,application/pdf"
-                className="hidden"
-                required
-              />
-              {documentFile ? (
-                <>
-                  <CheckCircle size={24} className="text-emerald-500" />
-                  <span className="text-xs font-semibold text-gray-800 truncate w-full text-center">{documentFile.name}</span>
-                </>
-              ) : (
-                <>
-                  <Upload size={24} className="text-muted" />
-                  <span className="text-xs font-medium text-gray-600">Click to select file</span>
-                  <span className="text-2xs text-muted">Max size: 10MB (PDF/Images)</span>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-2 flex justify-end">
-            <button
-              type="submit"
-              disabled={isSubmitting || loadingUnis}
-              className="w-full py-3 bg-brand hover:bg-brand-dark text-white font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-50 text-sm shadow-sm"
-            >
-              {isSubmitting ? "Submitting Request..." : "Submit Join Request"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     let eventsRes;
     if (shopUid) {
       eventsRes = await pool.query(
-        `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.ends_at, e.created_at,
+        `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.start_at, e.ends_at, e.created_at,
                 s.shop_name
          FROM campus_event e
          JOIN shop s ON s.shop_uid = e.shop_uid
@@ -21,11 +21,12 @@ export async function GET(request: Request) {
       );
     } else {
       eventsRes = await pool.query(
-        `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.ends_at, e.created_at,
+        `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.start_at, e.ends_at, e.created_at,
                 s.shop_name
          FROM campus_event e
          LEFT JOIN shop s ON s.shop_uid = e.shop_uid
-         ORDER BY e.created_at DESC`
+         WHERE e.is_active = TRUE AND e.ends_at > NOW()
+         ORDER BY e.start_at ASC`
       );
     }
 
@@ -43,9 +44,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Security check failed." }, { status: 403 });
     }
 
-    const { shopUid, title, description, imageUrl, hostName, venue, endsAt } = await request.json();
+    const { shopUid, title, description, imageUrl, hostName, venue, startAt, endsAt } = await request.json();
     if (!shopUid || !title || !hostName || !venue || !endsAt) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+    }
+
+    const start = startAt ? new Date(startAt) : new Date();
+    const end = new Date(endsAt);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start || end <= new Date()) {
+      return NextResponse.json({ message: "The event must end after it starts, and not in the past." }, { status: 400 });
     }
 
     const { user } = await authMe();
@@ -69,13 +76,13 @@ export async function POST(request: Request) {
 
     const eventUid = crypto.randomUUID();
     await pool.query(
-      `INSERT INTO campus_event (event_uid, shop_uid, title, description, image_url, host_name, venue, ends_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [eventUid, shopUid, title, description || null, imageUrl || null, hostName, venue, new Date(endsAt)]
+      `INSERT INTO campus_event (event_uid, shop_uid, title, description, image_url, host_name, venue, start_at, ends_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [eventUid, shopUid, title, description || null, imageUrl || null, hostName, venue, start, end]
     );
 
     const insertedRes = await pool.query(
-      `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.ends_at, e.created_at,
+      `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.start_at, e.ends_at, e.created_at,
               s.shop_name
        FROM campus_event e
        JOIN shop s ON s.shop_uid = e.shop_uid

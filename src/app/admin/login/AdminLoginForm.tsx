@@ -65,7 +65,7 @@ const AdminLoginForm = () => {
         <input
           type="email"
           name="admin_email"
-          placeholder="Admin Email"
+          placeholder="Email"
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -76,13 +76,14 @@ const AdminLoginForm = () => {
         <input
           type={showPassword ? "text" : "password"}
           name="password"
-          placeholder="Enter password"
+          placeholder="Password"
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
+          aria-label={showPassword ? "Hide password" : "Show password"}
           className="outline-none text-[#787878] hover:text-brand cursor-pointer"
         >
           {showPassword ? (
@@ -99,7 +100,7 @@ const AdminLoginForm = () => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-2 rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Authenticating..." : "Admin Login"}
+          {isPending ? "Signing in..." : "Sign in"}
         </p>
       </button>
     </form>
