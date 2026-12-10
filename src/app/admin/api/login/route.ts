@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
+import { clearLimit, countRequest, isLimited, TOO_MANY_LOGINS } from "@/lib/rateLimit";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 
 export async function POST(request: Request) {
@@ -21,12 +22,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const limitKey = `admin-login:${String(admin_email).toLowerCase()}`;
+    if (isLimited(limitKey, 5)) {
+      return NextResponse.json({ message: TOO_MANY_LOGINS }, { status: 429 });
+    }
+
     const adminRes = await pool.query(
       "SELECT uid AS admin_uid, email AS admin_email, password_hash FROM users WHERE email = $1 AND role = 'admin'",
       [admin_email],
     );
 
     if ((adminRes.rowCount ?? 0) === 0) {
+      countRequest(limitKey, 15);
       return NextResponse.json(
         { message: "Invalid admin credentials." },
         { status: 401 },
@@ -37,11 +44,14 @@ export async function POST(request: Request) {
 
     const isMatch = await bcrypt.compare(password, admin.password_hash);
     if (!isMatch) {
+      countRequest(limitKey, 15);
       return NextResponse.json(
         { message: "Invalid admin credentials." },
         { status: 401 },
       );
     }
+
+    clearLimit(limitKey);
 
     const payload = {
       admin_uid: admin.admin_uid,

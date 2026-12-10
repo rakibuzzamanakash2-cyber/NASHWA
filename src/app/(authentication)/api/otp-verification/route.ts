@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { NextResponse, userAgent } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 import { getAuthIntent } from "@/app/(authentication)/lib/authIntent";
+import { checkOTP } from "@/app/(authentication)/lib/checkOTP";
 
 export async function POST(request: Request) {
   const client = await pool.connect();
@@ -27,47 +28,18 @@ export async function POST(request: Request) {
     const { email, uid, purpose } = intent;
     const { otp } = await request.json();
 
-    if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
-      return NextResponse.json(
-        { message: "Please enter the 6-digit code." },
-        { status: 400 },
-      );
+    const check = await checkOTP(uid, purpose, otp);
+    if (!check.ok) {
+      return NextResponse.json({ message: check.message }, { status: check.status });
     }
 
     const result = await client.query(
-      `SELECT u.uid, u.username, u.role, o.otp_hash, o.expires_at 
-       FROM otp o
-       JOIN users u ON o.email = u.email
-       WHERE o.email = $1 AND o.purpose = $2 AND u.uid = $3 AND o.user_uid = u.uid`,
-      [email, purpose, uid],
+      "SELECT uid, username, role FROM users WHERE uid = $1",
+      [uid],
     );
-
-    if (result.rowCount === 0) {
-      return NextResponse.json(
-        { message: "No OTP session found" },
-        { status: 404 },
-      );
-    }
-
-    if (result.rowCount === 0) {
-      return NextResponse.json(
-        { message: "Invalid session or user" },
-        { status: 404 },
-      );
-    }
-
     const user = result.rows[0];
-
-    const isValidOTP = await bcrypt.compare(otp, user.otp_hash);
-    if (!isValidOTP) {
-      return NextResponse.json(
-        { message: "Invalid OTP code" },
-        { status: 400 },
-      );
-    }
-
-    if (new Date() > user.expires_at) {
-      return NextResponse.json({ message: "OTP has expired. Click Resend to get a new OTP." }, { status: 410 });
+    if (!user) {
+      return NextResponse.json({ message: "Invalid session or user" }, { status: 404 });
     }
 
     if (purpose === "verify-account") {
@@ -99,11 +71,6 @@ export async function POST(request: Request) {
 
       await client.query("BEGIN");
       transactionActive = true;
-
-      await client.query("DELETE FROM otp WHERE email = $1 AND purpose = $2", [
-        email,
-        purpose,
-      ]);
 
       await client.query(
         "UPDATE users SET is_verified = TRUE, last_login = NOW() WHERE uid = $1",
@@ -155,17 +122,6 @@ export async function POST(request: Request) {
 
       return response;
     } else if (purpose === "password-reset") {
-      await client.query("BEGIN");
-      transactionActive = true;
-
-      await client.query("DELETE FROM otp WHERE email = $1 AND purpose = $2", [
-        email,
-        purpose,
-      ]);
-
-      await client.query("COMMIT");
-      transactionActive = false;
-
       const payload = {
         uid: user.uid,
         email: email,

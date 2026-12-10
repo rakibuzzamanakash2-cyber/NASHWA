@@ -36,6 +36,14 @@ const migrations: { id: string; sql: string }[] = [
         ON platform_payment (method, LOWER(reference)) WHERE status <> 'rejected';
     `,
   },
+  {
+    id: "003_otp_attempts",
+    sql: `
+      ALTER TABLE otp ADD COLUMN IF NOT EXISTS attempts INT NOT NULL DEFAULT 0;
+      DELETE FROM otp;
+      CREATE UNIQUE INDEX IF NOT EXISTS otp_one_per_purpose ON otp (user_uid, purpose);
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

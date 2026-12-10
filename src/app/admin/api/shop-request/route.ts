@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { withTransaction } from "@/database/transaction";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 import { mail_shopApproved, mail_shopRejected } from "@/app/(authentication)/lib/mail";
 
@@ -50,19 +51,21 @@ export async function POST(request: Request) {
     const userEmail = (userRes.rowCount ?? 0) > 0 ? userRes.rows[0].email : null;
 
     if (action === "approve") {
-      await pool.query("BEGIN");
-      await pool.query(
-        "UPDATE shop SET status = 'approved', approved_at = NOW() WHERE shop_uid = $1",
-        [shop_uid],
-      );
-      await pool.query(
-        "UPDATE users SET role = 'seller' WHERE uid = $1",
-        [shop.owner_uid],
-      );
-      await pool.query("COMMIT");
+      await withTransaction(async (client) => {
+        await client.query(
+          "UPDATE shop SET status = 'approved', approved_at = NOW() WHERE shop_uid = $1",
+          [shop_uid],
+        );
+        await client.query(
+          "UPDATE users SET role = 'seller' WHERE uid = $1 AND role = 'customer'",
+          [shop.owner_uid],
+        );
+      });
 
       if (userEmail) {
-        await mail_shopApproved(userEmail, shop.shop_name);
+        await mail_shopApproved(userEmail, shop.shop_name).catch((error) =>
+          console.error("Shop email error:", error),
+        );
       }
 
       return NextResponse.json({
@@ -77,12 +80,22 @@ export async function POST(request: Request) {
         );
       }
 
-      await pool.query("BEGIN");
-      await pool.query("DELETE FROM shop WHERE shop_uid = $1", [shop_uid]);
-      await pool.query("COMMIT");
+      // Only a request that is still waiting can be rejected and removed
+      const removed = await pool.query(
+        "DELETE FROM shop WHERE shop_uid = $1 AND status = 'pending'",
+        [shop_uid],
+      );
+      if (removed.rowCount === 0) {
+        return NextResponse.json(
+          { message: "This shop is already approved." },
+          { status: 409 },
+        );
+      }
 
       if (userEmail) {
-        await mail_shopRejected(userEmail, shop.shop_name, reason);
+        await mail_shopRejected(userEmail, shop.shop_name, reason).catch((error) =>
+          console.error("Shop email error:", error),
+        );
       }
 
       return NextResponse.json({
@@ -93,7 +106,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Invalid action." }, { status: 400 });
     }
   } catch (error) {
-    await pool.query("ROLLBACK");
     console.error("Admin Shop Request Action Error:", error);
     return NextResponse.json(
       { message: "Internal server error" },

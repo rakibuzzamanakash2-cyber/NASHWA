@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { withTransaction } from "@/database/transaction";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import bcrypt from "bcryptjs";
+import { takeRequest, TOO_MANY_LOGINS } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,9 @@ export async function POST(request: Request) {
       if (!currentPassword) {
         return NextResponse.json({ message: "Current password is required." }, { status: 400 });
       }
+      if (!takeRequest(`password:${user.uid}`, 5, 15)) {
+        return NextResponse.json({ message: TOO_MANY_LOGINS }, { status: 429 });
+      }
       const isMatch = await bcrypt.compare(currentPassword, dbHash);
       if (!isMatch) {
         return NextResponse.json({ message: "Incorrect current password." }, { status: 400 });
@@ -43,9 +48,18 @@ export async function POST(request: Request) {
 
     // 3. Hash and update
     const hashed = await bcrypt.hash(newPassword, 12);
-    await pool.query("UPDATE users SET password_hash = $1 WHERE uid = $2", [hashed, user.uid]);
+    await withTransaction(async (client) => {
+      await client.query("UPDATE users SET password_hash = $1 WHERE uid = $2", [hashed, user.uid]);
+      await client.query(
+        "UPDATE session SET is_revoked = TRUE WHERE user_uid = $1 AND session_id <> $2",
+        [user.uid, user.sessionId],
+      );
+    });
 
-    return NextResponse.json({ success: true, message: "Password updated successfully." });
+    return NextResponse.json({
+      success: true,
+      message: "Password updated. You were logged out on your other devices.",
+    });
   } catch (error) {
     console.error("Update password error:", error);
     return NextResponse.json({ message: "Internal server error." }, { status: 500 });

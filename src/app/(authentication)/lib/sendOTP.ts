@@ -1,15 +1,15 @@
 import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
 import crypto from 'crypto';
-import { mail_verifyAccountOTP, mail_passwordResetOTP } from "./mail";
+import { mail_verifyAccountOTP, mail_passwordResetOTP, mail_changeEmailOTP } from "./mail";
 
 export async function sendOTP(
   email: string,
   user_uid: string,
-  purpose: "verify-account" | "password-reset",
+  purpose: "verify-account" | "password-reset" | "change-email",
   otp_exp: number,
 ) {
-  const otp = crypto.randomInt(100000, 999999).toString();
+  const otp = crypto.randomInt(100000, 1000000).toString();
   const hashedOTP = await bcrypt.hash(otp, 12);
   const otpExpiry = new Date(Date.now() + otp_exp * 60 * 1000);
 
@@ -19,8 +19,8 @@ export async function sendOTP(
     await client.query("BEGIN");
 
     await client.query(
-      "DELETE FROM otp WHERE email = $1 AND purpose = $2 AND user_uid = $3",
-      [email, purpose, user_uid],
+      "DELETE FROM otp WHERE purpose = $1 AND user_uid = $2",
+      [purpose, user_uid],
     );
 
     await client.query(
@@ -34,6 +34,9 @@ export async function sendOTP(
         break;
       case "verify-account":
         await mail_verifyAccountOTP(email, otp, otp_exp);
+        break;
+      case "change-email":
+        await mail_changeEmailOTP(email, otp, otp_exp);
         break;
     }
 

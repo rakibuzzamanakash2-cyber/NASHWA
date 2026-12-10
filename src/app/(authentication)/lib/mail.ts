@@ -136,3 +136,23 @@ export const mail_shopRejected = async (email: string, shopName: string, reason:
   }
 };
 
+export const mail_changeEmailOTP = async (email: string, otp: string, otpExpMin: number) => {
+  await transporter.sendMail({
+    from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Confirm your new email address - Nashwa",
+    html: `
+      <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 400px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+        <h2 style="color: #3D634C; margin-bottom: 10px;">Nashwa - Bangladesh</h2>
+        <p>Use the code below to confirm this email address for your account.</p>
+        <p style="font-size: 24px; margin: 20px 0; text-align: center;">
+          <strong style="color: #000; letter-spacing: 4px; background: #f4f4f4; padding: 10px; border-radius: 4px;">${otp}</strong>
+        </p>
+        <p style="font-size: 14px; color: #666;">
+          This code will expire in <strong>${otpExpMin} minutes</strong>.
+          If you didn't request this, please ignore this email.
+        </p>
+      </div>
+    `,
+  });
+};

@@ -9,6 +9,7 @@ import { useAuthStore } from "@/zustand/authStore";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import ImageCropModal from "@/components/ImageCropModal";
 import { deleteAccount } from "./deleteAccount/deleteAccount";
+import { logout } from "./logout/logout";
 import {
   Mail,
   Telephone,
@@ -131,6 +132,8 @@ export default function ProfileClient({
   // Editable Account Info States
   const [usernameInput, setUsernameInput] = useState(user.username);
   const [emailInput, setEmailInput] = useState(user.email);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [emailCode, setEmailCode] = useState("");
   const [phoneInput, setPhoneInput] = useState(user.phone || "");
   const [updatingInfo, setUpdatingInfo] = useState(false);
 
@@ -269,14 +272,38 @@ export default function ProfileClient({
         setUser((prev) => ({
           ...prev,
           username: usernameInput,
-          email: emailInput,
           phone: phoneInput || null,
         }));
+        setPendingEmail(data.needsEmailCode ? emailInput.trim().toLowerCase() : null);
         router.refresh();
       } else {
         addToast(data.message || "Failed to update profile", "error");
       }
     } catch (err) {
+      addToast("Network error", "error");
+    } finally {
+      setUpdatingInfo(false);
+    }
+  };
+
+  // Confirm a new email address with the code sent to it
+  const handleConfirmEmail = async () => {
+    setUpdatingInfo(true);
+    try {
+      const res = await fetch("/api/user/confirm-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+        body: JSON.stringify({ otp: emailCode.trim() }),
+      });
+      const data = await res.json();
+      addToast(data.message, res.ok ? "success" : "error");
+      if (res.ok) {
+        setUser((prev) => ({ ...prev, email: data.email }));
+        setPendingEmail(null);
+        setEmailCode("");
+        router.refresh();
+      }
+    } catch {
       addToast("Network error", "error");
     } finally {
       setUpdatingInfo(false);
@@ -455,10 +482,15 @@ export default function ProfileClient({
     }
   };
 
-  const handleLogout = (e: React.MouseEvent) => {
+  const handleLogout = async (e: React.MouseEvent) => {
     e.preventDefault();
+    const result = await logout();
+    if (!result.success) {
+      addToast(result.message, "error");
+      return;
+    }
     clearUser();
-    window.location.href = "/api/clear-cookie";
+    window.location.href = "/";
   };
 
   return (
@@ -940,6 +972,33 @@ export default function ProfileClient({
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
                     />
                   </div>
+
+                  {pendingEmail && (
+                    <div className="flex flex-col gap-1.5 border border-[#f7e6e3] bg-[#fcf8f7] rounded-xl p-3">
+                      <label className="font-semibold text-[#787878]">
+                        Enter the code sent to {pendingEmail}
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={emailCode}
+                          onChange={(e) => setEmailCode(e.target.value)}
+                          placeholder="6-digit code"
+                          className="flex-1 border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-[#BA5B55] bg-white text-[#1a1a1a]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleConfirmEmail}
+                          disabled={updatingInfo || emailCode.trim().length !== 6}
+                          className="font-bold px-4 py-2 bg-[#BA5B55] text-white rounded-xl cursor-pointer disabled:opacity-50"
+                        >
+                          Confirm email
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex flex-col gap-1.5">
                     <label className="font-semibold text-[#787878]">Phone number</label>

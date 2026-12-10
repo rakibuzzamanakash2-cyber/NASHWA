@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { withTransaction } from "@/database/transaction";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export async function GET(
   } catch (err: any) {
     console.error("Error fetching reviews:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to fetch reviews" },
+      { success: false, error: "Failed to fetch reviews" },
       { status: 500 }
     );
   }
@@ -42,56 +43,67 @@ export async function POST(
 
   try {
     const { rating, reviewText } = await req.json();
-    if (!rating || rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json({ error: "Invalid rating" }, { status: 400 });
+    }
+
+    const bought = await pool.query(
+      `SELECT 1 FROM order_request o
+       JOIN order_request_item i ON i.order_uid = o.order_uid
+       WHERE o.buyer_uid = $1 AND i.product_uid = $2 AND o.status = 'completed'
+       LIMIT 1`,
+      [user.uid, productUid]
+    );
+    if (bought.rowCount === 0) {
+      return NextResponse.json(
+        { error: "You can review a product after your order is completed." },
+        { status: 403 }
+      );
     }
 
     const reviewUid = crypto.randomUUID();
 
-    await pool.query("BEGIN");
+    await withTransaction(async (client) => {
+      // 1. Insert review
+      await client.query(
+        `INSERT INTO product_review (review_uid, product_uid, user_uid, rating, review_text)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (product_uid, user_uid) 
+         DO UPDATE SET rating = EXCLUDED.rating, review_text = EXCLUDED.review_text`,
+        [reviewUid, productUid, user.uid, rating, reviewText || null]
+      );
 
-    // 1. Insert review
-    await pool.query(
-      `INSERT INTO product_review (review_uid, product_uid, user_uid, rating, review_text)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (product_uid, user_uid) 
-       DO UPDATE SET rating = EXCLUDED.rating, review_text = EXCLUDED.review_text`,
-      [reviewUid, productUid, user.uid, rating, reviewText || null]
-    );
+      // 2. Update product avg_rating
+      await client.query(
+        `UPDATE product 
+         SET avg_rating = (
+           SELECT COALESCE(AVG(rating), 0)::NUMERIC(3,2) 
+           FROM product_review 
+           WHERE product_uid = $1
+         )
+         WHERE product_uid = $1`,
+        [productUid]
+      );
 
-    // 2. Update product avg_rating
-    await pool.query(
-      `UPDATE product 
-       SET avg_rating = (
-         SELECT COALESCE(AVG(rating), 0)::NUMERIC(3,2) 
-         FROM product_review 
-         WHERE product_uid = $1
-       )
-       WHERE product_uid = $1`,
-      [productUid]
-    );
-
-    // 3. Update shop avg_rating
-    await pool.query(
-      `UPDATE shop 
-       SET avg_rating = (
-         SELECT COALESCE(AVG(avg_rating), 0)::NUMERIC(3,2) 
-         FROM product 
-         WHERE shop_uid = (SELECT shop_uid FROM product WHERE product_uid = $1)
-           AND avg_rating > 0
-       )
-       WHERE shop_uid = (SELECT shop_uid FROM product WHERE product_uid = $1)`,
-      [productUid]
-    );
-
-    await pool.query("COMMIT");
+      // 3. Update shop avg_rating
+      await client.query(
+        `UPDATE shop 
+         SET avg_rating = (
+           SELECT COALESCE(AVG(avg_rating), 0)::NUMERIC(3,2) 
+           FROM product 
+           WHERE shop_uid = (SELECT shop_uid FROM product WHERE product_uid = $1)
+             AND avg_rating > 0
+         )
+         WHERE shop_uid = (SELECT shop_uid FROM product WHERE product_uid = $1)`,
+        [productUid]
+      );
+    });
 
     return NextResponse.json({ success: true, message: "Review submitted successfully!" });
   } catch (err: any) {
-    await pool.query("ROLLBACK");
     console.error("Error submitting review:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to submit review" },
+      { success: false, error: "Failed to submit review" },
       { status: 500 }
     );
   }

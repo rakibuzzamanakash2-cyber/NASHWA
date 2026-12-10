@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { emailCheck as emailFormat } from "@/app/(authentication)/lib/inputValidation";
+import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +24,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Username and Email are required." }, { status: 400 });
     }
 
+    const newEmail = email.trim().toLowerCase();
+    const emailChanged = newEmail !== user.email.toLowerCase();
+    if (emailChanged && !emailFormat.safeParse({ email: newEmail }).success) {
+      return NextResponse.json({ message: "Invalid email format" }, { status: 400 });
+    }
+
     // 1. Verify email uniqueness
     const emailCheck = await pool.query(
       "SELECT 1 FROM users WHERE email = $1 AND uid != $2",
-      [email.trim().toLowerCase(), user.uid]
+      [newEmail, user.uid]
     );
     if (emailCheck.rowCount! > 0) {
       return NextResponse.json({ message: "Email is already in use by another account." }, { status: 409 });
@@ -42,18 +51,27 @@ export async function POST(request: Request) {
       }
     }
 
-    // 3. Perform update
-    await pool.query(
-      `UPDATE users
-       SET username = $1, email = $2, phone = $3
-       WHERE uid = $4`,
-      [username.trim(), email.trim().toLowerCase(), trimmedPhone, user.uid]
-    );
+    // 3. Perform update. The email changes only after its code is entered.
+    await pool.query("UPDATE users SET username = $1, phone = $2 WHERE uid = $3", [
+      username.trim(),
+      trimmedPhone,
+      user.uid,
+    ]);
+
+    if (emailChanged) {
+      if (!canSendCode(newEmail)) {
+        return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+      }
+      await sendOTP(newEmail, user.uid, "change-email", 10);
+    }
 
     return NextResponse.json({
       success: true,
-      message: "Profile information updated successfully.",
-      user: { username, email, phone: trimmedPhone },
+      needsEmailCode: emailChanged,
+      message: emailChanged
+        ? `We sent a code to ${newEmail}. Enter it to finish changing your email.`
+        : "Profile information updated successfully.",
+      user: { username: username.trim(), email: user.email, phone: trimmedPhone },
     });
   } catch (error) {
     console.error("Update info error:", error);
