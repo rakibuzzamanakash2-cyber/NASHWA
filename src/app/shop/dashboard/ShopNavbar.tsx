@@ -39,13 +39,11 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
 
     // Listen for real-time order/follow notifications
     const socket = connectSocket();
-    socket.on("notification:new", () => {
-      fetchUnreadCount();
-    });
+    socket.on("notification:new", fetchUnreadCount);
 
     return () => {
       window.removeEventListener("shop-notifications:read", handleRead);
-      socket.off("notification:new");
+      socket.off("notification:new", fetchUnreadCount);
     };
   }, [shopUid]);
 
@@ -59,21 +57,21 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-xs">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 md:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Branding & Status */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <div
-            className="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
+            className="min-w-0 flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
           >
-            <div className="w-10 h-10 rounded-lg bg-[#BA5B55]/10 flex items-center justify-center text-[#BA5B55] border border-[#BA5B55]/20">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-[#BA5B55]/10 flex items-center justify-center text-[#BA5B55] border border-[#BA5B55]/20">
               <Store size={22} stroke={1.5} />
             </div>
-            <div>
-              <h1 className="text-base font-bold text-[#1a1a1a] leading-none mb-1">
+            <div className="min-w-0">
+              <h1 className="text-sm md:text-base font-bold text-[#1a1a1a] leading-tight md:mb-1 truncate">
                 {shopName}
               </h1>
-              <div className="flex items-center gap-1.5">
+              <div className="hidden md:flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-xs text-emerald-600 font-medium leading-none">
                   Active Shop Dashboard
@@ -107,8 +105,8 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 border-r border-gray-200 pr-4">
+        <div className="flex items-center gap-2 md:gap-4 shrink-0">
+          <div className="flex items-center gap-1 md:gap-2 border-r border-gray-200 pr-2 md:pr-4">
             <button
               onClick={handleBellClick}
               className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-[#787878] transition-colors cursor-pointer relative"

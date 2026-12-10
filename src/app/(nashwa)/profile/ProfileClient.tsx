@@ -153,6 +153,7 @@ export default function ProfileClient({
   const [lightboxType, setLightboxType] = useState<"avatar" | null>(null);
   
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // Helper: dataURL to Blob
@@ -494,13 +495,13 @@ export default function ProfileClient({
   };
 
   return (
-    <div className="flex w-full gap-6 h-full overflow-hidden flex-col md:flex-row">
+    <div className="flex w-full gap-4 md:gap-6 md:h-full md:overflow-hidden flex-col md:flex-row">
       
       {/* Hidden inputs */}
       <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoSelected(e, "avatar")} />
 
       {/* Left section: Profile branding */}
-      <div className="w-full md:w-96 shrink-0 flex flex-col justify-start overflow-y-auto custom-scrollbar gap-5">
+      <div className="order-last md:order-none w-full md:w-72 lg:w-96 shrink-0 flex flex-col justify-start md:overflow-y-auto custom-scrollbar gap-5">
         
         {/* Cover Photo & Avatar Header Container */}
         <div className="bg-white border border-[#e2e2e2] rounded-3xl overflow-hidden shadow-xs relative">
@@ -571,7 +572,10 @@ export default function ProfileClient({
           <div className="w-full flex justify-between items-center text-xs leading-none mb-1 text-[#787878]">
             <p className="text-[#BA5B55] font-bold uppercase tracking-wider">My details</p>
             <button
-              onClick={() => setActiveTab("settings")}
+              onClick={() => {
+                setActiveTab("settings");
+                tabsRef.current?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="flex justify-center items-center gap-1 hover:text-[#BA5B55] hover:underline cursor-pointer text-[10px] font-semibold"
             >
               <Pencil stroke={1.5} size={12} />
@@ -663,11 +667,11 @@ export default function ProfileClient({
       </div>
 
       {/* Right section: Active tab content */}
-      <div className="flex-1 flex flex-col bg-white border border-[#e2e2e2] rounded-3xl overflow-hidden shadow-xs">
+      <div ref={tabsRef} className="md:flex-1 min-w-0 flex flex-col bg-white border border-[#e2e2e2] rounded-2xl md:rounded-3xl overflow-hidden shadow-xs">
         
         {/* Navigation tabs header */}
-        <div className="flex justify-between items-center bg-[#fafafa] border-b border-[#e2e2e2] py-3 px-5 flex-wrap gap-4 shrink-0">
-          <div className="flex gap-6 items-center text-xs">
+        <div className="flex justify-between items-center bg-[#fafafa] border-b border-[#e2e2e2] py-3 px-3 md:px-5 flex-wrap gap-3 md:gap-4 shrink-0">
+          <div className="flex gap-4 md:gap-6 items-center text-xs whitespace-nowrap overflow-x-auto custom-scrollbar">
 
             <button
               onClick={() => setActiveTab("orders")}
@@ -715,7 +719,7 @@ export default function ProfileClient({
         </div>
 
         {/* Tab Body */}
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+        <div className="flex-1 md:overflow-y-auto p-3 md:p-6 custom-scrollbar">
           
 
 

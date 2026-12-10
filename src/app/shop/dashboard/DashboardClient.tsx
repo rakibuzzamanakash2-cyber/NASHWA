@@ -20,7 +20,7 @@ import EventCountdown from "@/components/EventCountdown";
 import ChatBubble from "@/app/(nashwa)/chat/ChatBubble";
 import JoinUniversityModal from "./JoinUniversityModal";
 import PayFeeModal from "./PayFeeModal";
-import {
+import { ArrowLeft,
   Mail,
   Pin,
   EditOne,
@@ -552,7 +552,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   // Scroll to bottom when messages list updates
   useEffect(() => {
     if (activeTab === "messages" && activeThreadUid) {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [chatMessages, activeTab, activeThreadUid]);
 
@@ -763,11 +763,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
   return (
     <>
-    <div className="flex h-full w-full bg-[#fbfbfb] text-[#1a1a1a] overflow-y-auto justify-center px-4 py-6 custom-scrollbar">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+    <div className="flex h-full w-full bg-[#fbfbfb] text-[#1a1a1a] overflow-y-auto justify-center px-1 py-1 md:px-4 md:py-6 custom-scrollbar">
+      <div className="w-full h-fit max-w-6xl grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6 items-start">
         
         {/* Left Column (Profile info & quick actions) */}
-        <div className="lg:col-span-1 flex flex-col gap-5 shrink-0">
+        <div className="order-last lg:order-none lg:col-span-1 min-w-0 flex flex-col gap-5 shrink-0">
           
           {/* Cover & Profile Branding */}
           <div className="bg-white border border-[#e2e2e2] rounded-3xl overflow-hidden shadow-xs relative">
@@ -857,10 +857,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         </div>
 
         {/* Right Column */}
-        <div className="lg:col-span-3 flex flex-col bg-white border border-[#e2e2e2] rounded-3xl overflow-hidden shadow-xs">
+        <div className="lg:col-span-3 min-w-0 flex flex-col bg-white border border-[#e2e2e2] rounded-2xl md:rounded-3xl overflow-hidden shadow-xs">
           
-          <div className="flex justify-between items-center bg-[#fafafa] border-b border-[#e2e2e2] py-3 px-5 flex-wrap gap-4 shrink-0">
-            <div className="flex gap-6 items-center text-xs">
+          <div className="flex justify-between items-center bg-[#fafafa] border-b border-[#e2e2e2] py-3 px-3 md:px-5 shrink-0">
+            <div className="flex gap-5 md:gap-6 items-center text-xs whitespace-nowrap overflow-x-auto custom-scrollbar">
               <button onClick={() => setActiveTab("posts")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "posts" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><Package size={16} /> My Posts</button>
               <button onClick={() => setActiveTab("orders")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "orders" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><ListCheck size={16} /> Orders</button>
               <button onClick={() => setActiveTab("events")} className={`pb-1 border-b-2 font-bold cursor-pointer transition-all flex items-center gap-1.5 ${activeTab === "events" ? "border-[#BA5B55] text-[#BA5B55]" : "border-transparent text-[#787878] hover:text-[#BA5B55]"}`}><CalendarArrowDown size={16} /> Feasts & Events</button>
@@ -869,7 +869,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-3 md:p-6 flex flex-col gap-4 md:gap-6 custom-scrollbar">
           
           {shop.is_blocked && (
             <div className="bg-red-50 border border-red-200 p-5 rounded-3xl flex items-center justify-between text-xs text-red-800 gap-4 shrink-0 shadow-sm">
@@ -894,8 +894,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           {activeTab === "posts" && (
             <>
               {/* Statistics Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 shrink-0">
-                <div className="bg-white border border-[#eadfdb] p-5 rounded-3xl shadow-sm flex items-center gap-4">
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6 shrink-0">
+                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
                   <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
                     <Package size={22} />
                   </div>
@@ -905,7 +905,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-5 rounded-3xl shadow-sm flex items-center gap-4">
+                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
                   <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
                     <ListCheck size={22} />
                   </div>
@@ -915,7 +915,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-5 rounded-3xl shadow-sm flex items-center gap-4">
+                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center gap-4">
                   <div className="p-3 bg-[#BA5B55]/10 rounded-2xl text-[#BA5B55]">
                     <Dollar size={22} />
                   </div>
@@ -925,7 +925,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#eadfdb] p-5 rounded-3xl shadow-sm flex items-center justify-between gap-4">
+                <div className="bg-white border border-[#eadfdb] p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-sm flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="p-3 bg-red-50 text-red-600 rounded-2xl">
                       <Dollar size={22} />
@@ -1131,10 +1131,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {/* TAB 3: CUSTOMER MESSAGES (DUAL PANE CHAT WINDOW) */}
           {activeTab === "messages" && (
-            <div className="bg-white flex flex-1 overflow-hidden h-[calc(100vh-12rem)] rounded-none">
+            <div className="bg-white flex shrink-0 overflow-hidden h-[calc(100dvh-10rem)] md:h-[calc(100dvh-14rem)] rounded-none">
               
               {/* Left Pane: Customer Threads list */}
-              <div className="w-80 border-r border-gray-100 flex flex-col overflow-hidden shrink-0">
+              <div className={`${activeThreadUid ? "hidden md:flex" : "flex"} w-full md:w-64 xl:w-80 md:border-r border-gray-100 flex-col overflow-hidden shrink-0`}>
                 <div className="p-4 border-b border-gray-100 bg-gray-50/50">
                   <h3 className="font-bold text-sm text-[#1a1a1a]">Conversations</h3>
                   <p className="text-[11px] text-[#787878] font-light mt-0.5">Direct chat logs from platform customers.</p>
@@ -1208,11 +1208,19 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               </div>
 
               {/* Right Pane: Active Chat Conversation Log */}
-              <div className="flex-1 flex flex-col bg-white overflow-hidden">
+              <div className={`${activeThreadUid ? "flex" : "hidden md:flex"} flex-1 min-w-0 flex-col bg-white overflow-hidden`}>
                 {activeThreadUid ? (
                   <>
                     {/* Chat Box Header */}
-                    <div className="px-5 py-3 border-b border-gray-100 bg-white flex items-center gap-3 shrink-0">
+                    <div className="px-2 md:px-5 py-3 border-b border-gray-100 bg-white flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveThreadUid(null)}
+                        aria-label="Back to conversations"
+                        className="md:hidden p-2 text-[#1a1a1a] cursor-pointer"
+                      >
+                        <ArrowLeft size={20} />
+                      </button>
                       <div className="relative h-9 w-9 rounded-full overflow-hidden border border-gray-100 bg-[#f4ecea] flex items-center justify-center shrink-0">
                         {threads.find(t => t.customer_uid === activeThreadUid)?.customer_avatar ? (
                           <img
@@ -1235,13 +1243,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     </div>
 
                     {/* Messages Scroll Stream */}
-                    <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
+                    <div className="flex-1 p-3 md:p-5 overflow-y-auto flex flex-col gap-4">
                        {chatMessages.map((msg) => {
                         const isMe = msg.sender_role === "seller";
                         return (
                           <div
                             key={msg.message_uid}
-                            className={`flex flex-col max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
+                            className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
                           >
                             <ChatBubble msg={msg} currentUserId={user.uid} isSellerView={true} />
                             <span className="text-[9px] text-gray-400 mt-1 font-mono px-1">
@@ -1254,14 +1262,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                     </div>
 
                     {/* Chat Reply Form */}
-                    <form onSubmit={handleSendReply} className="p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
+                    <form onSubmit={handleSendReply} className="p-2 md:p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
                       <input
                         type="text"
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Type reply to customer..."
                         disabled={sendingReply}
-                        className="flex-1 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
+                        className="flex-1 min-w-0 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
                       />
                       <button
                         type="submit"
@@ -1381,7 +1389,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                           </div>
 
                           {/* Order Actions for Shop Owner */}
-                          <div className="border-t border-[#f4ecea] pt-4 mt-2 flex justify-between items-center gap-3">
+                          <div className="border-t border-[#f4ecea] pt-4 mt-2 flex flex-wrap justify-between items-center gap-3">
                             <span className="text-[10px] text-[#787878] font-light">
                               Platform fee for this order: <span className="font-bold text-[#BA5B55]">৳{(Number(order.subtotal) * 0.05).toFixed(2)}</span> (5% platform commission charged upon completion)
                             </span>

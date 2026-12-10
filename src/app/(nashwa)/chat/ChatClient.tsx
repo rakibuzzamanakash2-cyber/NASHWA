@@ -7,7 +7,7 @@ import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
 import ChatBubble from "./ChatBubble";
 import { useNotificationStore } from "@/zustand/notificationStore";
-import { ChevronsRight, Send } from "@mynaui/icons-react";
+import { ArrowLeft, ChevronsRight } from "@mynaui/icons-react";
 
 interface Thread {
   shop_uid: string;
@@ -228,7 +228,7 @@ export default function ChatClient({
 
   // Auto-scroll chat window
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [chatMessages]);
 
   // Send message
@@ -273,7 +273,7 @@ export default function ChatClient({
   return (
     <div className="w-full h-full flex bg-white overflow-hidden rounded-none">
       {/* Left Pane: Conversations */}
-      <aside className="w-80 bg-white border-r border-[#dcdcdc] flex flex-col shrink-0">
+      <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full md:w-72 lg:w-80 bg-white md:border-r border-[#dcdcdc] flex-col shrink-0`}>
         <div className="px-6 py-4 border-b border-[#dcdcdc] bg-gray-50/50 flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="font-bold text-sm text-[#1a1a1a]">My Messages</h3>
@@ -422,11 +422,19 @@ export default function ChatClient({
       </aside>
 
       {/* Right Pane: Message Thread */}
-      <main className="flex-1 bg-white flex flex-col overflow-hidden">
+      <main className={`${activeShopId ? "flex" : "hidden md:flex"} flex-1 min-w-0 bg-white flex-col overflow-hidden`}>
         {activeShopId && activeThread ? (
           <>
             {/* Header */}
-            <div className="px-5 py-3 border-b border-gray-100 flex items-center gap-3 bg-white shrink-0">
+            <div className="px-3 md:px-5 py-3 border-b border-gray-100 flex items-center gap-3 bg-white shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveShopId(null)}
+                aria-label="Back to conversations"
+                className="md:hidden p-2 -ml-1 text-[#1a1a1a] cursor-pointer"
+              >
+                <ArrowLeft size={20} />
+              </button>
               <div className="relative h-9 w-9 rounded-full overflow-hidden border border-gray-100 bg-[#fdf0ef] flex items-center justify-center shrink-0">
                 {activeThread.shop_avatar ? (
                   <Image src={activeThread.shop_avatar} alt={activeThread.shop_name} fill className="object-cover" />
@@ -445,7 +453,7 @@ export default function ChatClient({
             </div>
 
             {/* Message Stream */}
-            <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-4 bg-white custom-scrollbar">
+            <div className="flex-1 p-3 md:p-5 overflow-y-auto flex flex-col gap-4 bg-white custom-scrollbar">
               {chatMessages.length === 0 ? (
                 <div className="text-center py-20 text-xs text-[#aaa] font-light">
                   No conversation history. Send a message to start chatting!
@@ -456,7 +464,7 @@ export default function ChatClient({
                   return (
                     <div
                       key={msg.message_uid}
-                      className={`flex flex-col max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
+                      className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
                     >
                       <ChatBubble msg={msg} currentUserId={currentUserId} isSellerView={false} />
                       <span className="text-[8px] text-gray-400 mt-1 font-mono px-1">
@@ -470,14 +478,14 @@ export default function ChatClient({
             </div>
 
             {/* Reply Input Form */}
-            <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
+            <form onSubmit={handleSendMessage} className="p-2 md:p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
               <input
                 type="text"
                 value={newMessageText}
                 onChange={(e) => setNewMessageText(e.target.value)}
                 placeholder="Type your message..."
                 disabled={sendingMessage}
-                className="flex-1 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
+                className="flex-1 min-w-0 text-xs border border-gray-200 rounded-none px-4 py-2.5 outline-none focus:border-[#BA5B55] transition-all bg-gray-50/50"
               />
               <button
                 type="submit"

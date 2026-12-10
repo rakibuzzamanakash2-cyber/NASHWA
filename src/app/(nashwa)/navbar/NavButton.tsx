@@ -128,18 +128,18 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
 
   return (
     <div
-      className="flex justify-center items-center gap-10 relative"
+      className="flex justify-center items-center gap-4 sm:gap-6 2xl:gap-10 relative"
       ref={dropRef}
     >
       {/* Saved Posts */}
       {isAuth ? (
         <Link href="/saved-posts">
-          <button className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
+          <button aria-label="Saved posts" className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
             <div className="flex justify-center items-center gap-1 leading-none">
               <Bookmark stroke={1} size={20} />
               <div>{`(${savedCount})`}</div>
             </div>
-            <p className="leading-none">Saved posts</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">Saved posts</p>
           </button>
         </Link>
       ) : (
@@ -151,7 +151,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
             <Bookmark stroke={1} size={20} />
             <div>{`(${savedCount})`}</div>
           </div>
-          <p className="leading-none">Saved posts</p>
+          <p className="leading-none hidden lg:block whitespace-nowrap">Saved posts</p>
         </button>
       )}
 
@@ -169,7 +169,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
               />
               <div>{`(${userUnreadCount})`}</div>
             </div>
-            <p className="leading-none">Notifications</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">Notifications</p>
           </button>
         </Link>
       ) : (
@@ -183,14 +183,14 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
             <Bell stroke={1} size={20} />
             <div>{"(0)"}</div>
           </div>
-          <p className="leading-none">Notifications</p>
+          <p className="leading-none hidden lg:block whitespace-nowrap">Notifications</p>
         </button>
       )}
 
       {/* Messages */}
       {isAuth ? (
         <Link href="/chat">
-          <button className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
+          <button aria-label="Messages" className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-start justify-center gap-1">
             <div className="flex justify-center items-center gap-1 leading-none">
               <ChatMessages
                 stroke={1}
@@ -199,7 +199,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
               />
               <div>{`(${unreadMessagesCount})`}</div>
             </div>
-            <p className="leading-none">Messages</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">Messages</p>
           </button>
         </Link>
       ) : (
@@ -211,7 +211,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
             <ChatMessages stroke={1} size={20} />
             <div>{"(0)"}</div>
           </div>
-          <p className="leading-none">Messages</p>
+          <p className="leading-none hidden lg:block whitespace-nowrap">Messages</p>
         </button>
       )}
 
@@ -219,6 +219,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
       {isAuth && currentUser ? (
         <div className="relative">
           <button
+            aria-label="My Account"
             onClick={() => setDropOpen(!dropOpen)}
             className="text-[#1a1a1a] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-center justify-center gap-1 outline-none"
           >
@@ -233,7 +234,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
                 {currentUser.username[0].toUpperCase()}
               </div>
             )}
-            <p className="leading-none">My Account</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">My Account</p>
           </button>
 
           {dropOpen && (
@@ -308,7 +309,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
         <Link href="/email">
           <button className="text-[#787878] text-xs cursor-pointer hover:text-[#BA5B55] transition-colors duration-300 flex flex-col items-center justify-center gap-1 outline-none">
             <UserCircle stroke={1} size={20} />
-            <p className="leading-none">My Account</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">My Account</p>
           </button>
         </Link>
       )}

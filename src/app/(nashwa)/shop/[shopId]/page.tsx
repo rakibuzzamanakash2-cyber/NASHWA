@@ -110,7 +110,7 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
   const canFollow = Boolean(user?.uid);
 
   return (
-    <div className="flex-1 bg-[#fbfbfb] flex flex-col items-center justify-start min-h-0 overflow-y-auto py-6 px-4 custom-scrollbar">
+    <div className="flex-1 bg-[#fbfbfb] flex flex-col items-center justify-start min-h-0 overflow-y-auto py-2 px-2 md:py-6 md:px-4 custom-scrollbar">
       <div className="max-w-6xl w-full flex flex-col lg:flex-row gap-6 items-start">
         
         {/* Left Section: Info Panel (w-120 = 480px on desktop) */}

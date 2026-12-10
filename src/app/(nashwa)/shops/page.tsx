@@ -95,7 +95,7 @@ export default async function ShopsPage({
   const canFollow = !!user;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f2f4f7] px-4 py-6 custom-scrollbar min-h-full">
+    <div className="flex-1 overflow-y-auto bg-[#f2f4f7] px-1 py-1 md:px-4 md:py-6 custom-scrollbar">
       <div className="max-w-4xl mx-auto bg-white border border-[#e2e2e2] rounded-xl shadow-xs overflow-hidden">
         {/* Header section */}
         <div className="border-b border-[#f0f0f0] px-6 py-6 sm:px-8">
@@ -122,14 +122,14 @@ export default async function ShopsPage({
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 flex flex-col gap-8">
+        <div className="p-4 sm:p-8 flex flex-col gap-8">
           {/* Followed shops */}
           {followedShops.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-sm font-bold text-[#1a1a1a] flex items-center gap-1.5">
                 <span>❤️</span> Followed Shops
               </h2>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {followedShops.map((shop) => (
                   <ShopCard key={shop.shop_uid} shop={shop} canFollow={canFollow} currentUid={user?.uid} />
                 ))}
@@ -143,7 +143,7 @@ export default async function ShopsPage({
               <span>💡</span> Suggested Shops
             </h2>
             {suggestedShops.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {suggestedShops.map((shop) => (
                   <ShopCard key={shop.shop_uid} shop={shop} canFollow={canFollow} currentUid={user?.uid} />
                 ))}
@@ -171,7 +171,7 @@ function ShopCard({
 }) {
   const isOwnShop = currentUid ? shop.owner_uid === currentUid : false;
   return (
-    <div className="flex items-start gap-3.5 rounded-xl border border-gray-200 px-4 py-4 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xs hover:border-[#BA5B55]/20">
+    <div className="flex items-start min-w-0 gap-3 rounded-xl border border-gray-200 p-3 sm:p-4 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xs hover:border-[#BA5B55]/20">
       <Link href={`/shop/${shop.shop_uid}`} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center">
         {shop.profile_photo_url ? (
           <Image src={shop.profile_photo_url} alt={shop.shop_name} fill className="object-cover animate-fade-in" />

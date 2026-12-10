@@ -71,7 +71,7 @@ export default function ShopProfileLeft({
       </div>
 
       {/* Row Beside Profile Photo */}
-      <div className="pl-28 pr-4 pt-3 pb-4 flex justify-between items-start gap-4">
+      <div className="pl-28 pr-4 pt-3 pb-4 flex flex-wrap justify-between items-start gap-3 sm:gap-4">
         <div className="min-w-0">
           <h1 className="text-sm font-bold text-[#1a1a1a] truncate leading-tight">
             {shop.shop_name}

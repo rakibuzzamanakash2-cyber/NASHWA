@@ -271,9 +271,9 @@ export default function ProductCard({
       <div className="p-3 pt-0">
         <div className="flex gap-4 flex-col sm:flex-row">
           {/* Images */}
-          <div className="w-56 shrink-0 mx-auto sm:mx-0">
+          <div className="w-full sm:w-56 shrink-0">
             <Link href={`/product/${product.product_uid}`}>
-              <div className="w-full h-36 bg-[#f4f4f4] border border-[#e2e2e2] rounded overflow-hidden relative cursor-pointer">
+              <div className="w-full h-52 sm:h-36 bg-[#f4f4f4] border border-[#e2e2e2] rounded overflow-hidden relative cursor-pointer">
                 {images[activeImg] ? (
                   <Image
                     src={images[activeImg]}

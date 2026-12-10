@@ -93,7 +93,7 @@ export default function UniversityShopsClient({
             return (
               <article key={shop.shop_uid} className="rounded-2xl border border-[#ece7e5] p-5 flex flex-col justify-between hover:shadow-xs hover:border-[#BA5B55]/30 transition-all">
                 <div>
-                  <div className="flex items-start justify-between gap-3 border-b border-gray-50 pb-3 mb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-50 pb-3 mb-4">
                     <div className="flex min-w-0 items-center gap-3">
                       <div
                         className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#eadfdb] bg-[#f5f1ee] cursor-pointer hover:opacity-90"
@@ -117,7 +117,7 @@ export default function UniversityShopsClient({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/shop/${shop.shop_uid}`}
-                        className="rounded-xl border border-[#e6e2df] px-3 py-1.5 text-[11px] font-semibold text-[#666] hover:border-[#ba5b55] hover:text-[#ba5b55] transition-colors"
+                        className="whitespace-nowrap rounded-xl border border-[#e6e2df] px-3 py-1.5 text-[11px] font-semibold text-[#666] hover:border-[#ba5b55] hover:text-[#ba5b55] transition-colors"
                       >
                         Visit shop
                       </Link>

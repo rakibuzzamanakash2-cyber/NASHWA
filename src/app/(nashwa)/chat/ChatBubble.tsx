@@ -242,7 +242,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         {/* Product Summary */}
         <div className="bg-[#fdf9f8] border border-[#f5ecea] p-3 rounded-none mb-4">
           <h5 className="font-bold text-[#BA5B55] mb-1">{formData.product_title}</h5>
-          <div className="flex justify-between text-gray-500 text-[10px]">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-gray-500 text-[10px]">
             <span>Unit Price: {unitPrice} BDT</span>
             <span>Quantity: {qty}</span>
             <span className="font-semibold text-gray-800">Subtotal: {subtotal} BDT</span>

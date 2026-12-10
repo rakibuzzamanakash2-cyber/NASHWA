@@ -3,6 +3,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import HomeFeedClient from "./home/HomeFeedClient";
 import FeastEventsPanel from "./home/FeastEventsPanel";
 import AIChatPanel from "./home/AIChatPanel";
+import MobileAIChat from "./home/MobileAIChat";
 import TopShopsPanel from "./home/TopShopsPanel";
 import PaidPromotion from "./home/PaidPromotion";
 
@@ -94,11 +95,11 @@ export default async function Homepage() {
   return (
     <div className="flex flex-1 min-h-0 overflow-hidden gap-4">
       {/* Left sidebar */}
-      <aside className="w-110 min-h-0 flex flex-col gap-4">
+      <aside className="hidden xl:flex w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
         <TopShopsPanel shops={shops} userId={user?.uid || null} followedShops={userFollowedShops} />
         <PaidPromotion />
       </aside>
-    <main className="flex-1 flex flex-col gap-4">
+    <main className="flex-1 min-w-0 flex flex-col gap-4">
         <HomeFeedClient
           initialProducts={initialProducts}
           communities={communities}
@@ -113,10 +114,12 @@ export default async function Homepage() {
 
 
       {/* Right sidebar */}
-      <aside className="w-110 min-h-0 flex flex-col gap-4">
+      <aside className="hidden lg:flex w-80 xl:w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
         <FeastEventsPanel events={events} />
         <AIChatPanel />
       </aside>
+
+      <MobileAIChat />
     </div>
   );
 }

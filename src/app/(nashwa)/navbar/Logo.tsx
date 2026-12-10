@@ -19,7 +19,7 @@ const Logo = () => {
     <Link href="/" onClick={handleClick} className="w-fit">
       <div className=" leading-none flex flex-col justify-center items-start gap-1">
         <p className="font-bold text-lg leading-none text-[#BA5B55]">Nashwa</p>
-        <p className="text-xs leading-none">THE PATH TO GROWTH</p>
+        <p className="text-[10px] md:text-xs leading-none whitespace-nowrap">THE PATH TO GROWTH</p>
       </div>
     </Link>
   );

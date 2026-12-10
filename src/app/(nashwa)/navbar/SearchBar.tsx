@@ -32,9 +32,22 @@ export default function SearchBar() {
     timerRef.current = setTimeout(async () => {
       setLoading(true);
       try {
-        const r = await fetch(`/api/search?q=${encodeURIComponent(val)}&preview=1`);
+        const r = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
         const d = await r.json();
-        setResults(d.results || []);
+        setResults([
+          ...(d.products || []).slice(0, 4).map((p: any) => ({
+            type: "product", id: p.product_uid, title: p.title, subtitle: p.shop_name, image_url: p.image_url,
+          })),
+          ...(d.shops || []).slice(0, 3).map((s: any) => ({
+            type: "shop", id: s.shop_uid, title: s.shop_name, subtitle: s.university_name || s.shop_location, image_url: s.profile_photo_url,
+          })),
+          ...(d.communities || []).slice(0, 2).map((u: any) => ({
+            type: "university", id: u.university_uid, title: u.university_name, image_url: u.logo_url,
+          })),
+          ...(d.events || []).slice(0, 2).map((e: any) => ({
+            type: "event", id: e.event_uid, title: e.title, subtitle: e.venue, image_url: e.image_url,
+          })),
+        ]);
         setOpen(true);
       } catch {
         setResults([]);
@@ -63,7 +76,7 @@ export default function SearchBar() {
     <div ref={ref} className="relative">
       <form
         onSubmit={handleSubmit}
-     className="min-w-90 px-2 flex justify-center items-center rounded-full shadow-sm shadow-[#e6e6e6] border border-white bg-[#f4f4f4] focus-within:border-[#BA5B55] focus-within:bg-white focus-within:shadow-none transition-colors duration-300" >
+     className="w-full px-2 flex justify-center items-center rounded-full shadow-sm shadow-[#e6e6e6] border border-white bg-[#f4f4f4] focus-within:border-[#BA5B55] focus-within:bg-white focus-within:shadow-none transition-colors duration-300" >
         <input
           type="text"
           value={query}
@@ -98,7 +111,7 @@ export default function SearchBar() {
                   setQuery(r.title || r.name || "");
                   if (r.type === "product") router.push(`/product/${r.id}`);
                   else if (r.type === "shop") router.push(`/shop/${r.id}`);
-                  else if (r.type === "university") router.push(`/university?id=${r.id}`);
+                  else if (r.type === "university") router.push(`/university/${r.id}`);
                   else if (r.type === "event") router.push(`/feasts-events`);
                   else router.push(`/search?q=${encodeURIComponent(r.title || r.name || "")}`);
                 }}

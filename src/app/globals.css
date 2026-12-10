@@ -13,3 +13,12 @@ body {
 .custom-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* iPhones zoom in on fields with text smaller than 16px */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
