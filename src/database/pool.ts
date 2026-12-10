@@ -8,8 +8,10 @@ export const pool =
   globalForPg.pool ||
   new Pool({
     connectionString: process.env.DATABASE_URL,
+    // Hosted databases need SSL, a database on this computer doesn't
     ssl:
-      process.env.NODE_ENV === "production"
+      process.env.NODE_ENV === "production" &&
+      !/@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
         ? { rejectUnauthorized: false }
         : false,
 
