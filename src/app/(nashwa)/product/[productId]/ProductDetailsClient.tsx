@@ -76,6 +76,7 @@ export default function ProductDetailsClient({
   // Purchase Modal State
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [deliveryType, setDeliveryType] = useState<"standard" | "on_campus">("standard");
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
@@ -188,10 +189,10 @@ export default function ProductDetailsClient({
       .then((d) => {
         if (d.success && d.user) {
           const u = d.user;
-          setCustomerName(u.username || "");
-          setCustomerEmail(u.email || "");
-          setCustomerPhone(u.phone || "");
-          setDeliveryAddress(u.address || "");
+          setCustomerName((typed) => typed || u.username || "");
+          setCustomerEmail((typed) => typed || u.email || "");
+          setCustomerPhone((typed) => typed || u.phone || "");
+          setDeliveryAddress((typed) => typed || u.address || "");
         }
       })
       .catch((err) => console.error("Error pre-filling shipping details:", err));
@@ -315,7 +316,7 @@ export default function ProductDetailsClient({
           city: null,
           postalCode: null,
           note: note || null,
-          deliveryType: "standard",
+          deliveryType,
           paymentMethod: "cod",
         }),
       });
@@ -340,7 +341,9 @@ export default function ProductDetailsClient({
   const hasDiscount = product.discount_percent && Number(product.discount_percent) > 0;
   const isPreorder = product.product_type === "preorder";
 
-  const deliveryCharge = getDeliveryCharge(product, "standard");
+  const campusCharge = getDeliveryCharge(product, "on_campus");
+  const homeCharge = getDeliveryCharge(product, "standard");
+  const deliveryCharge = deliveryType === "on_campus" ? campusCharge : homeCharge;
 
   const totalCost = (discountedPrice * quantity) + deliveryCharge;
 
@@ -548,12 +551,17 @@ export default function ProductDetailsClient({
                 <div className="bg-[#fcf8f7] border border-[#f7e6e3] rounded-2xl p-4 mt-1">
                   <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider mb-2">Delivery Charge</h3>
                   <div className="text-xs font-light text-[#555]">
-                    <span className="font-semibold block text-[#1a1a1a]">Standard Shipping</span>
-                    {deliveryCharge === 0 ? (
-                      <span className="text-emerald-600 font-bold text-[11px] block mt-0.5">Free</span>
-                    ) : (
-                      <span className="block mt-0.5">{product.currency} {deliveryCharge.toFixed(0)}</span>
-                    )}
+                    {[
+                      { label: "On campus", charge: campusCharge },
+                      { label: "Home delivery", charge: homeCharge },
+                    ].map(({ label, charge }) => (
+                      <p key={label} className="flex justify-between gap-4 py-0.5">
+                        <span>{label}</span>
+                        <span className={`font-semibold ${charge === 0 ? "text-emerald-600" : "text-[#1a1a1a]"}`}>
+                          {charge === 0 ? "Free" : `${product.currency} ${charge.toFixed(0)}`}
+                        </span>
+                      </p>
+                    ))}
                   </div>
                 </div>
 
@@ -940,6 +948,28 @@ export default function ProductDetailsClient({
               {/* Shipping parameters info */}
               <div className="flex flex-col gap-3 mt-1">
                 <h4 className="font-bold text-[#1a1a1a] uppercase tracking-wider">Shipping Details</h4>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { type: "on_campus", label: "On campus", charge: campusCharge },
+                    { type: "standard", label: "Home delivery", charge: homeCharge },
+                  ] as const).map((choice) => (
+                    <button
+                      key={choice.type}
+                      type="button"
+                      aria-pressed={deliveryType === choice.type}
+                      onClick={() => setDeliveryType(choice.type)}
+                      className={`border px-3 py-2.5 text-left cursor-pointer ${
+                        deliveryType === choice.type
+                          ? "border-[#BA5B55] bg-[#BA5B55]/5 text-[#BA5B55]"
+                          : "border-[#eadfdb] text-[#1a1a1a]"
+                      }`}
+                    >
+                      <span className="block font-bold">{choice.label}</span>
+                      <span className="block text-[11px]">{choice.charge === 0 ? "Free" : `৳${choice.charge.toFixed(0)}`}</span>
+                    </button>
+                  ))}
+                </div>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">

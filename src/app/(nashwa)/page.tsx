@@ -5,7 +5,6 @@ import FeastEventsPanel from "./home/FeastEventsPanel";
 import AIChatPanel from "./home/AIChatPanel";
 import MobileAIChat from "./home/MobileAIChat";
 import TopShopsPanel from "./home/TopShopsPanel";
-import PaidPromotion from "./home/PaidPromotion";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -97,7 +96,6 @@ export default async function Homepage() {
       {/* Left sidebar */}
       <aside className="hidden xl:flex w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
         <TopShopsPanel shops={shops} userId={user?.uid || null} followedShops={userFollowedShops} />
-        <PaidPromotion />
       </aside>
     <main className="flex-1 min-w-0 flex flex-col gap-4">
         <HomeFeedClient

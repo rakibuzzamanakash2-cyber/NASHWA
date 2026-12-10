@@ -5,6 +5,8 @@ import { useToastStore } from "@/zustand/toastStore";
 import { PlusCircle, Trash, Plus } from "@mynaui/icons-react";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import { CATEGORIES } from "@/lib/categories";
+import DeliveryFields, { toDeliveryNumbers, type DeliveryValues } from "./DeliveryFields";
+import ListingTypeField, { type ListingType } from "./ListingTypeField";
 
 interface OptionField {
   name: string;
@@ -44,7 +46,10 @@ export default function AddProductModal({
   const [currency, setCurrency] = useState("BDT");
   
   // 5. Delivery Charge
-  const [deliveryCharge, setDeliveryCharge] = useState("");
+  const [delivery, setDelivery] = useState<DeliveryValues>({ campus: "", home: "", freeCampus: false });
+
+  // Regular, pre-order or event product
+  const [listing, setListing] = useState<ListingType>({ type: "regular", eventUid: "" });
   
   // 6. Category
   const [category, setCategory] = useState("");
@@ -111,13 +116,14 @@ export default function AddProductModal({
     if (!title || !price || !category) {
       return addToast("Please fill all required fields (*)", "error");
     }
+    if (listing.type === "event" && !listing.eventUid) {
+      return addToast("Please choose an event", "error");
+    }
 
     const basePrice = parseFloat(price);
     const discount = discountPercent ? parseFloat(discountPercent) : 0;
     const finalPrice = discount > 0 ? basePrice * (1 - discount / 100) : basePrice;
     const origPrice = discount > 0 ? basePrice : null;
-
-    const parsedDeliveryCharge = deliveryCharge ? parseFloat(deliveryCharge) : 0;
 
     const processedOptions = options
       .map(o => ({ name: o.name.trim(), value: o.value.trim() }))
@@ -161,11 +167,10 @@ export default function AddProductModal({
           originalPrice: origPrice,
           discountPercent: discount,
           currency,
-          insideDeliveryCharge: parsedDeliveryCharge,
-          outsideDeliveryCharge: parsedDeliveryCharge,
-          freeOnCampusDelivery: false,
+          ...toDeliveryNumbers(delivery),
           category,
-          productType: "regular",
+          productType: listing.type,
+          eventUid: listing.type === "event" ? listing.eventUid : undefined,
           images: uploadedUrls,
           productDetails: processedOptions,
           variants: processedVariants,
@@ -174,11 +179,16 @@ export default function AddProductModal({
 
       const j = await res.json();
       if (res.ok) {
-        addToast("Product created successfully!", "success");
+        addToast(
+          listing.type === "event"
+            ? "Sent for checking. It goes live after an admin approves it."
+            : "Product created successfully!",
+          "success",
+        );
         onCreated?.();
         onClose();
       } else {
-        addToast(j.message || "Failed to create product", "error");
+        addToast(j.error || "Failed to create product", "error");
       }
     } catch (err) {
       console.error(err);
@@ -218,6 +228,8 @@ export default function AddProductModal({
         {/* Scrollable Form Body */}
         <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
           
+          <ListingTypeField value={listing} onChange={setListing} />
+
           {/* STEP 1: Product Images selection */}
           <div className="flex flex-col gap-3">
             <div className="flex justify-between items-center">
@@ -242,7 +254,7 @@ export default function AddProductModal({
                 />
                 <label
                   htmlFor="image-picker"
-                  className={`w-full aspect-square border border-dashed flex flex-col justify-center items-center gap-1 text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`w-full h-28 sm:h-auto sm:aspect-square border border-dashed flex flex-col justify-center items-center gap-1 text-xs font-semibold cursor-pointer transition-colors ${
                     selectedFiles.length >= 4
                       ? "bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed"
                       : "border-[#eadfdb] text-[#787878] hover:border-[#BA5B55] hover:text-[#BA5B55] bg-[#fbf9f8]"
@@ -333,19 +345,11 @@ export default function AddProductModal({
                 />
               </div>
             </div>
-          </div>          {/* STEP 5: Delivery Charge */}
-          <div className="flex flex-col gap-1 border-t border-gray-100 pt-5">
-            <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#BA5B55]">
-              5. Delivery Charge (BDT)
-            </label>
-            <input
-              type="number"
-              placeholder="0 (or blank for N/A)"
-              value={deliveryCharge}
-              onChange={(e) => setDeliveryCharge(e.target.value)}
-              className="w-full border border-[#eadfdb] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#BA5B55] rounded-none"
-            />
           </div>
+
+          {/* STEP 5: Delivery Charge */}
+          <DeliveryFields values={delivery} onChange={setDelivery} />
+
 
           {/* STEP 6: Category selection */}
           <div className="grid grid-cols-1 gap-4 border-t border-gray-100 pt-5">

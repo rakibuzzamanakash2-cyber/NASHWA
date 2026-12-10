@@ -23,7 +23,7 @@ export default async function ProductDetailPage({
       `SELECT p.product_uid, p.title, p.description, p.price, p.original_price,
               p.discount_percent, p.currency, p.category, p.product_type,
               p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
-              p.sold_count, p.avg_rating, p.variants,
+              p.sold_count, p.avg_rating, p.variants, p.product_details,
               s.shop_uid, s.shop_name, s.shop_location, s.profile_photo_url AS shop_profile_photo_url, s.owner_uid,
               pu.university_name AS shop_university_name
        FROM product p

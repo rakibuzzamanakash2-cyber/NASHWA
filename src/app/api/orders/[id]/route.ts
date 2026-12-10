@@ -10,7 +10,8 @@ const STATUS_MESSAGES: Record<string, string> = {
   completed: "Your order is completed! Thank you for your purchase.",
 };
 
-// PATCH — update order status (shop owner only)
+// PATCH — update order status. The shop owner can do every step; the customer
+// can only cancel an order that is still waiting.
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { user } = await authMe();
@@ -38,7 +39,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
-    if (order.owner_uid !== user.uid) {
+    const isOwner = order.owner_uid === user.uid;
+    const isCustomerCancelling =
+      order.buyer_uid === user.uid && order.status === "pending" && status === "cancelled";
+    if (!isOwner && !isCustomerCancelling) {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
@@ -84,7 +88,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       [status, order.shop_uid, id],
     );
 
-    if (order.buyer_uid) {
+    // Tell the other side
+    if (isCustomerCancelling && !isOwner) {
+      await client.query(
+        `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order_update','Order cancelled',$4,'/shop/dashboard')`,
+        [crypto.randomUUID(), order.owner_uid, order.shop_uid, `${order.customer_name} cancelled an order of ৳${Number(order.total_amount).toFixed(0)}`],
+      );
+    } else if (order.buyer_uid) {
       await client.query(
         `INSERT INTO notification (notif_uid, user_uid, type, title, body, link) VALUES ($1,$2,'order_update',$3,$4,$5)`,
         [crypto.randomUUID(), order.buyer_uid, `Order ${status}`, STATUS_MESSAGES[status], `/profile?tab=orders`],
@@ -97,9 +107,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       for (const row of formRes.rows) {
         await broadcastChatMessage(row.message_uid, order.buyer_uid);
       }
-      if (global.io) {
-        global.io.to(`user:${order.buyer_uid}`).emit("notification:new", { title: STATUS_MESSAGES[status], unread: 1 });
-      }
+    }
+
+    if (global.io) {
+      const toOwner = isCustomerCancelling && !isOwner;
+      global.io
+        .to(`user:${toOwner ? order.owner_uid : order.buyer_uid}`)
+        .emit("notification:new", {
+          title: toOwner ? "An order was cancelled" : STATUS_MESSAGES[status],
+          unread: 1,
+        });
     }
 
     return NextResponse.json({ success: true });

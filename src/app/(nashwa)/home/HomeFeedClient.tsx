@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import FilterBar, { FilterState } from "./FilterBar";
 import ProductCard from "./ProductCard";
 
@@ -54,31 +54,60 @@ export default function HomeFeedClient({
 }: Props) {
   const [products, setProducts] = useState<FeedProduct[]>(initialProducts);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(initialProducts.length === 20);
+  const [page, setPage] = useState(1);
+  const [activeFilters, setActiveFilters] = useState<FilterState | null>(null);
   const [followedShops, setFollowedShops] = useState<Set<string>>(new Set(initialFollowedShops));
   const [savedProducts, setSavedProducts] = useState<Set<string>>(new Set(initialSavedProducts));
   const [reactedProducts, setReactedProducts] = useState<Set<string>>(new Set(initialReactedProducts));
 
-  const fetchFeed = useCallback(async (filters: FilterState) => {
+  const loadPage = async (filters: FilterState | null, nextPage: number) => {
+    const params = new URLSearchParams({ page: String(nextPage) });
+    if (filters) {
+      params.set("tab", filters.tab);
+      params.set("minPrice", String(filters.minPrice));
+      // The slider ends at 10000, which means "no limit"
+      if (filters.maxPrice < 10000) params.set("maxPrice", String(filters.maxPrice));
+      if (filters.category.length > 0) params.set("category", filters.category.join(","));
+      if (filters.communityId.length > 0) params.set("communityId", filters.communityId.join(","));
+    }
+    const res = await fetch(`/api/feed?${params}`);
+    if (!res.ok) throw new Error("Feed request failed");
+    return (await res.json()) as { products: FeedProduct[]; hasMore: boolean };
+  };
+
+  const fetchFeed = async (filters: FilterState) => {
+    setActiveFilters(filters);
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        tab: filters.tab,
-        minPrice: String(filters.minPrice),
-        maxPrice: String(filters.maxPrice),
-        ...(filters.category && filters.category.length > 0 && { category: filters.category.join(",") }),
-        ...(filters.communityId && filters.communityId.length > 0 && { communityId: filters.communityId.join(",") }),
-      });
-      const r = await fetch(`/api/feed?${params}`);
-      if (r.ok) {
-        const d = await r.json();
-        setProducts(d.products || []);
-      }
+      const data = await loadPage(filters, 1);
+      setProducts(data.products || []);
+      setHasMore(data.hasMore);
+      setPage(1);
     } catch (e) {
       console.error("Feed fetch error:", e);
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const data = await loadPage(activeFilters, page + 1);
+      setProducts((prev) => {
+        const shown = new Set(prev.map((p) => p.product_uid));
+        return [...prev, ...data.products.filter((p) => !shown.has(p.product_uid))];
+      });
+      setHasMore(data.hasMore);
+      setPage(page + 1);
+    } catch (e) {
+      console.error("Feed fetch error:", e);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-2.5 h-full min-h-0">
@@ -146,6 +175,16 @@ export default function HomeFeedClient({
                 }}
               />
             ))}
+            {hasMore && (
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="bg-white border border-[#e2e2e2] rounded-xl py-3 text-xs font-bold text-[#BA5B55] hover:border-[#BA5B55] disabled:opacity-50 cursor-pointer"
+              >
+                {loadingMore ? "Loading..." : "Show more products"}
+              </button>
+            )}
           </div>
         )}
       </div>
