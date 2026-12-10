@@ -126,7 +126,8 @@ export default function ContactSellerWidget({
           onClick={handleOpenChat}
           type="button"
           className="w-9 h-9 bg-brand border border-brand hover:bg-white hover:text-brand text-white transition-all rounded-lg flex items-center justify-center cursor-pointer shadow-sm shrink-0"
-          title="Contact Seller"
+          title="Message the shop"
+          aria-label="Message the shop"
         >
           <ChatMessages size={16} />
         </button>
@@ -134,19 +135,19 @@ export default function ContactSellerWidget({
         <button
           onClick={handleOpenChat}
           type="button"
-          className="px-4 py-2 bg-brand border border-brand hover:bg-white hover:text-brand text-white transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm rounded-lg"
+          className="px-4 py-2 bg-brand border border-brand hover:bg-white hover:text-brand text-white transition-all text-sm font-semibold leading-none flex items-center justify-center gap-1.5 cursor-pointer rounded-lg"
         >
           <ChatMessages size={14} />
-          <span>Contact Seller</span>
+          <span>Message</span>
         </button>
       )}
 
       {/* Slide-out Chat Drawer Popup */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 sm:w-96 h-[450px] bg-white border border-line flex flex-col rounded-lg overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
+        <div className="fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 sm:w-96 h-[min(450px,80dvh)] bg-white border border-line flex flex-col rounded-lg overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
           
           {/* Header Row */}
-          <div className="bg-brand text-white px-4 py-3.5 flex items-center justify-between rounded-lg">
+          <div className="bg-brand text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative h-8 w-8 rounded-lg overflow-hidden border border-white/20 bg-white/10 flex justify-center items-center shrink-0">
                 {shopAvatar ? (

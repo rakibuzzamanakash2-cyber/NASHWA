@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Store, Bell, Cog, Package, ShoppingBag, Users } from "@mynaui/icons-react";
+import { Bell, Cog } from "@mynaui/icons-react";
 import SwitchToProfileButton from "./SwitchToProfileButton";
 import { connectSocket } from "@/lib/socket-client";
 import { useNotificationStore } from "@/zustand/notificationStore";
@@ -55,81 +55,32 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
     window.dispatchEvent(new Event("shop-settings:open"));
   };
 
+  const iconButton = "relative flex h-10 w-10 items-center justify-center cursor-pointer hover:bg-page transition-colors";
+
   return (
-    <header className="bg-white border-b border-line sticky top-0 z-40 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 md:px-6 h-16 flex items-center justify-between gap-2">
-        {/* Left: Branding & Status */}
-        <div className="flex items-center gap-4 min-w-0">
-          <div
-            className="min-w-0 flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
-          >
-            <div className="w-10 h-10 shrink-0 rounded-lg bg-brand/10 flex items-center justify-center text-brand border border-brand/20">
-              <Store size={22} stroke={1.5} />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm md:text-base font-bold text-[#1a1a1a] leading-tight md:mb-1 truncate">
-                {shopName}
-              </h1>
-              <div className="hidden md:flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs text-emerald-600 font-medium leading-none">
-                  Active Shop Dashboard
-                </span>
-              </div>
-            </div>
-          </div>
+    <header className="relative z-40 shrink-0 flex items-center justify-between gap-3 border-b border-line bg-white px-3 py-2 md:px-5">
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
+        className="min-w-0 text-left cursor-pointer"
+      >
+        <span className="block text-xl font-bold leading-none text-brand">Nashwa</span>
+        <span className="mt-1 block truncate text-sm leading-tight">{shopName}</span>
+      </button>
 
-          <div className="h-6 w-px bg-gray-200 mx-2 hidden md:block" />
-
-          {/* Quick Nav */}
-          <nav className="hidden md:flex items-center gap-1 text-sm text-muted">
-            <span className="px-3 py-1.5 rounded-lg font-medium text-brand bg-brand/10 cursor-default">
-              Overview
+      <div className="flex items-center gap-1 shrink-0">
+        <button type="button" onClick={handleBellClick} aria-label={`Notifications, ${shopUnreadCount} new`} className={`${iconButton} md:hidden`}>
+          <Bell size={22} stroke={1.5} />
+          {shopUnreadCount > 0 && (
+            <span className="absolute top-1 left-5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white">
+              {shopUnreadCount > 99 ? "99+" : shopUnreadCount}
             </span>
-            <button
-              onClick={() => window.dispatchEvent(new Event("shop-orders:open"))}
-              className="px-3 py-1.5 rounded-lg hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
-            >
-              <ShoppingBag size={16} stroke={1.5} />
-              <span>Orders</span>
-            </button>
-            <button
-              onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
-              className="px-3 py-1.5 rounded-lg hover:bg-gray-100 hover:text-[#1a1a1a] transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
-            >
-              <Package size={16} stroke={1.5} />
-              <span>Products</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 md:gap-4 shrink-0">
-          <div className="flex items-center gap-1 md:gap-2 border-r border-line pr-2 md:pr-4">
-            <button
-              onClick={handleBellClick}
-              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-muted transition-colors cursor-pointer relative"
-              title="Notifications"
-            >
-              <Bell size={20} stroke={1.5} />
-              {shopUnreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1.5 bg-brand text-white text-2xs font-bold rounded-full flex items-center justify-center border border-white shadow-xs">
-                  {shopUnreadCount}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={handleCogClick}
-              className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-muted transition-colors cursor-pointer"
-              title="Settings"
-            >
-              <Cog size={20} stroke={1.5} />
-            </button>
-          </div>
-
-          <SwitchToProfileButton />
-        </div>
+          )}
+        </button>
+        <button type="button" onClick={handleCogClick} aria-label="Shop settings" className={`${iconButton} md:hidden`}>
+          <Cog size={22} stroke={1.5} />
+        </button>
+        <SwitchToProfileButton />
       </div>
     </header>
   );

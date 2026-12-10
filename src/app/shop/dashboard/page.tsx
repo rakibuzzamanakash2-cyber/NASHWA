@@ -73,7 +73,7 @@ export default async function ShopDashboardPage() {
               s.shop_description, s.shop_bio, s.cover_photo_url, s.profile_photo_url,
               s.platform_debt, s.is_blocked, s.total_revenue,
               s.instagram_url, s.facebook_url,
-              pu.university_name
+              pu.university_name, sju.status AS university_status
        FROM shop s
        LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid
        LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
@@ -116,11 +116,11 @@ export default async function ShopDashboardPage() {
     products = productsRes.rows;
 
     const ordersRes = await pool.query(
-      `SELECT o.order_uid, o.customer_name, o.customer_email, o.customer_phone, o.note,
+      `SELECT o.order_uid, o.buyer_uid, o.customer_name, o.customer_email, o.customer_phone, o.note,
               o.delivery_address, o.city, o.postal_code, o.delivery_type, o.payment_method,
               o.subtotal, o.delivery_charge, o.total_amount, o.currency, o.status, o.created_at,
               COALESCE(
-                (SELECT json_agg(row_to_json(ori))
+                (SELECT json_agg(to_jsonb(ori) || jsonb_build_object('image_url', (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = ori.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1)) ORDER BY ori.id)
                  FROM order_request_item ori
                  WHERE ori.order_uid = o.order_uid),
                 '[]'

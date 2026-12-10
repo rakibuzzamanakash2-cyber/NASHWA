@@ -12,7 +12,11 @@ import { getDeliveryCharge } from "@/lib/orderRules";
 import ProductCommentThread from "../../home/ProductCommentThread";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import Lightbox from "@/components/Lightbox";
-import { X } from "@mynaui/icons-react";
+import OrderWindow from "./OrderWindow";
+import ProductTile from "@/components/ProductTile";
+import { Stars } from "../../profile/ItemReview";
+import { btnPlain, btnPrimary } from "@/lib/buttons";
+import { Bookmark, Heart, Image as ImageIcon, Share, Star } from "@mynaui/icons-react";
 
 interface ProductDetailsClientProps {
   product: {
@@ -59,9 +63,6 @@ export default function ProductDetailsClient({
   const [isSaved, setIsSaved] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
-  // Tab State
-  const [activeTab, setActiveTab] = useState<"comments" | "reviews" | "ratings">("comments");
-
   // Likes state
   const [likeCount, setLikeCount] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
@@ -69,7 +70,6 @@ export default function ProductDetailsClient({
 
   // More products from this shop state
   const [moreProducts, setMoreProducts] = useState<any[]>([]);
-  const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
 
   // Reviews & ratings state
   const [reviews, setReviews] = useState<any[]>([]);
@@ -89,7 +89,6 @@ export default function ProductDetailsClient({
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [note, setNote] = useState("");
 
-  const allImages = images.length > 0 ? images : [];
   const isOwner = currentUserId === product.owner_uid;
 
   // Parse product variants
@@ -99,6 +98,10 @@ export default function ProductDetailsClient({
   } catch (e) {
     console.error("Failed to parse variants:", e);
   }
+
+  const variants = Array.isArray(parsedVariants)
+    ? parsedVariants.filter((variant: any) => variant?.name && Array.isArray(variant.options) && variant.options.length > 0)
+    : [];
 
   // Parse product details (static specifications)
   let parsedProductDetails: any[] = [];
@@ -150,7 +153,6 @@ export default function ProductDetailsClient({
     }
 
     // More products from shop
-    setLoadingMoreProducts(true);
     fetch(`/api/shops/${product.shop_uid}`)
       .then((r) => r.json())
       .then((d) => {
@@ -159,10 +161,7 @@ export default function ProductDetailsClient({
           setMoreProducts(filtered.slice(0, 4));
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingMoreProducts(false);
-      });
+      .catch(() => {});
 
     // Reviews list
     setLoadingReviews(true);
@@ -247,11 +246,12 @@ export default function ProductDetailsClient({
     }
     setIsSaved((v) => !v);
     try {
-      await fetch(`/api/products/${product.product_uid}/save`, {
+      const res = await fetch(`/api/products/${product.product_uid}/save`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       });
-      addToast(isSaved ? "Removed from saved items" : "Added to saved items!", "success");
+      if (!res.ok) throw new Error("Save failed");
+      addToast(isSaved ? "Removed from saved" : "Saved", "success");
       window.dispatchEvent(new Event("saved-posts:updated"));
     } catch {
       setIsSaved((v) => !v);
@@ -261,7 +261,7 @@ export default function ProductDetailsClient({
   const handleShare = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url).then(() => {
-      addToast("Product link copied to clipboard!", "success");
+      addToast("Link copied", "success");
     });
   };
 
@@ -272,11 +272,13 @@ export default function ProductDetailsClient({
     }
     setIsFollowing((v) => !v);
     try {
-      await fetch(`/api/shops/${product.shop_uid}/follow`, {
+      const res = await fetch(`/api/shops/${product.shop_uid}/follow`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       });
+      if (!res.ok) throw new Error("Follow failed");
     } catch {
+      addToast("Could not update. Try again.", "error");
       setIsFollowing((v) => !v);
     }
   };
@@ -325,9 +327,9 @@ export default function ProductDetailsClient({
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Order placed successfully! Check status in My Orders.", "success");
+        addToast("Order placed. The shop will confirm it soon.", "success");
         setIsPurchaseModalOpen(false);
-        router.refresh();
+        router.push("/profile?tab=orders");
       } else {
         addToast(data.error || "Failed to place order request.", "error");
       }
@@ -338,467 +340,241 @@ export default function ProductDetailsClient({
     }
   };
 
-  const discountedPrice = Number(product.price);
+  const price = Number(product.price);
   const originalPrice = product.original_price ? Number(product.original_price) : null;
-  const hasDiscount = product.discount_percent && Number(product.discount_percent) > 0;
-  const isPreorder = product.product_type === "preorder";
+  const discount = Number(product.discount_percent) || 0;
+  const rating = Number(product.avg_rating) || 0;
+  const charges = { on_campus: getDeliveryCharge(product, "on_campus"), standard: getDeliveryCharge(product, "standard") };
+  const specs = [
+    ...(product.category ? [{ name: "Category", value: product.category }] : []),
+    ...parsedProductDetails.filter((detail: any) => detail?.name && detail?.value),
+  ];
 
-  const campusCharge = getDeliveryCharge(product, "on_campus");
-  const homeCharge = getDeliveryCharge(product, "standard");
-  const deliveryCharge = deliveryType === "on_campus" ? campusCharge : homeCharge;
+  const buyButton = (look: string) =>
+    isOwner ? (
+      <Link href="/shop/dashboard?tab=posts" className={`${btnPlain} ${look}`}>Edit in your shop</Link>
+    ) : currentUserId ? (
+      <button type="button" onClick={() => setIsPurchaseModalOpen(true)} className={`${btnPrimary} ${look}`}>Buy now</button>
+    ) : (
+      <Link href="/email" className={`${btnPrimary} ${look}`}>Sign in to buy</Link>
+    );
 
-  const totalCost = (discountedPrice * quantity) + deliveryCharge;
+  const iconAction = "inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold leading-none cursor-pointer hover:text-brand transition-colors";
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Back button */}
-      <div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand font-semibold transition-colors"
-        >
-          &larr; All products
-        </Link>
-      </div>
+    <div className="flex flex-col gap-4 md:gap-6">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+        <Link href="/" className="hover:text-brand">Home</Link>
+        {product.category && (
+          <>
+            <span aria-hidden="true">/</span>
+            <Link href={`/category?name=${encodeURIComponent(product.category)}`} className="truncate hover:text-brand">{product.category}</Link>
+          </>
+        )}
+      </nav>
 
-      {/* Split column grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 items-start">
-        
-        {/* LEFT COLUMN (2/3 width) */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          
-          {/* Main Info Block */}
-          <div className="bg-white border border-line rounded-3xl p-3 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Gallery (Left half of block) */}
-            <div className="flex flex-col gap-4">
-              <div
-                onClick={() => allImages[activeImg] && setLightboxSrc(allImages[activeImg])}
-                className="relative w-full aspect-square bg-[#fafafa] rounded-2xl overflow-hidden border border-line cursor-pointer group"
-              >
-                {allImages[activeImg] ? (
-                  <Image
-                    src={allImages[activeImg]}
-                    alt={product.title}
-                    fill
-                    className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                      <circle cx="8.5" cy="8.5" r="1.5" />
-                      <polyline points="21 15 16 10 5 21" />
-                    </svg>
-                    <span className="text-xs mt-2">No photo available</span>
-                  </div>
-                )}
-
-                {isPreorder && (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 text-2xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-full shadow-xs">
-                    Pre-order
-                  </span>
-                )}
-              </div>
-
-              {/* Thumbnails */}
-              {allImages.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                  {allImages.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveImg(idx)}
-                      className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer bg-[#fafafa] ${
-                        activeImg === idx ? "border-brand" : "border-transparent hover:border-brand/50"
-                      }`}
-                    >
-                      <Image src={img} alt={`thumb-${idx}`} fill className="object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Interactions row */}
-              <div className="flex items-center justify-around border-t border-[#f5f5f5] pt-4 mt-2">
+      <div className="card grid items-start gap-5 p-3 md:grid-cols-2 md:gap-8 md:p-6">
+        {/* Photos */}
+        <div className="flex flex-col gap-2.5">
+          <button
+            type="button"
+            disabled={!images[activeImg]}
+            aria-label="View photo in full size"
+            onClick={() => setLightboxSrc(images[activeImg])}
+            className="relative block aspect-square w-full overflow-hidden bg-[#eeecea] enabled:cursor-zoom-in"
+          >
+            {images[activeImg] ? (
+              <Image src={images[activeImg]} alt={product.title} fill priority sizes="(max-width: 768px) 100vw, 480px" className="object-cover" />
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center text-[#a09b97]"><ImageIcon size={48} stroke={1.25} aria-label="No photo" /></span>
+            )}
+            {product.product_type === "preorder" && (
+              <span className="absolute top-3 left-3 rounded-full bg-amber-100 px-3 py-1.5 text-sm font-semibold leading-none text-amber-800">Pre-order</span>
+            )}
+          </button>
+          {images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto custom-scrollbar">
+              {images.map((img, index) => (
                 <button
-                  onClick={handleLike}
-                  disabled={loadingLikes}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
+                  key={img}
+                  type="button"
+                  aria-label={`Photo ${index + 1}`}
+                  aria-pressed={activeImg === index}
+                  onClick={() => setActiveImg(index)}
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden border-2 cursor-pointer ${activeImg === index ? "border-brand" : "border-transparent hover:border-line"}`}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill={hasLiked ? "#b3504a" : "none"} stroke={hasLiked ? "#b3504a" : "currentColor"} strokeWidth="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                  </svg>
-                  <span>{likeCount} {likeCount === 1 ? "Like" : "Likes"}</span>
+                  <Image src={img} alt="" fill sizes="64px" className="object-cover" />
                 </button>
-
-                <button
-                  onClick={handleSave}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved ? "#b3504a" : "none"} stroke={isSaved ? "#b3504a" : "currentColor"} strokeWidth="2">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>{isSaved ? "Saved" : "Save"}</span>
-                </button>
-
-                <button
-                  onClick={handleShare}
-                  className="flex items-center gap-2 text-xs font-semibold text-[#555] hover:text-brand transition-colors cursor-pointer px-4 py-2 rounded-xl hover:bg-[#fdf0ef]"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="18" cy="5" r="3" />
-                    <circle cx="6" cy="12" r="3" />
-                    <circle cx="18" cy="19" r="3" />
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                  </svg>
-                  <span>Share</span>
-                </button>
-              </div>
+              ))}
             </div>
+          )}
+        </div>
 
-            {/* Info and Purchase (Right half of block) */}
-            <div className="flex flex-col gap-5 justify-between">
-              <div className="flex flex-col gap-4">
-                
-                {/* Category & Title & Static Specifications */}
-                <div className="flex flex-col gap-1.5">
-                  <h1 className="text-xl font-bold text-[#1a1a1a] leading-tight mb-1">{product.title}</h1>
-                  
-                  {product.category && (
-                    <div className="flex text-xs leading-none">
-                      <span className="w-16 text-muted font-semibold">Category</span>
-                      <span className="w-2.5 text-muted">:</span>
-                      <span className="text-[#1a1a1a] font-semibold">{product.category}</span>
-                    </div>
-                  )}
-
-                  {parsedProductDetails && parsedProductDetails.length > 0 && (
-                    parsedProductDetails.map((o: any, idx: number) => (
-                      <div key={idx} className="flex text-xs leading-none">
-                        <span className="w-16 text-muted font-semibold truncate">{o.name}</span>
-                        <span className="w-2.5 text-muted">:</span>
-                        <span className="text-[#1a1a1a] font-semibold">{o.value}</span>
-                      </div>
-                    ))
-                  )}
-
-                  <div className="flex text-xs leading-none items-center">
-                    <span className="w-16 text-muted font-semibold">Rating</span>
-                    <span className="w-2.5 text-muted">:</span>
-                    <div className="text-brand flex items-center gap-1 font-semibold">
-                      <p>{Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "New"}</p>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="#b3504a" stroke="#b3504a" strokeWidth="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pricing */}
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-3xl font-bold">{taka(discountedPrice)}</span>
-                  {hasDiscount && originalPrice && (
-                    <>
-                      <span className="text-sm line-through text-muted">{taka(originalPrice)}</span>
-                      <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-semibold">
-                        -{Number(product.discount_percent).toFixed(0)}% Off
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                {/* Variant selection Pills */}
-                {parsedVariants && parsedVariants.length > 0 && (
-                  <div className="flex flex-col gap-3 py-3 border-y border-line my-1">
-                    <h3 className="text-xs font-bold text-[#1a1a1a]">Product Options</h3>
-                    <div className="flex flex-col gap-3">
-                      {parsedVariants.map((v: any, idx: number) => (
-                        <div key={idx} className="flex flex-col gap-1.5">
-                          <span className="text-2xs font-semibold text-muted">{v.name}:</span>
-                          <div className="flex flex-wrap gap-2">
-                            {v.options && Array.isArray(v.options) && v.options.map((opt: string, oIdx: number) => {
-                              const isSelected = selectedVariants[v.name] === opt;
-                              return (
-                                <button
-                                  key={oIdx}
-                                  type="button"
-                                  onClick={() => setSelectedVariants((prev) => ({ ...prev, [v.name]: opt }))}
-                                  className={`px-3 py-1.5 text-xs border rounded-xl font-medium transition-all cursor-pointer ${
-                                    isSelected
-                                      ? "border-brand bg-brand/5 text-brand"
-                                      : "border-line hover:border-gray-300 bg-white text-gray-700"
-                                  }`}
-                                >
-                                  {opt}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Description */}
-                {product.description && (
-                  <div className="py-1">
-                    <h3 className="text-xs font-bold text-[#1a1a1a] mb-1.5">Description</h3>
-                    <p className="text-xs text-[#555] leading-relaxed font-normal whitespace-pre-wrap">{product.description}</p>
-                  </div>
-                )}
-
-                {/* Delivery charges */}
-                <div className="bg-[#fcf8f7] border border-[#f7e6e3] rounded-2xl p-4 mt-1">
-                  <h3 className="text-xs font-bold text-brand mb-2">Delivery Charge</h3>
-                  <div className="text-xs font-normal text-[#555]">
-                    {[
-                      { label: "On campus", charge: campusCharge },
-                      { label: "Home delivery", charge: homeCharge },
-                    ].map(({ label, charge }) => (
-                      <p key={label} className="flex justify-between gap-4 py-0.5">
-                        <span>{label}</span>
-                        <span className={`font-semibold ${charge === 0 ? "text-emerald-600" : "text-[#1a1a1a]"}`}>
-                          {charge === 0 ? "Free" : taka(charge)}
-                        </span>
-                      </p>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Dominant Purchase Button */}
-              <div className="border-t border-[#f5f5f5] pt-5 mt-4">
-                {!currentUserId ? (
-                  <Link
-                    href="/email"
-                    className="w-full text-center block text-xs bg-brand border border-brand hover:bg-white hover:text-brand transition-all py-3.5 !text-base leading-none text-white font-bold rounded-lg cursor-pointer shadow-xs"
-                  >
-                    Sign in to buy
-                  </Link>
-                ) : (
-                  <button
-                    onClick={() => setIsPurchaseModalOpen(true)}
-                    className="w-full text-center text-xs bg-brand border border-brand hover:bg-white hover:text-brand transition-all py-3.5 !text-base leading-none text-white font-bold rounded-lg cursor-pointer shadow-xs"
-                  >
-                    Buy now
-                  </button>
-                )}
-              </div>
-
-            </div>
-
+        {/* What it is and what it costs */}
+        <div className="flex flex-col gap-5">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold leading-tight wrap-break-word text-balance">{product.title}</h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-4 text-sm text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Star size={15} fill={rating ? "currentColor" : "none"} className="text-amber-500" />
+                {rating && loadingReviews ? rating.toFixed(1) : rating ? `${rating.toFixed(1)} from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}` : "No reviews yet"}
+              </span>
+              {product.sold_count > 0 && <span>{product.sold_count} sold</span>}
+            </p>
           </div>
 
-          {/* TABS CONTAINER */}
-          <div className="bg-white border border-line rounded-3xl overflow-hidden shadow-xs flex flex-col">
-            
-            {/* Tabs Header */}
-            <div className="flex bg-[#fafafa] border-b border-line px-6 py-3.5 gap-6 text-xs font-semibold shrink-0">
-              <button
-                onClick={() => setActiveTab("comments")}
-                className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "comments" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
-                }`}
-              >
-                Comments
-              </button>
-              <button
-                onClick={() => setActiveTab("reviews")}
-                className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "reviews" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
-                }`}
-              >
-                Reviews ({reviews.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("ratings")}
-                className={`pb-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeTab === "ratings" ? "border-brand text-brand font-bold" : "border-transparent text-muted hover:text-brand"
-                }`}
-              >
-                Ratings
-              </button>
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="text-4xl font-bold leading-none">{taka(price)}</span>
+            {discount > 0 && originalPrice && (
+              <>
+                <span className="text-lg text-muted line-through">{taka(originalPrice)}</span>
+                <span className="text-base font-semibold text-emerald-700">{discount.toFixed(0)}% off</span>
+              </>
+            )}
+          </p>
+
+          {variants.map((variant: any) => (
+            <div key={variant.name} className="flex flex-col gap-2">
+              <p className="text-sm font-semibold">{variant.name}</p>
+              <div className="flex flex-wrap gap-2">
+                {variant.options.map((option: string) => {
+                  const isSelected = selectedVariants[variant.name] === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedVariants((prev) => ({ ...prev, [variant.name]: option }))}
+                      className={`border px-3.5 py-2 text-sm cursor-pointer ${isSelected ? "border-brand bg-brand/5 font-semibold text-brand" : "border-line hover:border-brand"}`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          ))}
 
-            {/* Tabs Content */}
-            <div className="p-6">
-              {activeTab === "comments" && (
-                <ProductCommentThread
-                  productUid={product.product_uid}
-                  shopUid={product.shop_uid}
-                  currentUserId={currentUserId}
-                  currentUserRole={currentUserRole}
-                  shopOwnerUid={product.owner_uid}
-                />
+          <div className="hidden md:block">{buyButton("w-full py-3.5 text-base")}</div>
+
+          <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-4 text-sm">
+            <dt className="text-muted">Delivery on campus</dt>
+            <dd className="text-right font-semibold">{charges.on_campus ? taka(charges.on_campus) : "Free"}</dd>
+            <dt className="text-muted">Home delivery</dt>
+            <dd className="text-right font-semibold">{charges.standard ? taka(charges.standard) : "Free"}</dd>
+            <dt className="text-muted">Payment</dt>
+            <dd className="text-right font-semibold">Cash on delivery</dd>
+          </dl>
+
+          <div className="-mx-3 flex flex-wrap border-t border-line pt-2">
+            <button type="button" onClick={handleLike} disabled={loadingLikes} aria-pressed={hasLiked} className={iconAction}>
+              <Heart size={19} fill={hasLiked ? "currentColor" : "none"} className={hasLiked ? "text-brand" : ""} />
+              {likeCount} {likeCount === 1 ? "like" : "likes"}
+            </button>
+            <button type="button" onClick={handleSave} aria-pressed={isSaved} className={iconAction}>
+              <Bookmark size={19} fill={isSaved ? "currentColor" : "none"} className={isSaved ? "text-brand" : ""} />
+              {isSaved ? "Saved" : "Save"}
+            </button>
+            <button type="button" onClick={handleShare} className={iconAction}>
+              <Share size={19} /> Share
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+          {(product.description || specs.length > 0) && (
+            <section className="card flex flex-col gap-4 p-4 md:p-6">
+              <h2 className="text-lg font-bold leading-tight">About this product</h2>
+              {product.description && <p className="max-w-prose whitespace-pre-wrap text-sm wrap-break-word">{product.description}</p>}
+              {specs.length > 0 && (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 text-sm">
+                  {specs.map((spec: any, index: number) => (
+                    <div key={index} className="contents">
+                      <dt className="text-muted">{spec.name}</dt>
+                      <dd className="wrap-break-word">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
+            </section>
+          )}
 
-              {activeTab === "reviews" && (
-                <div className="flex flex-col gap-4">
-                  {loadingReviews ? (
-                    <div className="text-center py-6 text-xs text-muted">Loading reviews...</div>
-                  ) : reviews.length > 0 ? (
-                    <div className="flex flex-col gap-4 divide-y divide-line">
-                      {reviews.map((r) => (
-                        <div key={r.review_uid} className="pt-4 first:pt-0 flex flex-col gap-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="relative w-8 h-8 rounded-full overflow-hidden border border-line bg-[#fafafa]">
-                                {r.profile_photo_url ? (
-                                  <Image src={r.profile_photo_url} alt="" fill className="object-cover" />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-brand font-bold text-xs uppercase bg-brand/5">
-                                    {r.username.slice(0, 2).toUpperCase()}
-                                  </div>
-                                )}
-                              </div>
-                              <div>
-                                <p className="text-xs font-bold text-[#1a1a1a]">{r.username}</p>
-                                <p className="text-2xs text-muted font-normal">{new Date(r.created_at).toLocaleDateString()}</p>
-                              </div>
-                            </div>
-                            
-                            {/* Stars */}
-                            <div className="flex gap-0.5 text-amber-400">
-                              {Array.from({ length: 5 }).map((_, starIdx) => (
-                                <svg
-                                  key={starIdx}
-                                  width="12"
-                                  height="12"
-                                  viewBox="0 0 24 24"
-                                  fill={starIdx < r.rating ? "currentColor" : "none"}
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                >
-                                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                </svg>
-                              ))}
-                            </div>
-                          </div>
-                          
-                          {r.review_text && (
-                            <p className="text-xs text-[#555] font-normal leading-relaxed whitespace-pre-wrap pl-10">
-                              {r.review_text}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-12 text-xs text-muted font-normal">
-                      No customer reviews yet. Be the first to buy and leave a review!
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {activeTab === "ratings" && (
-                <div className="flex flex-col md:flex-row gap-8 items-center py-4">
-                  {/* Big Score Card */}
-                  <div className="flex flex-col items-center justify-center text-center p-6 border border-line bg-[#fafafa]/50 rounded-2xl shrink-0 w-full md:w-44 shadow-2xs">
-                    <span className="text-4xl font-bold text-brand leading-none">
-                      {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "0.0"}
-                    </span>
-                    <div className="flex gap-0.5 text-amber-400 mt-2">
-                      {Array.from({ length: 5 }).map((_, starIdx) => {
-                        const avg = product.avg_rating ? Number(product.avg_rating) : 0;
-                        return (
-                          <svg
-                            key={starIdx}
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill={starIdx < Math.round(avg) ? "currentColor" : "none"}
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                          </svg>
-                        );
-                      })}
-                    </div>
-                    <span className="text-2xs text-muted font-normal mt-3 block">
-                      Based on {reviews.length} reviews
-                    </span>
-                    <span className="text-2xs text-brand font-bold mt-1.5 block">
-                      {product.sold_count} units sold
-                    </span>
+          <section className="card flex flex-col gap-4 p-4 md:p-6">
+            <h2 className="text-lg font-bold leading-tight">Reviews</h2>
+            {loadingReviews ? (
+              <div className="skeleton h-16" />
+            ) : reviews.length === 0 ? (
+              <p className="text-sm text-muted">No reviews yet. People who buy this can leave one after delivery.</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-line pb-4">
+                  <div>
+                    <p className="text-4xl font-bold leading-none">{rating.toFixed(1)}</p>
+                    <div className="mt-1.5"><Stars rating={Math.round(rating)} /></div>
                   </div>
-
-                  {/* Rating Breakdown Bars */}
-                  <div className="flex-1 w-full flex flex-col gap-2">
-                    {Array.from({ length: 5 }).map((_, idx) => {
-                      const starNum = 5 - idx;
-                      const count = reviews.filter((r) => Math.round(Number(r.rating)) === starNum).length;
-                      const percent = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
-                      
+                  <div className="flex min-w-48 max-w-sm flex-1 flex-col gap-1">
+                    {[5, 4, 3, 2, 1].map((star) => {
+                      const count = reviews.filter((review) => Math.round(Number(review.rating)) === star).length;
                       return (
-                        <div key={idx} className="flex items-center gap-3 text-xs text-[#555] font-normal">
-                          <span className="w-12 text-right">{starNum} Star</span>
-                          <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                              style={{ width: `${percent}%` }}
-                            />
-                          </div>
-                          <span className="w-8 text-right font-medium">{count}</span>
+                        <div key={star} className="flex items-center gap-2.5 text-xs leading-tight">
+                          <span className="w-3 text-right">{star}</span>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-page">
+                            <span className="block h-full rounded-full bg-amber-400" style={{ width: `${(count / reviews.length) * 100}%` }} />
+                          </span>
+                          <span className="w-5 text-muted">{count}</span>
                         </div>
                       );
                     })}
                   </div>
                 </div>
-              )}
-            </div>
+                <ul className="flex flex-col gap-4">
+                  {reviews.map((review) => (
+                    <li key={review.review_uid} className="flex gap-3 text-sm">
+                      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 font-bold text-brand">
+                        {review.profile_photo_url ? <Image src={review.profile_photo_url} alt="" fill sizes="36px" className="object-cover" /> : review.username?.[0]?.toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-tight">{review.username}</p>
+                        <p className="flex items-center gap-2 text-xs text-muted">
+                          <Stars rating={review.rating} />
+                          {new Date(review.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                        </p>
+                        {review.review_text && <p className="mt-1 whitespace-pre-wrap wrap-break-word">{review.review_text}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
 
-          </div>
-
+          <section className="card flex flex-col gap-4 p-4 md:p-6">
+            <h2 className="text-lg font-bold leading-tight">Questions and comments</h2>
+            <ProductCommentThread
+              productUid={product.product_uid}
+              shopUid={product.shop_uid}
+              currentUserId={currentUserId}
+              currentUserRole={currentUserRole}
+              shopOwnerUid={product.owner_uid}
+            />
+          </section>
         </div>
 
-        {/* RIGHT COLUMN (1/3 width) */}
-        <div className="lg:col-span-1 flex flex-col gap-6">
-          
-          {/* Shop Card */}
-          <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-4">
-            <h3 className="text-xs font-bold text-brand">Sold by</h3>
-            
-            <div className="flex items-center gap-3">
-              <Link href={`/shop/${product.shop_uid}`}>
-                <div className="relative w-12 h-12 rounded-full overflow-hidden border border-line bg-[#fafafa] flex items-center justify-center shrink-0 shadow-xs">
-                  {product.shop_profile_photo_url ? (
-                    <Image src={product.shop_profile_photo_url} alt={product.shop_name} fill className="object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-brand font-bold text-sm uppercase">
-                      {product.shop_name.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                </div>
-              </Link>
-              
-              <div className="min-w-0">
-                <Link href={`/shop/${product.shop_uid}`} className="text-sm font-bold text-[#1a1a1a] hover:text-brand transition-colors truncate block leading-tight">
-                  {product.shop_name}
-                </Link>
-                <span className="text-2xs text-muted leading-none block mt-1.5">
-                  {product.shop_university_name || product.shop_location}
-                </span>
-              </div>
-            </div>
-
-            {/* Shop follow / Contact widgets */}
-            <div className="flex gap-2 mt-1.5 w-full">
-              <button
-                onClick={handleFollow}
-                className={`flex-1 text-center py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
-                  isFollowing
-                    ? "bg-brand text-white border-brand"
-                    : "border-line text-[#555] hover:border-brand hover:text-brand"
-                }`}
-              >
-                {isFollowing ? "Following" : "Follow Shop"}
-              </button>
-
+        <section className="card order-first flex flex-col gap-4 p-4 lg:order-none md:p-5">
+          <Link href={`/shop/${product.shop_uid}`} className="group flex items-center gap-3">
+            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 text-xl font-bold text-brand">
+              {product.shop_profile_photo_url ? <Image src={product.shop_profile_photo_url} alt="" fill sizes="56px" className="object-cover" /> : product.shop_name[0]?.toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-base font-bold leading-tight group-hover:text-brand">{product.shop_name}</span>
+              <span className="block truncate text-sm text-muted">{product.shop_university_name || product.shop_location}</span>
+            </span>
+          </Link>
+          {!isOwner && (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={handleFollow} aria-pressed={isFollowing} className={btnPlain}>{isFollowing ? "Following" : "Follow"}</button>
               <ContactSellerWidget
                 shopUid={product.shop_uid}
                 shopName={product.shop_name}
@@ -807,306 +583,55 @@ export default function ProductDetailsClient({
                 currentUser={currentUserId ? { uid: currentUserId, username: "" } : null}
               />
             </div>
-          </div>
-
-          {/* More products list */}
-          <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-4">
-            <h3 className="text-xs font-bold text-[#1a1a1a]">More from this shop</h3>
-            
-            {loadingMoreProducts ? (
-              <div className="text-center py-6 text-xs text-muted">Loading products...</div>
-            ) : moreProducts.length > 0 ? (
-              <div className="flex flex-col gap-3">
-                {moreProducts.map((p) => (
-                  <Link
-                    key={p.product_uid}
-                    href={`/product/${p.product_uid}`}
-                    className="flex items-center gap-3 p-2 rounded-2xl border border-line hover:border-brand/20 hover:bg-[#fafafa]/50 transition-all"
-                  >
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-50 border border-line shrink-0">
-                      {p.image_url ? (
-                        <Image src={p.image_url} alt="" fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-300">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" />
-                            <circle cx="8.5" cy="8.5" r="1.5" />
-                            <polyline points="21 15 16 10 5 21" />
-                          </svg>
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-xs font-bold text-[#1a1a1a] truncate leading-none">{p.title}</h4>
-                      <p className="text-xs font-semibold text-brand mt-1.5">{taka(p.price)}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6 text-xs text-muted font-normal">
-                No other products found.
-              </div>
-            )}
-          </div>
-
-        </div>
-
+          )}
+        </section>
       </div>
 
-      {/* PURCHASE FLOW MODAL */}
-      {isPurchaseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/55 backdrop-blur-xs" onClick={() => setIsPurchaseModalOpen(false)} />
-          <div className="relative z-10 bg-[#fcfcfd] border border-line max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh] rounded-lg shadow-none">
-            
-            {/* Modal Header */}
-            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-[#fcfbfa] shrink-0">
-              <div>
-                <p className="text-2xs font-bold text-brand">New order</p>
-                <h3 className="text-sm font-bold text-[#1a1a1a] mt-0.5">Order from {product.shop_name}</h3>
-              </div>
-              <button
-                onClick={() => setIsPurchaseModalOpen(false)}
-                className="text-muted hover:text-brand outline-none"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Modal Form Content */}
-            <form onSubmit={handleConfirmPurchase} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 custom-scrollbar text-xs">
-              
-              {/* Product and Quantity Selector */}
-              <div className="flex items-center justify-between p-3 border border-line bg-white rounded-lg">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-line shrink-0">
-                    {allImages[0] ? (
-                      <Image src={allImages[0]} alt="" fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-300">
-                        Image
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-[#1a1a1a] truncate leading-none">{product.title}</p>
-                    <p className="text-brand font-bold mt-1.5">{taka(discountedPrice)}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center border border-line bg-white rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-r border-line select-none cursor-pointer rounded-lg bg-white"
-                  >
-                    -
-                  </button>
-                  <span className="px-4 font-bold text-[#1a1a1a]">{quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="px-3 py-1.5 hover:bg-gray-50 font-bold border-l border-line select-none cursor-pointer rounded-lg bg-white"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Variants / Product options */}
-              {parsedVariants && parsedVariants.length > 0 && (
-                <div className="flex flex-col gap-3 py-1">
-                  <h4 className="font-bold text-[#1a1a1a]">Select Options</h4>
-                  <div className="flex flex-col gap-3">
-                    {parsedVariants.map((v: any, idx: number) => (
-                      <div key={idx} className="flex flex-col gap-1.5">
-                        <span className="text-2xs font-semibold text-muted">{v.name}:</span>
-                        <div className="flex flex-wrap gap-2">
-                          {v.options && Array.isArray(v.options) && v.options.map((opt: string, oIdx: number) => {
-                            const isSelected = selectedVariants[v.name] === opt;
-                            return (
-                              <button
-                                key={oIdx}
-                                type="button"
-                                onClick={() => setSelectedVariants((prev) => ({ ...prev, [v.name]: opt }))}
-                                className={`px-3 py-1.5 border font-medium transition-all cursor-pointer rounded-lg ${
-                                  isSelected
-                                    ? "border-brand bg-brand/5 text-brand"
-                                    : "border-line hover:border-gray-300 bg-white text-gray-700"
-                                }`}
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Shipping parameters info */}
-              <div className="flex flex-col gap-3 mt-1">
-                <h4 className="font-bold text-[#1a1a1a]">Shipping Details</h4>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {([
-                    { type: "on_campus", label: "On campus", charge: campusCharge },
-                    { type: "standard", label: "Home delivery", charge: homeCharge },
-                  ] as const).map((choice) => (
-                    <button
-                      key={choice.type}
-                      type="button"
-                      aria-pressed={deliveryType === choice.type}
-                      onClick={() => setDeliveryType(choice.type)}
-                      className={`border px-3 py-2.5 text-left cursor-pointer ${
-                        deliveryType === choice.type
-                          ? "border-brand bg-brand/5 text-brand"
-                          : "border-line text-[#1a1a1a]"
-                      }`}
-                    >
-                      <span className="block font-bold">{choice.label}</span>
-                      <span className="block text-2xs">{choice.charge === 0 ? "Free" : taka(choice.charge)}</span>
-                    </button>
-                  ))}
-                </div>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-2xs font-semibold text-muted">Customer Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-2xs font-semibold text-muted">Customer Phone</label>
-                    <input
-                      type="text"
-                      required
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-2xs font-semibold text-muted">Email address</label>
-                  <input
-                    type="email"
-                    required
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-2xs font-semibold text-muted">Delivery Address</label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={deliveryAddress}
-                    onChange={(e) => setDeliveryAddress(e.target.value)}
-                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a] resize-none"
-                    placeholder="Dorm building, room number, university street..."
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-2xs font-semibold text-muted">Note for seller (optional)</label>
-                  <input
-                    type="text"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. Please wrap carefully..."
-                    className="w-full border border-line rounded-lg px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
-                  />
-                </div>
-              </div>
-
-              {/* Payment method selection */}
-              <div className="flex flex-col gap-2 border-t border-line pt-4 mt-2">
-                <h4 className="font-bold text-[#1a1a1a]">Payment Method</h4>
-                <div className="grid grid-cols-3 gap-2 text-center text-2xs font-bold">
-                  <div className="p-3 border border-brand bg-brand/5 text-brand rounded-lg flex flex-col items-center justify-center gap-1 cursor-default">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="5" width="20" height="14" rx="2" />
-                      <line x1="2" y1="10" x2="22" y2="10" />
-                    </svg>
-                    <span>COD (Cash)</span>
-                  </div>
-                  
-                  <div className="p-3 border border-line bg-gray-50 text-muted rounded-lg flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
-                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-2xs text-white">b</span>
-                    <span>bKash</span>
-                  </div>
-
-                  <div className="p-3 border border-line bg-gray-50 text-muted rounded-lg flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed select-none">
-                    <span className="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-2xs text-white">n</span>
-                    <span>Nagad</span>
-                  </div>
-                </div>
-              </div>
-
-            </form>
-
-            {/* Modal Actions */}
-            <div className="w-full border-t border-line px-6 py-4 flex flex-col gap-3 bg-[#fcfbfa] shrink-0">
-              <div className="flex flex-col gap-1.5 text-xs text-muted font-normal px-1">
-                <div className="flex justify-between">
-                  <span>Subtotal ({quantity} unit{quantity > 1 ? "s" : ""})</span>
-                  <span className="font-semibold text-[#1a1a1a]">{taka(discountedPrice * quantity)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Delivery Charge</span>
-                  <span className="font-semibold text-[#1a1a1a]">
-                    {taka(deliveryCharge)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-dashed border-line pt-2 text-sm font-bold text-[#1a1a1a]">
-                  <span>Total cost</span>
-                  <span className="text-brand">{taka(totalCost)}</span>
-                </div>
-              </div>
-
-              <div className="flex gap-3 justify-end mt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsPurchaseModalOpen(false)}
-                  className="px-4 py-2 border border-line hover:bg-gray-50 text-xs font-semibold text-muted rounded-lg cursor-pointer bg-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmPurchase}
-                  disabled={submittingOrder}
-                  className="px-5 py-2 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors"
-                >
-                  {submittingOrder ? "Placing Order..." : "Place order"}
-                </button>
-              </div>
-            </div>
-
+      {moreProducts.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-bold leading-tight">More from {product.shop_name}</h2>
+            <Link href={`/shop/${product.shop_uid}`} className="shrink-0 text-sm text-brand hover:underline">See all</Link>
           </div>
-        </div>
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+            {moreProducts.map((item) => <ProductTile key={item.product_uid} product={{ ...item, shop_name: product.shop_name }} />)}
+          </div>
+        </section>
       )}
 
-      {/* Interactive Lightbox */}
-      {lightboxSrc && (
-        <Lightbox
-          src={lightboxSrc}
-          alt={product.title}
-          onClose={() => setLightboxSrc(null)}
+      {/* Phones: price and buy button stay in reach while scrolling */}
+      <div className="sticky bottom-0 z-20 -mx-1 flex items-center justify-between gap-4 rounded-t-2xl border border-line bg-white px-4 py-3 md:hidden">
+        <span className="text-xl font-bold leading-none">{taka(price)}</span>
+        {buyButton("flex-1 max-w-56 py-3")}
+      </div>
+
+      {isPurchaseModalOpen && (
+        <OrderWindow
+          title={product.title}
+          shopName={product.shop_name}
+          image={images[0]}
+          options={Object.entries(selectedVariants).map(([name, option]) => `${name}: ${option}`).join(", ")}
+          unitPrice={price}
+          quantity={quantity}
+          onQuantity={setQuantity}
+          delivery={deliveryType}
+          onDelivery={setDeliveryType}
+          charges={charges}
+          details={{ name: customerName, phone: customerPhone, email: customerEmail, address: deliveryAddress, note }}
+          onDetails={(change) => {
+            if (change.name !== undefined) setCustomerName(change.name);
+            if (change.phone !== undefined) setCustomerPhone(change.phone);
+            if (change.email !== undefined) setCustomerEmail(change.email);
+            if (change.address !== undefined) setDeliveryAddress(change.address);
+            if (change.note !== undefined) setNote(change.note);
+          }}
+          sending={submittingOrder}
+          onSubmit={handleConfirmPurchase}
+          onClose={() => setIsPurchaseModalOpen(false)}
         />
       )}
+
+      {lightboxSrc && <Lightbox src={lightboxSrc} alt={product.title} onClose={() => setLightboxSrc(null)} />}
     </div>
   );
 }

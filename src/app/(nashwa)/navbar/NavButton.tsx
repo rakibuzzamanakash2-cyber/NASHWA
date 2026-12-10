@@ -27,7 +27,7 @@ function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemP
       <span className={`relative ${bounce ? "animate-bounce" : ""}`}>
         <Icon stroke={1.5} size={22} />
         {count > 0 && (
-          <span className="absolute -top-1.5 left-3 min-w-4.5 h-4.5 px-1 rounded-full bg-brand border-2 border-white text-white text-[10px] font-bold leading-none flex items-center justify-center box-content">
+          <span className="absolute -top-2 left-3 min-w-4.5 h-4.5 px-1 rounded-full bg-brand text-white text-[10px] font-bold leading-none flex items-center justify-center">
             {count > 99 ? "99+" : count}
           </span>
         )}

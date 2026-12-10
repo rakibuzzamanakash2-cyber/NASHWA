@@ -14,7 +14,7 @@ export default async function NotificationsPage() {
     const res = await pool.query(
       `SELECT notif_uid, type, title, body, link, is_read, created_at
        FROM notification
-       WHERE user_uid = $1
+       WHERE user_uid = $1 AND shop_uid IS NULL
        ORDER BY created_at DESC
        LIMIT 50`,
       [user.uid],

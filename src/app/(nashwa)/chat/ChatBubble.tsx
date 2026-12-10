@@ -256,7 +256,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
           isSellerView ? (
             <div className="text-center py-6 text-muted">
               <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-2xs font-normal">Awaiting customer shipping &amp; delivery confirmation...</p>
+              <p className="text-2xs font-normal">Waiting for the customer to fill in the delivery details</p>
             </div>
           ) : (
             <form onSubmit={handleSubmitOrder} className="flex flex-col gap-3">
