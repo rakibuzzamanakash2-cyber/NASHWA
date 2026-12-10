@@ -1,23 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
-import { connectSocket, disconnectSocket } from "@/lib/socket-client";
+import { useEffect, useRef } from "react";
+import { connectSocket, reconnectSocket } from "@/lib/socket-client";
 import { useAuthStore } from "@/zustand/authStore";
 
 export default function SocketProvider({ children }: { children: React.ReactNode }) {
-  const user = useAuthStore((s) => s.user);
+  const uid = useAuthStore((s) => s.user?.uid ?? null);
+  const previousUid = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
-    const socket = connectSocket();
-
-    // Identify this user to socket server
-    socket.emit("identify", { uid: user.uid });
-
-    return () => {
-      // Do not disconnect on unmount (keep persistent connection)
-    };
-  }, [user]);
+    if (uid !== previousUid.current) {
+      previousUid.current = uid;
+      reconnectSocket();
+    }
+    if (uid) connectSocket();
+  }, [uid]);
 
   return <>{children}</>;
 }

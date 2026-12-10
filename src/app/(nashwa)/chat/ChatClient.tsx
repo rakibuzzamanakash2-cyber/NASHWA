@@ -192,9 +192,12 @@ export default function ChatClient({
     socket.emit("join:chat", { shopId: activeShopId, userId: currentUserId });
 
     const handleNewMessage = (message: Message) => {
-      if (active) {
+      if (active && message.shop_uid === activeShopId) {
         setChatMessages((prev) => {
-          if (prev.some((m) => m.message_uid === message.message_uid)) return prev;
+          // An order form is sent again when its status changes
+          if (prev.some((m) => m.message_uid === message.message_uid)) {
+            return prev.map((m) => (m.message_uid === message.message_uid ? message : m));
+          }
           return [...prev, message];
         });
 

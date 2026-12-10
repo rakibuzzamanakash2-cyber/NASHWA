@@ -543,9 +543,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     socket.emit("join:chat", { shopId: shop.shop_uid, userId: activeThreadUid });
 
     const handleNewMessage = (message: Message) => {
-      if (active) {
+      const isThisThread =
+        message.shop_uid === shop.shop_uid &&
+        (message.sender_uid === activeThreadUid || message.receiver_uid === activeThreadUid);
+      if (active && isThisThread) {
         setChatMessages((prev) => {
-          if (prev.some((m) => m.message_uid === message.message_uid)) return prev;
+          // An order form is sent again when its status changes
+          if (prev.some((m) => m.message_uid === message.message_uid)) {
+            return prev.map((m) => (m.message_uid === message.message_uid ? message : m));
+          }
           return [...prev, message];
         });
 

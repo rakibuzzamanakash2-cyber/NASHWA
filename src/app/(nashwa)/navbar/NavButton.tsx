@@ -67,8 +67,6 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
       .catch(() => {});
 
     const socket = connectSocket();
-    socket.emit("identify", { uid: currentUser.uid });
-    socket.emit("join:product", { productId: `user-${currentUser.uid}` });
     
     const handleNewNotification = (data: { title: string; unread: number }) => {
       if (data.title && data.title.startsWith("New message from")) {
