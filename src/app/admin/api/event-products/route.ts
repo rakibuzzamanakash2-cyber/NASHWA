@@ -65,6 +65,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Submission not found." }, { status: 404 });
     }
 
+    // The product waits as "event_pending" until it is reviewed. After that it
+    // goes live: in the event if approved, otherwise as a regular product.
+    await pool.query(
+      `UPDATE product
+       SET status = 'active', product_type = $1
+       WHERE product_uid = $2 AND status = 'event_pending'`,
+      [action === "approve" ? "event" : "regular", product_uid]
+    );
+
     const { shop_uid } = updateRes.rows[0];
 
     // Fetch shop details to notify the owner
@@ -93,7 +102,7 @@ export async function POST(request: Request) {
         title: action === "approve" ? "Product Approved for Event!" : "Product Rejected for Event",
         body: action === "approve"
           ? `Your product "${productTitle}" from "${shopName}" has been approved to participate in "${eventTitle}".`
-          : `Your product "${productTitle}" request to participate in "${eventTitle}" was rejected.`,
+          : `Your product "${productTitle}" wasn't accepted for "${eventTitle}". It is now listed as a regular product.`,
         link: "/shop/dashboard",
       });
     }

@@ -24,11 +24,12 @@ export default async function FeastsEventsPage() {
   let events: any[] = [];
   try {
     const eventsRes = await pool.query(
-      `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.ends_at,
+      `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, COALESCE(e.host_name, s.shop_name, 'Nashwa') AS host_name, e.venue, e.start_at, e.ends_at,
               s.shop_name, s.profile_photo_url AS shop_avatar
        FROM campus_event e
-       JOIN shop s ON s.shop_uid = e.shop_uid
-       ORDER BY e.ends_at ASC`
+       LEFT JOIN shop s ON s.shop_uid = e.shop_uid
+       WHERE e.ends_at > NOW() AND e.is_active = TRUE
+       ORDER BY e.start_at ASC`
     );
 
     events = eventsRes.rows;
@@ -77,7 +78,7 @@ export default async function FeastsEventsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {events.map((event) => {
                 const endVal = new Date(event.ends_at);
-                const startVal = new Date(endVal.getTime() - 2 * 60 * 60 * 1000);
+                const startVal = new Date(event.start_at);
                 const gCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
                   event.title
                 )}&dates=${formatDateForGCal(startVal)}/${formatDateForGCal(endVal)}&details=${encodeURIComponent(
@@ -122,7 +123,12 @@ export default async function FeastsEventsPage() {
                           )}
                         </div>
                         <span className="text-xs text-[#787878] truncate">
-                          Organized by <Link href={`/shop/${event.shop_uid}`} className="font-medium text-[#1a1a1a] hover:text-[#BA5B55] transition-colors">{event.shop_name}</Link>
+                          Organized by{" "}
+                          {event.shop_uid ? (
+                            <Link href={`/shop/${event.shop_uid}`} className="font-medium text-[#1a1a1a] hover:text-[#BA5B55] transition-colors">{event.shop_name}</Link>
+                          ) : (
+                            <span className="font-medium text-[#1a1a1a]">{event.host_name}</span>
+                          )}
                         </span>
                       </div>
 
@@ -166,13 +172,15 @@ export default async function FeastsEventsPage() {
                             Add to Calendar
                           </a>
                           
-                          <Link
-                            href={`/shop/${event.shop_uid}`}
-                            className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2 bg-[#BA5B55] border border-[#BA5B55] text-white text-xs font-medium hover:bg-white hover:text-[#BA5B55] transition-all duration-300 rounded-sm"
-                          >
-                            <Store size={14} />
-                            Visit Shop
-                          </Link>
+                          {event.shop_uid && (
+                            <Link
+                              href={`/shop/${event.shop_uid}`}
+                              className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2 bg-[#BA5B55] border border-[#BA5B55] text-white text-xs font-medium hover:bg-white hover:text-[#BA5B55] transition-all duration-300 rounded-sm"
+                            >
+                              <Store size={14} />
+                              Visit Shop
+                            </Link>
+                          )}
                         </div>
                       </div>
                     </div>

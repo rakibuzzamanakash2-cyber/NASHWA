@@ -25,7 +25,7 @@ export default async function UniversityPage() {
               COUNT(s.shop_uid)::int AS shop_count
        FROM partner_university pu
        LEFT JOIN shop_join_university sju ON sju.university_uid = pu.university_uid AND sju.status = 'approved'
-       LEFT JOIN shop s ON s.shop_uid = sju.shop_uid AND s.status = 'approved'
+       LEFT JOIN shop s ON s.shop_uid = sju.shop_uid AND s.status = 'approved' AND s.is_blocked = FALSE
        GROUP BY pu.university_uid, pu.university_name, pu.logo_url
        HAVING COUNT(s.shop_uid) > 0
        ORDER BY pu.university_name ASC`

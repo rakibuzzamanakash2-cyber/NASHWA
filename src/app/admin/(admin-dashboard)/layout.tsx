@@ -13,7 +13,7 @@ export default async function AdminLayout({
   const { admin, clearCookies } = await adminAuthMe();
 
   if (clearCookies) {
-    redirect("/api/clear-cookie");
+    redirect("/api/clear-cookie?admin=1");
   }
 
   if (!admin) {

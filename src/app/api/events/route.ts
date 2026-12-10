@@ -24,7 +24,7 @@ export async function GET(request: Request) {
         `SELECT e.event_uid, e.shop_uid, e.title, e.description, e.image_url, e.host_name, e.venue, e.ends_at, e.created_at,
                 s.shop_name
          FROM campus_event e
-         JOIN shop s ON s.shop_uid = e.shop_uid
+         LEFT JOIN shop s ON s.shop_uid = e.shop_uid
          ORDER BY e.created_at DESC`
       );
     }

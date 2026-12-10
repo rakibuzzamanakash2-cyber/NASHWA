@@ -46,7 +46,7 @@ const OTP = async () => {
           />
           <p>{payload.email as string}</p>
           <Link
-            href="/account-email"
+            href="/email"
             className="text-[#BA5B55] hover:underline w-fit"
           >
             change
