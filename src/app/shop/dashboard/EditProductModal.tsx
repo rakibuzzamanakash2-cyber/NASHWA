@@ -5,6 +5,8 @@ import { useToastStore } from "@/zustand/toastStore";
 import { PlusCircle, Trash, Plus } from "@mynaui/icons-react";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import { CATEGORIES } from "@/lib/categories";
+import DeliveryFields, { toDeliveryNumbers, type DeliveryValues } from "./DeliveryFields";
+import ListingTypeField, { type ListingType } from "./ListingTypeField";
 
 interface VariantField {
   name: string;
@@ -84,7 +86,16 @@ export default function EditProductModal({
   const [category, setCategory] = useState(product.category || "");
   
   // Delivery Charge
-  const [deliveryCharge, setDeliveryCharge] = useState(product.inside_delivery_charge !== null ? String(product.inside_delivery_charge) : "");
+  const [delivery, setDelivery] = useState<DeliveryValues>({
+    campus: product.inside_delivery_charge !== null ? String(Number(product.inside_delivery_charge)) : "",
+    home: product.outside_delivery_charge !== null ? String(Number(product.outside_delivery_charge)) : "",
+    freeCampus: !!product.free_on_campus_delivery,
+  });
+  const isEventProduct = product.product_type === "event";
+  const [listing, setListing] = useState<ListingType>({
+    type: product.product_type === "preorder" ? "preorder" : "regular",
+    eventUid: "",
+  });
 
   // Discounts
   const [discountPercent, setDiscountPercent] = useState(product.discount_percent !== null ? String(product.discount_percent) : "");
@@ -158,8 +169,6 @@ export default function EditProductModal({
     const finalPrice = discount > 0 ? basePrice * (1 - discount / 100) : basePrice;
     const origPrice = discount > 0 ? basePrice : null;
 
-    const parsedDeliveryCharge = deliveryCharge ? parseFloat(deliveryCharge) : 0;
-
     const processedOptions = options
       .map(o => ({ name: o.name.trim(), value: o.value.trim() }))
       .filter(o => o.name && o.value);
@@ -201,11 +210,10 @@ export default function EditProductModal({
           price: finalPrice,
           originalPrice: origPrice,
           discountPercent: discount,
-          insideDeliveryCharge: parsedDeliveryCharge,
-          outsideDeliveryCharge: parsedDeliveryCharge,
-          freeOnCampusDelivery: false,
+          ...toDeliveryNumbers(delivery),
           variants: processedVariants,
           productDetails: processedOptions,
+          productType: isEventProduct ? undefined : listing.type,
           images: [...existingUrls, ...newUrls],
         }),
       });
@@ -257,6 +265,10 @@ export default function EditProductModal({
 
         {/* Scrollable Form Body */}
         <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
+          {!isEventProduct && (
+            <ListingTypeField value={listing} onChange={setListing} allowEvent={false} />
+          )}
+
           
           {/* STEP 1: Product Images selection */}
           <div className="flex flex-col gap-3">
@@ -282,7 +294,7 @@ export default function EditProductModal({
                 />
                 <label
                   htmlFor="edit-image-picker"
-                  className={`w-full aspect-square border border-dashed flex flex-col justify-center items-center gap-1 text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`w-full h-28 sm:h-auto sm:aspect-square border border-dashed flex flex-col justify-center items-center gap-1 text-xs font-semibold cursor-pointer transition-colors ${
                     existingUrls.length + selectedFiles.length >= 4
                       ? "bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed"
                       : "border-[#eadfdb] text-[#787878] hover:border-[#BA5B55] hover:text-[#BA5B55] bg-[#fbf9f8]"
@@ -391,18 +403,8 @@ export default function EditProductModal({
           </div>
 
           {/* STEP 5: Delivery Charge */}
-          <div className="flex flex-col gap-1 border-t border-gray-100 pt-5">
-            <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#BA5B55]">
-              5. Delivery Charge (BDT)
-            </label>
-            <input
-              type="number"
-              placeholder="0 (or blank for N/A)"
-              value={deliveryCharge}
-              onChange={(e) => setDeliveryCharge(e.target.value)}
-              className="w-full border border-[#eadfdb] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#BA5B55] rounded-none"
-            />
-          </div>
+          <DeliveryFields values={delivery} onChange={setDelivery} />
+
 
           {/* STEP 6: Category selection */}
           <div className="grid grid-cols-1 gap-4 border-t border-gray-100 pt-5">

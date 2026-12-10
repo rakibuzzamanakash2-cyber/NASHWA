@@ -483,6 +483,22 @@ export default function ProfileClient({
     }
   };
 
+  const handleCancelOrder = async (orderUid: string) => {
+    if (!confirm("Cancel this order?")) return;
+    try {
+      const res = await fetch(`/api/orders/${orderUid}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+        body: JSON.stringify({ status: "cancelled" }),
+      });
+      const data = await res.json();
+      addToast(res.ok ? "Order cancelled" : data.error || "Couldn't cancel the order", res.ok ? "success" : "error");
+      router.refresh();
+    } catch {
+      addToast("Network error. Please try again.", "error");
+    }
+  };
+
   const handleLogout = async (e: React.MouseEvent) => {
     e.preventDefault();
     const result = await logout();
@@ -756,6 +772,15 @@ export default function ProfileClient({
                           </div>
                           
                           <div className="flex items-center gap-3">
+                            {order.status === "pending" && (
+                              <button
+                                type="button"
+                                onClick={() => handleCancelOrder(order.order_uid)}
+                                className="px-3 py-1.5 text-[11px] font-semibold border border-red-200 text-red-600 rounded-xl hover:bg-red-50 cursor-pointer"
+                              >
+                                Cancel order
+                              </button>
+                            )}
                             <span className={`px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider ${
                               order.status === "pending" && "bg-amber-50 text-amber-700 border border-amber-200"
                             } ${

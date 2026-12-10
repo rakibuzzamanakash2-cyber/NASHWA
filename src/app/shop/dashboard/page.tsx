@@ -88,7 +88,7 @@ export default async function ShopDashboardPage() {
     const productsRes = await pool.query(
       `SELECT p.product_uid, p.title, p.description, p.price, p.currency,
               p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
-              p.original_price, p.discount_percent, p.product_type, p.variants, p.category, p.product_details,
+              p.original_price, p.discount_percent, p.product_type, p.status, p.variants, p.category, p.product_details,
               COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.position ASC, pi.id ASC) FROM product_image pi WHERE pi.product_uid = p.product_uid), '[]') AS image_urls,
               (
                 SELECT pi.image_url
@@ -108,7 +108,7 @@ export default async function ShopDashboardPage() {
                 WHERE pc.product_uid = p.product_uid
               ) AS comment_count
        FROM product p
-       WHERE p.shop_uid = $1 AND p.status = 'active'
+       WHERE p.shop_uid = $1 AND p.status IN ('active', 'event_pending')
        ORDER BY p.created_at DESC`,
       [activeShopUid]
     );

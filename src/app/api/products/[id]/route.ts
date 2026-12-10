@@ -59,6 +59,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       variants = [],
       productDetails = [],
       images = [], // full list of remaining/new image URLs
+      productType, // only regular <-> preorder; event products keep their type
     } = body;
 
     if (typeof title !== "string" || !title.trim()) {
@@ -91,7 +92,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
        SET title = $1, description = $2, category = $3, price = $4,
            original_price = $5, discount_percent = $6,
            inside_delivery_charge = $7, outside_delivery_charge = $8,
-           free_on_campus_delivery = $9, variants = $10, product_details = $11
+           free_on_campus_delivery = $9, variants = $10, product_details = $11,
+           product_type = CASE WHEN product_type <> 'event' AND $13::text IN ('regular', 'preorder')
+                               THEN $13::text ELSE product_type END
        WHERE product_uid = $12`,
       [
         title,
@@ -106,6 +109,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         JSON.stringify(variants),
         JSON.stringify(productDetails),
         id,
+        productType ?? null,
       ]
     );
 

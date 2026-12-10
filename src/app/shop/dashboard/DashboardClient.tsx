@@ -20,6 +20,7 @@ import EventCountdown from "@/components/EventCountdown";
 import ChatBubble from "@/app/(nashwa)/chat/ChatBubble";
 import JoinUniversityModal from "./JoinUniversityModal";
 import PayFeeModal from "./PayFeeModal";
+import OrderFormCreator from "./OrderFormCreator";
 import { ArrowLeft,
   Mail,
   Pin,
@@ -82,6 +83,7 @@ interface DashboardClientProps {
     discount_percent?: string | number | null;
     category?: string | null;
     product_type?: string;
+    status?: string;
     variants?: any;
     image_urls?: string[];
   }>;
@@ -157,6 +159,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const { setActiveShop } = useAuthStore();
   const [isPending, startTransition] = useTransition();
   const [isPayFeeOpen, setIsPayFeeOpen] = useState(false);
+  const liveProducts = products.filter((p) => p.status !== "event_pending");
 
   // Image Upload / Cropping / Lightbox States
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
@@ -407,17 +410,18 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const [sendingReply, setSendingReply] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Order Form Creator State
-  const [showOrderFormCreator, setShowOrderFormCreator] = useState(false);
-  const [selectedProductUid, setSelectedProductUid] = useState("");
-  const [orderFormQty, setOrderFormQty] = useState(1);
-  const [orderFormPrice, setOrderFormPrice] = useState("");
+  const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
 
   // Auto-open assign-university for legacy shops
   useEffect(() => {
-    if (!shop.university_name) {
-      setShowAssignUniversity(true);
+    if (shop.university_name) return;
+    try {
+      if (sessionStorage.getItem("asked-university")) return;
+      sessionStorage.setItem("asked-university", "1");
+    } catch {
+      // Storage can be turned off in the browser
     }
+    setShowAssignUniversity(true);
   }, [shop.university_name]);
 
   // Load events when Event tab is activated
@@ -440,16 +444,6 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     };
     fetchEvents();
   }, [activeTab, shop.shop_uid]);
-
-  // Update order form price when a product is selected
-  useEffect(() => {
-    if (selectedProductUid && products) {
-      const selectedProduct = products.find((p) => p.product_uid === selectedProductUid);
-      if (selectedProduct) {
-        setOrderFormPrice(selectedProduct.price);
-      }
-    }
-  }, [selectedProductUid, products]);
 
   const fetchThreads = async (showLoading = true) => {
     if (showLoading) setLoadingThreads(true);
@@ -694,73 +688,6 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     }
   };
 
-  const handleSendOrderForm = async () => {
-    if (!selectedProductUid || !activeThreadUid) {
-      addToast("Please select a product first", "error");
-      return;
-    }
-
-    const selectedProduct = products.find((p) => p.product_uid === selectedProductUid);
-    if (!selectedProduct) {
-      addToast("Product not found", "error");
-      return;
-    }
-
-    setSendingReply(true);
-
-    const formDataPayload = {
-      status: "pending",
-      product_uid: selectedProduct.product_uid,
-      product_title: selectedProduct.title,
-      unit_price: Number(orderFormPrice || selectedProduct.price),
-      quantity: Number(orderFormQty || 1),
-      inside_delivery_charge: Number(selectedProduct.inside_delivery_charge ?? 0),
-      outside_delivery_charge: Number(selectedProduct.outside_delivery_charge ?? 0),
-      free_on_campus_delivery: !!selectedProduct.free_on_campus_delivery,
-    };
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: JSON.stringify({
-          shopUid: shop.shop_uid,
-          receiverUid: activeThreadUid,
-          messageText: "Order Form",
-          messageType: "order_form",
-          formData: formDataPayload,
-          isShopMode: true,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        // Relying on Socket.io for adding the message to the chat
-        
-        // Update threads list locally
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.customer_uid === activeThreadUid
-              ? { ...t, last_message: "Sent order form", last_message_time: new Date().toISOString() }
-              : t
-          )
-        );
-        setShowOrderFormCreator(false);
-        setSelectedProductUid("");
-        setOrderFormQty(1);
-      } else {
-        addToast(data.error || "Failed to send order form", "error");
-      }
-    } catch (err) {
-      addToast("Failed to send order form due to network error", "error");
-    } finally {
-      setSendingReply(false);
-    }
-  };
-
   return (
     <>
     <div className="flex h-full w-full bg-[#fbfbfb] text-[#1a1a1a] overflow-y-auto justify-center px-1 py-1 md:px-4 md:py-6 custom-scrollbar">
@@ -969,6 +896,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       <div key={product.product_uid} className="rounded-2xl border border-[#eadfdb] bg-[#fdfdfc] p-5 flex flex-col gap-4 shadow-sm">
                         <div className="flex items-start justify-between gap-4">
                           <div className="min-w-0 flex-1">
+                            {product.status === "event_pending" ? (
+                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Waiting for event approval</span>
+                            ) : product.product_type === "preorder" ? (
+                              <span className="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Pre-order</span>
+                            ) : product.product_type === "event" ? (
+                              <span className="inline-block bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Event product</span>
+                            ) : null}
 
                             <h4 className="mt-1 truncate text-lg font-bold text-[#1a1a1a]">{product.title}</h4>
                             <p className="mt-1 text-xs text-[#4f4f4f] leading-relaxed font-light line-clamp-2">{product.description || "No description added."}</p>
@@ -1263,6 +1197,16 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
                     {/* Chat Reply Form */}
                     <form onSubmit={handleSendReply} className="p-2 md:p-4 border-t border-gray-100 bg-white flex gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsOrderFormOpen(true)}
+                        disabled={liveProducts.length === 0}
+                        title={liveProducts.length === 0 ? "Add a product first" : "Send an order form"}
+                        className="h-10 px-3 border border-[#BA5B55] text-[#BA5B55] hover:bg-[#BA5B55] hover:text-white disabled:opacity-40 text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <ListCheck size={16} />
+                        <span className="sr-only sm:not-sr-only">Order form</span>
+                      </button>
                       <input
                         type="text"
                         value={replyText}
@@ -1937,6 +1881,17 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
             </div>
           </div>
         </div>
+      )}
+
+      {isOrderFormOpen && activeThreadUid && (
+        <OrderFormCreator
+          shopUid={shop.shop_uid}
+          customerUid={activeThreadUid}
+          customerName={threads.find((t) => t.customer_uid === activeThreadUid)?.customer_name || "The customer"}
+          products={liveProducts}
+          onClose={() => setIsOrderFormOpen(false)}
+          onSent={() => fetchThreads(false)}
+        />
       )}
 
       {isPayFeeOpen && (

@@ -65,7 +65,17 @@ export async function POST(req: NextRequest) {
     // Determine product status
     let status: string = "active";
     let finalProductType = productType;
+    if (!eventUid && !["regular", "preorder"].includes(productType)) {
+      return NextResponse.json({ error: "Choose a valid listing type" }, { status: 400 });
+    }
     if (eventUid) {
+      const eventRes = await pool.query(
+        `SELECT 1 FROM campus_event WHERE event_uid = $1 AND ends_at > NOW() AND is_active = TRUE`,
+        [eventUid]
+      );
+      if (eventRes.rowCount === 0) {
+        return NextResponse.json({ error: "This event is over or no longer available" }, { status: 400 });
+      }
       status = "event_pending";
       finalProductType = "event";
     }

@@ -60,11 +60,11 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
         .then((res) => res.json())
         .then((data) => {
           if (data.success && data.user) {
-            setCustomerName(data.user.username || "");
-            setCustomerPhone(data.user.phone || "");
-            setDeliveryAddress(data.user.address || "");
-            setCity(data.user.city || "");
-            setPostalCode(data.user.postal_code || "");
+            setCustomerName((typed) => typed || data.user.username || "");
+            setCustomerPhone((typed) => typed || data.user.phone || "");
+            setDeliveryAddress((typed) => typed || data.user.address || "");
+            setCity((typed) => typed || data.user.city || "");
+            setPostalCode((typed) => typed || data.user.postal_code || "");
           }
         })
         .catch(() => {});
