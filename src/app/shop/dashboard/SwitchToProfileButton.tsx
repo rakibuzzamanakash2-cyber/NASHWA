@@ -59,6 +59,7 @@ const SwitchToProfileButton = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="Switch account"
         className="flex items-center gap-2 px-3 py-1.5 bg-[#BA5B55]/10 hover:bg-[#BA5B55]/20 text-[#BA5B55] border border-[#BA5B55]/30 text-sm font-medium rounded transition-colors cursor-pointer outline-none shadow-xs"
       >
         <div className="w-5 h-5 bg-[#BA5B55] text-white text-xs font-bold rounded-full flex justify-center items-center">
@@ -66,7 +67,7 @@ const SwitchToProfileButton = () => {
             {user?.username?.charAt(0).toUpperCase() || "U"}
           </p>
         </div>
-        <p className="leading-none font-semibold">{activeShop ? activeShop.shop_name : "My Account"}</p>
+        <p className="leading-none font-semibold hidden md:block">{activeShop ? activeShop.shop_name : "My Account"}</p>
       </button>
 
       {isOpen && (

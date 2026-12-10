@@ -69,7 +69,7 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar bg-[#f2f4f7] py-6 px-4">
+    <div className="h-full overflow-y-auto custom-scrollbar w-full bg-[#f2f4f7] py-1 px-1 md:py-6 md:px-4">
       <div className="max-w-5xl mx-auto">
         <ProductDetailsClient
           product={product}

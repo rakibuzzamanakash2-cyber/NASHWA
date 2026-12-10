@@ -69,7 +69,7 @@ export default function ContactSellerWidget({
   // Scroll to bottom on new messages
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [messages, isOpen]);
 

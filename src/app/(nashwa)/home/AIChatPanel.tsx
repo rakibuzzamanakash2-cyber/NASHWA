@@ -49,7 +49,7 @@ export default function AIChatPanel() {
     } finally {
       setLoading(false);
       setTimeout(
-        () => bottomRef.current?.scrollIntoView({ behavior: "smooth" }),
+        () => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
         80,
       );
     }
