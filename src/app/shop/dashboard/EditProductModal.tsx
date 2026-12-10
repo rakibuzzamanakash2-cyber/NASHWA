@@ -4,19 +4,7 @@ import { useState } from "react";
 import { useToastStore } from "@/zustand/toastStore";
 import { PlusCircle, Trash, Plus } from "@mynaui/icons-react";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
-
-const CATEGORIES = [
-  "Food & Beverages",
-  "Fashion & Clothing",
-  "Art & Crafts",
-  "Electronics",
-  "Books & Stationery",
-  "Beauty & Skincare",
-  "Accessories",
-  "Home Decor",
-  "Services",
-  "Other",
-];
+import { CATEGORIES } from "@/lib/categories";
 
 interface VariantField {
   name: string;

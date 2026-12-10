@@ -74,7 +74,7 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
          FROM shop_follow fs
          WHERE fs.shop_uid = s.shop_uid
        ) fc ON true
-       WHERE s.status = 'approved' AND sju.university_uid = $1
+       WHERE s.status = 'approved' AND s.is_blocked = FALSE AND sju.university_uid = $1
        ORDER BY s.created_at DESC`,
       [university_uid, currentUid]
     );

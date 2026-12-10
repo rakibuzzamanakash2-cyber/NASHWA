@@ -30,8 +30,9 @@ export default async function ProductDetailPage({
        JOIN shop s ON s.shop_uid = p.shop_uid
        LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
        LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
-       WHERE p.product_uid = $1 AND p.status = 'active'`,
-      [productId]
+       WHERE p.product_uid = $1 AND p.status = 'active' AND s.status = 'approved'
+         AND (s.is_blocked = FALSE OR s.owner_uid = $2)`,
+      [productId, user?.uid ?? null]
     );
 
     if (productRes.rowCount === 0) {

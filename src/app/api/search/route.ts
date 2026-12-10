@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
          FROM shop s
          LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
          LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
-         WHERE s.status = 'approved' AND (
+         WHERE s.status = 'approved' AND s.is_blocked = FALSE AND (
            s.shop_name ILIKE $1 OR s.shop_description ILIKE $1 OR s.shop_location ILIKE $1
          )
          LIMIT 10`,
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
                 s.shop_uid, s.shop_name, s.profile_photo_url AS shop_profile_photo_url
          FROM product p
          JOIN shop s ON s.shop_uid = p.shop_uid
-         WHERE s.status = 'approved' AND p.status = 'active' AND (
+         WHERE s.status = 'approved' AND s.is_blocked = FALSE AND p.status = 'active' AND (
            p.title ILIKE $1 OR p.description ILIKE $1 OR p.category ILIKE $1
          )
          LIMIT 15`,

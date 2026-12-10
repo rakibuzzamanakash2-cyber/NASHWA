@@ -67,7 +67,7 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
        LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
        LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
        LEFT JOIN event_product ep ON ep.product_uid = p.product_uid
-       WHERE p.shop_uid = $1 AND p.status = 'active'
+       WHERE p.shop_uid = $1 AND p.status = 'active' AND s.is_blocked = FALSE
        ORDER BY p.created_at DESC`,
       [shopId]
     );

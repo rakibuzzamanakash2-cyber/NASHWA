@@ -29,7 +29,7 @@ const Registration = async () => {
           />
           <p>{payload.email as string}</p>
           <Link
-            href="/account-email"
+            href="/email"
             className="text-[#BA5B55] hover:underline w-fit"
           >
             change
@@ -41,7 +41,7 @@ const Registration = async () => {
         <div className="flex flex-col leading-none gap-1 w-fit">
           <p className="text-sm">Already a customer?</p>
           <Link
-            href="/account-email"
+            href="/email"
             className="text-xs text-[#BA5B55] hover:underline w-fit"
           >
             Try with another email.

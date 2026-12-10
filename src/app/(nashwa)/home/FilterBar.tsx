@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Filter } from "@mynaui/icons-react";
+import { CATEGORIES } from "@/lib/categories";
 
 export interface FilterState {
   tab: "explore" | "preorder" | "following";
@@ -10,19 +11,6 @@ export interface FilterState {
   category: string[];
   communityId: string[];
 }
-
-const CATEGORIES = [
-  "Food & Beverages",
-  "Fashion & Clothing",
-  "Art & Crafts",
-  "Electronics",
-  "Books & Stationery",
-  "Beauty & Skincare",
-  "Accessories",
-  "Home Decor",
-  "Services",
-  "Other",
-];
 
 interface FilterBarProps {
   onFilterChange: (filters: FilterState) => void;
