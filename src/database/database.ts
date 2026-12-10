@@ -1,8 +1,8 @@
 import pool from "./pool";
 import bcrypt from "bcryptjs";
+import type { PoolClient } from "pg";
 import * as dotenv from "dotenv";
 import {
-  DropAll,
   Users,
   Session,
   OTP,
@@ -26,16 +26,55 @@ import {
   EventProduct,
   Report,
 } from "./table";
+import { runMigrations } from "./migrations";
 
 dotenv.config();
 
+// Creates the first admin account. It never uses a built-in password and
+// never changes an admin that already exists.
+async function seedAdmin(client: PoolClient) {
+  const existing = await client.query(
+    "SELECT email, password_hash FROM users WHERE role = 'admin' LIMIT 1",
+  );
+  if ((existing.rowCount ?? 0) > 0) {
+    const { email, password_hash } = existing.rows[0];
+    console.log(`👤 Admin already exists: ${email}`);
+    if (password_hash && (await bcrypt.compare("admin123", password_hash))) {
+      console.warn("⚠️  This admin still uses the old default password. Change it now.");
+    }
+    return;
+  }
+
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 10) {
+    console.warn(
+      "⚠️  No admin created. Set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters) in .env, then run npm run db again.",
+    );
+    return;
+  }
+
+  const taken = await client.query("SELECT 1 FROM users WHERE email = $1", [email]);
+  if ((taken.rowCount ?? 0) > 0) {
+    console.warn(`⚠️  No admin created. ${email} already belongs to a customer account.`);
+    return;
+  }
+
+  await client.query(
+    `INSERT INTO users (uid, username, email, password_hash, role, is_verified)
+     VALUES ($1, 'Admin', $2, $3, 'admin', TRUE)`,
+    [crypto.randomUUID(), email, await bcrypt.hash(password, 12)],
+  );
+  console.log(`👤 Admin created: ${email}`);
+}
+
 async function run() {
   const client = await pool.connect();
+  let failed = false;
   try {
-    console.log("🗑  Dropping all tables...");
-    await client.query(DropAll);
+    await client.query("BEGIN");
 
-    console.log("🏗  Creating tables...");
+    console.log("🏗  Creating missing tables...");
     await client.query(Users);
     await client.query(PartnerUniversity);
     await client.query(Shop);
@@ -58,24 +97,10 @@ async function run() {
     await client.query(CampusEvent);
     await client.query(EventProduct);
     await client.query(Report);
-    console.log("✅ Tables created.");
+    await runMigrations(client);
+    console.log("✅ Tables ready. Existing data was kept.");
 
-    // Seed admin from .env
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@nashwa.com";
-    const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-    const adminHash = await bcrypt.hash(adminPassword, 12);
-    const adminUid = "admin-001";
-
-    await client.query(
-      `INSERT INTO users (uid, username, email, password_hash, role, is_verified)
-       VALUES ($1, $2, $3, $4, 'admin', TRUE)
-       ON CONFLICT (email) DO UPDATE
-         SET password_hash = EXCLUDED.password_hash,
-             role = 'admin',
-             is_verified = TRUE`,
-      [adminUid, "Admin", adminEmail, adminHash]
-    );
-    console.log(`👤 Admin seeded: ${adminEmail} / ${adminPassword}`);
+    await seedAdmin(client);
 
     // Seed partner universities
     const universities = [
@@ -98,14 +123,17 @@ async function run() {
     }
     console.log("🏫 Seeded partner universities.");
 
+    await client.query("COMMIT");
     console.log("🎉 Database ready! Run npm run dev to start.");
   } catch (err) {
+    await client.query("ROLLBACK");
     console.error("❌ DB setup error:", err);
-    throw err;
+    failed = true;
   } finally {
     client.release();
-    process.exit(0);
+    await pool.end();
   }
+  process.exit(failed ? 1 : 0);
 }
 
 run();
