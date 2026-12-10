@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FIELD } from "@/components/Field";
 
 export interface ListingType {
   type: "regular" | "preorder" | "event";
@@ -15,7 +16,7 @@ interface CampusEvent {
 }
 
 const CHOICES = [
-  { type: "regular", label: "Regular", hint: "Ready to sell now" },
+  { type: "regular", label: "Ready to sell", hint: "You have it now" },
   { type: "preorder", label: "Pre-order", hint: "Made after the customer orders" },
   { type: "event", label: "For an event", hint: "An admin checks it first" },
 ] as const;
@@ -52,7 +53,6 @@ export default function ListingTypeField({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-2xs font-bold text-brand">Listing type</p>
       <div className={`grid grid-cols-1 gap-2 ${allowEvent ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {CHOICES.filter((choice) => allowEvent || choice.type !== "event").map((choice) => (
           <button
@@ -66,24 +66,24 @@ export default function ListingTypeField({
                 : "border-line bg-white hover:border-brand"
             }`}
           >
-            <span className="block text-xs font-bold text-[#1a1a1a]">{choice.label}</span>
-            <span className="block text-2xs text-muted mt-0.5">{choice.hint}</span>
+            <span className="block text-sm font-semibold leading-snug">{choice.label}</span>
+            <span className="block text-xs text-muted">{choice.hint}</span>
           </button>
         ))}
       </div>
 
       {value.type === "event" &&
         (events === null ? (
-          <p className="text-xs text-muted">Loading events...</p>
+          <p className="text-sm text-muted">Loading events...</p>
         ) : events.length === 0 ? (
-          <p className="text-xs text-muted">There are no upcoming events right now.</p>
+          <p className="text-sm text-muted">There are no upcoming events right now.</p>
         ) : (
           <select
             required
             aria-label="Choose an event"
             value={value.eventUid}
             onChange={(e) => onChange({ type: "event", eventUid: e.target.value })}
-            className="w-full border border-line bg-white px-3 py-2 text-xs outline-none focus:border-brand rounded-lg"
+            className={FIELD}
           >
             <option value="" disabled>Choose an event</option>
             {events.map((event) => (

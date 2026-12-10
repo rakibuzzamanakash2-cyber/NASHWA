@@ -62,3 +62,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
+
+// PATCH hides an event from everyone, or shows it again
+export async function PATCH(request: Request) {
+  try {
+    if (request.headers.get("x-requested-with") !== "XMLHttpRequest") {
+      return NextResponse.json({ message: "Security check failed." }, { status: 403 });
+    }
+
+    const { admin } = await adminAuthMe();
+    if (!admin) {
+      return NextResponse.json({ message: "Unauthorized admin access." }, { status: 401 });
+    }
+
+    const { event_uid, is_active } = await request.json();
+    if (!event_uid || typeof is_active !== "boolean") {
+      return NextResponse.json({ message: "Missing required fields." }, { status: 400 });
+    }
+
+    const res = await pool.query("UPDATE campus_event SET is_active = $1 WHERE event_uid = $2", [is_active, event_uid]);
+    if (res.rowCount === 0) {
+      return NextResponse.json({ message: "Event not found." }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Admin Events PATCH error:", error);
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+  }
+}

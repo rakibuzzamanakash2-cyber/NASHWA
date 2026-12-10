@@ -3,18 +3,20 @@
 
 import { taka } from "@/lib/taka";
 import { useState, useTransition, useEffect, useRef, ChangeEvent } from "react";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
 import { updateShopBio, updateShopInfo } from "./actions";
 import ImageCropModal from "@/components/ImageCropModal";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
-import AddProductModal from "./AddProductModal";
-import EditProductModal from "./EditProductModal";
+import ProductForm from "./ProductForm";
+import Field, { FIELD } from "@/components/Field";
+import Modal from "@/components/Modal";
+import PhotoWindow from "@/components/PhotoWindow";
 import AddEventModal from "./AddEventModal";
 import EventCountdown from "@/components/EventCountdown";
-import ChatBubble from "@/app/(nashwa)/chat/ChatBubble";
+import Conversation from "@/components/chat/Conversation";
+import ThreadRow, { ChatAvatar } from "@/components/chat/ThreadRow";
 import JoinUniversityModal from "./JoinUniversityModal";
 import PayFeeModal from "./PayFeeModal";
 import { BottomMenu, DashboardTab, SideMenu, TABS, TabHeader } from "./DashboardMenu";
@@ -25,9 +27,9 @@ import SettingsTab from "./SettingsTab";
 import NotificationList from "@/components/NotificationList";
 import { EmptyState } from "@/components/PageShell";
 import { useNotificationStore } from "@/zustand/notificationStore";
-import { btnDanger, btnPrimary } from "@/lib/buttons";
+import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import OrderFormCreator from "./OrderFormCreator";
-import { ArrowLeft, PlusCircle, ListCheck, ChatMessages, X, ChevronsRight } from "@mynaui/icons-react";
+import { ArrowLeft, PlusCircle, ListCheck, ChatMessages } from "@mynaui/icons-react";
 
 interface DashboardClientProps {
   shop: {
@@ -112,22 +114,6 @@ interface ChatThread {
   unread_count?: number;
 }
 
-interface Message {
-  message_uid: string;
-  sender_uid: string;
-  receiver_uid: string;
-  shop_uid: string;
-  sender_role: string;
-  message_text: string;
-  message_type: string;
-  image_url: string | null;
-  form_data: any;
-  product_ref_uid: string | null;
-  created_at: string;
-  sender_name: string;
-  sender_avatar: string | null;
-}
-
 interface CampusEvent {
   event_uid: string;
   shop_uid: string;
@@ -185,18 +171,6 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     }
   };
 
-  const dataURLtoBlob = (dataurl: string) => {
-    const arr = dataurl.split(",");
-    const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new Blob([u8arr], { type: mime });
-  };
-
   const handlePhotoSelected = (e: ChangeEvent<HTMLInputElement>, type: "cover" | "profile") => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
@@ -209,12 +183,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     }
   };
 
-  const handleCropComplete = async (croppedDataUrl: string) => {
+  const handleCropComplete = async (croppedBlob: Blob) => {
     setCropImageSrc(null);
     const type = cropType;
     setCropType(null);
 
-    const croppedBlob = dataURLtoBlob(croppedDataUrl);
 
     if (type === "cover") {
       setIsCoverUploading(true);
@@ -404,32 +377,24 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [loadingThreads, setLoadingThreads] = useState(false);
   const [activeThreadUid, setActiveThreadUid] = useState<string | null>(null);
-  const [chatMessages, setChatMessages] = useState<Message[]>([]);
-  const [replyText, setReplyText] = useState("");
-  const [sendingReply, setSendingReply] = useState(false);
-  const chatEndRef = useRef<HTMLDivElement>(null);
 
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
 
-  // Load events when Event tab is activated
-  useEffect(() => {
-    if (activeTab !== "events") return;
+  const fetchEvents = async () => {
+    setLoadingEvents(true);
+    try {
+      const res = await fetch(`/api/events?shopUid=${encodeURIComponent(shop.shop_uid)}`);
+      const data = await res.json();
+      if (res.ok && data.success) setMyEvents(data.events || []);
+    } catch (err) {
+      console.error("Error fetching events:", err);
+    } finally {
+      setLoadingEvents(false);
+    }
+  };
 
-    const fetchEvents = async () => {
-      setLoadingEvents(true);
-      try {
-        const res = await fetch(`/api/events?shopUid=${encodeURIComponent(shop.shop_uid)}`);
-        const data = await res.json();
-        if (res.ok && data.success) {
-          setMyEvents(data.events || []);
-        }
-      } catch (err) {
-        console.error("Error fetching events:", err);
-      } finally {
-        setLoadingEvents(false);
-      }
-    };
-    fetchEvents();
+  useEffect(() => {
+    if (activeTab === "events") fetchEvents();
   }, [activeTab, shop.shop_uid]);
 
   const fetchThreads = async (showLoading = true) => {
@@ -473,70 +438,6 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     };
   }, [shop.shop_uid]);
 
-  // Fetch messages log when a chat thread is selected
-  useEffect(() => {
-    if (activeTab !== "messages" || !activeThreadUid) return;
-
-    let active = true;
-    const fetchChatLog = async () => {
-      try {
-        const res = await fetch(
-          `/api/chat?shopUid=${encodeURIComponent(shop.shop_uid)}&customerUid=${encodeURIComponent(activeThreadUid)}&isSellerView=true`
-        );
-        const data = await res.json();
-        if (active && res.ok && data.success) {
-          setChatMessages(data.messages || []);
-        }
-      } catch (err) {
-        console.error("Error fetching chat log:", err);
-      }
-    };
-
-    fetchChatLog();
-
-    const { connectSocket } = require("@/lib/socket-client");
-    const socket = connectSocket();
-    socket.emit("join:chat", { shopId: shop.shop_uid, userId: activeThreadUid });
-
-    const handleNewMessage = (message: Message) => {
-      const isThisThread =
-        message.shop_uid === shop.shop_uid &&
-        (message.sender_uid === activeThreadUid || message.receiver_uid === activeThreadUid);
-      if (active && isThisThread) {
-        setChatMessages((prev) => {
-          // An order form is sent again when its status changes
-          if (prev.some((m) => m.message_uid === message.message_uid)) {
-            return prev.map((m) => (m.message_uid === message.message_uid ? message : m));
-          }
-          return [...prev, message];
-        });
-
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.customer_uid === activeThreadUid
-              ? { ...t, last_message: message.message_text, last_message_time: message.created_at }
-              : t
-          )
-        );
-      }
-    };
-
-    socket.on("chat:message", handleNewMessage);
-
-    return () => {
-      active = false;
-      socket.emit("leave:chat", { shopId: shop.shop_uid, userId: activeThreadUid });
-      socket.off("chat:message", handleNewMessage);
-    };
-  }, [activeTab, activeThreadUid, shop.shop_uid]);
-
-  // Scroll to bottom when messages list updates
-  useEffect(() => {
-    if (activeTab === "messages" && activeThreadUid) {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [chatMessages, activeTab, activeThreadUid]);
-
   const handleSwitchToCustomer = () => {
     startTransition(async () => {
       try {
@@ -566,7 +467,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const handleSaveBio = async () => {
     const res = await updateShopBio(shop.shop_uid, bioText);
     if (res.success) {
-      addToast("Bio updated successfully!", "success");
+      addToast("Saved", "success");
       setIsEditingBio(false);
     } else {
       addToast(res.error || "Failed to update bio", "error");
@@ -574,7 +475,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   };
 
   const handleDeleteEvent = async (eventUid: string) => {
-    if (!confirm("Are you sure you want to delete this campus event?")) return;
+    if (!confirm("Delete this event? Products sent to it are removed from it.")) return;
     try {
       const res = await fetch(`/api/events?eventUid=${encodeURIComponent(eventUid)}`, {
         method: "DELETE",
@@ -582,7 +483,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Event deleted successfully", "success");
+        addToast("Event deleted", "success");
         setMyEvents((prev) => prev.filter((e) => e.event_uid !== eventUid));
       } else {
         addToast(data.message || "Failed to delete event", "error");
@@ -590,6 +491,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     } catch (err) {
       addToast("Network error", "error");
     }
+  };
+
+  const cancelInfo = () => {
+    setInfoEmail(shop.shop_email);
+    setInfoPhone(shop.shop_phone);
+    setInfoLocation(shop.shop_location);
+    setInfoInstagram(shop.instagram_url || "");
+    setInfoFacebook(shop.facebook_url || "");
+    setIsEditingInfo(false);
   };
 
   const handleSaveInfo = async (e: React.FormEvent) => {
@@ -602,7 +512,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
        facebook_url: infoFacebook,
      });
      if (res.success) {
-       addToast("Shop information updated successfully!", "success");
+       addToast("Saved", "success");
        setIsEditingInfo(false);
      } else {
        addToast(res.error || "Failed to update information", "error");
@@ -610,7 +520,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   };
 
   const handleDeleteProduct = async (productUid: string) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
+    if (!confirm("Delete this product? You can't undo it.")) return;
     try {
       const res = await fetch(`/api/products/${productUid}`, {
         method: "DELETE",
@@ -618,7 +528,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Product deleted successfully", "success");
+        addToast("Product deleted", "success");
         router.refresh();
       } else {
         addToast(data.error || "Failed to delete product", "error");
@@ -628,53 +538,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     }
   };
 
-  const handleSendReply = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!replyText.trim() || !activeThreadUid) return;
-
-    setSendingReply(true);
-    const originalText = replyText;
-    setReplyText("");
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: JSON.stringify({
-          shopUid: shop.shop_uid,
-          receiverUid: activeThreadUid,
-          messageText: originalText,
-          isShopMode: true,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        // Relying on Socket.io for adding the message to the chat
-        
-        // Update threads list locally to show the last reply
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.customer_uid === activeThreadUid
-              ? { ...t, last_message: originalText, last_message_time: new Date().toISOString() }
-              : t
-          )
-        );
-      } else {
-        addToast(data.error || "Failed to send reply", "error");
-        setReplyText(originalText);
-      }
-    } catch (err) {
-      addToast("Network error, failed to send reply", "error");
-      setReplyText(originalText);
-    } finally {
-      setSendingReply(false);
-    }
-  };
-
+  const activeThread = threads.find((thread) => thread.customer_uid === activeThreadUid);
   const unreadMessages = threads.reduce(
     (sum, thread) => sum + (activeTab === "messages" && thread.customer_uid === activeThreadUid ? 0 : thread.unread_count || 0),
     0,
@@ -740,7 +604,6 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               onUpdate={handleUpdateOrderStatus}
               canMessage={(buyerUid) => threads.some((thread) => thread.customer_uid === buyerUid)}
               onMessage={(buyerUid) => {
-                setChatMessages([]);
                 setActiveThreadUid(buyerUid);
                 setActiveTab("messages");
               }}
@@ -797,173 +660,73 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           {/* TAB 3: CUSTOMER MESSAGES (DUAL PANE CHAT WINDOW) */}
           {activeTab === "messages" && (
             <div className="flex-1 min-h-0 flex overflow-hidden bg-white md:rounded-2xl md:border md:border-line">
-              
-              {/* Left Pane: Customer Threads list */}
-              <div className={`${activeThreadUid ? "hidden md:flex" : "flex"} w-full md:w-64 xl:w-80 md:border-r border-line flex-col overflow-hidden shrink-0`}>
-                <div className="p-4 border-b border-line bg-gray-50/50">
-                  <h1 className="text-xl font-bold leading-tight">Messages</h1>
-                  <p className="text-2xs text-muted font-normal mt-0.5">Messages from your customers.</p>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5">
+              <aside className={`${activeThread ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-line md:w-64 md:border-r xl:w-80`}>
+                <h1 className="border-b border-line px-4 py-3.5 text-xl font-bold leading-tight">Messages</h1>
+                <div className="flex-1 overflow-y-auto custom-scrollbar">
                   {loadingThreads ? (
-                    <div className="text-center py-8 text-xs text-muted font-normal">Loading conversations...</div>
-                  ) : threads.length > 0 ? (
-                    threads.map((thread) => {
-                      const isActive = activeThreadUid === thread.customer_uid;
-                      const hasUnread = !!(thread.unread_count && thread.unread_count > 0);
-                      return (
-                        <button
-                          key={thread.customer_uid}
-                          onClick={() => {
-                            if (isActive) {
-                              setActiveThreadUid(null);
-                            } else {
-                              setActiveThreadUid(thread.customer_uid);
-                              setChatMessages([]);
-                              // Clear unread count locally when thread is clicked
-                              setThreads((prev) =>
-                                prev.map((t) =>
-                                  t.customer_uid === thread.customer_uid
-                                    ? { ...t, unread_count: 0 }
-                                    : t
-                                )
-                              );
-                            }
-                          }}
-                          className={`w-full p-3 text-left flex gap-3 transition-all cursor-pointer border ${
-                            isActive
-                              ? "border-brand bg-brand/5 text-brand"
-                              : "border-transparent border-b-gray-50 bg-white text-[#1a1a1a] hover:bg-gray-50/30"
-                          }`}
-                        >
-                          <div className="relative h-10 w-10 rounded-full overflow-hidden border border-line bg-[#f4ecea] flex items-center justify-center shrink-0">
-                            {thread.customer_avatar ? (
-                              <img src={thread.customer_avatar} alt={thread.customer_name} className="h-full w-full object-cover" />
-                            ) : (
-                              <div className="text-xs uppercase font-bold text-brand">{thread.customer_name.slice(0, 2).toUpperCase()}</div>
-                            )}
-                          </div>
-                          
-                          <div className="min-w-0 flex-1 flex flex-col justify-between">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <h4 className={`text-xs truncate ${hasUnread ? "font-bold text-brand" : "font-bold"}`}>{thread.customer_name}</h4>
-                              <span className="text-2xs text-muted tabular-nums">
-                                {new Date(thread.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between gap-2 mt-0.5 min-w-0">
-                              <p className={`text-2xs truncate ${hasUnread ? "font-bold text-gray-800" : "text-muted font-normal"}`}>{thread.last_message}</p>
-                              {hasUnread && (
-                                <span className="bg-brand text-white text-2xs font-bold px-1.5 py-0.5 rounded-lg min-w-[16px] h-[16px] flex items-center justify-center shrink-0 animate-pulse">
-                                  {thread.unread_count}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <div className="text-center px-4 py-12 text-sm text-muted">
-                      No messages yet. Customers can write to you from your shop page.
+                    <div className="flex flex-col gap-3 p-4">
+                      {[1, 2, 3].map((i) => <div key={i} className="skeleton h-12" />)}
                     </div>
+                  ) : threads.length === 0 ? (
+                    <p className="px-6 py-10 text-center text-sm text-muted">No messages yet. Customers can write to you from your shop page.</p>
+                  ) : (
+                    threads.map((thread) => (
+                      <ThreadRow
+                        key={thread.customer_uid}
+                        name={thread.customer_name}
+                        avatar={thread.customer_avatar}
+                        text={thread.last_message}
+                        time={thread.last_message_time}
+                        unread={thread.customer_uid === activeThreadUid ? 0 : thread.unread_count}
+                        isActive={thread.customer_uid === activeThreadUid}
+                        onClick={() => {
+                          setActiveThreadUid(thread.customer_uid);
+                          setThreads((prev) => prev.map((item) => (item.customer_uid === thread.customer_uid ? { ...item, unread_count: 0 } : item)));
+                        }}
+                      />
+                    ))
                   )}
                 </div>
-              </div>
+              </aside>
 
-              {/* Right Pane: Active Chat Conversation Log */}
-              <div className={`${activeThreadUid ? "flex" : "hidden md:flex"} flex-1 min-w-0 flex-col bg-white overflow-hidden`}>
-                {activeThreadUid ? (
+              <section className={`${activeThread ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+                {activeThread ? (
                   <>
-                    {/* Chat Box Header */}
-                    <div className="px-2 md:px-5 py-3 border-b border-line bg-white flex items-center gap-3 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setActiveThreadUid(null)}
-                        aria-label="Back to conversations"
-                        className="md:hidden p-2 text-[#1a1a1a] cursor-pointer"
-                      >
-                        <ArrowLeft size={20} />
+                    <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2.5 md:px-5">
+                      <button type="button" onClick={() => setActiveThreadUid(null)} aria-label="Back to conversations" className="-ml-1 p-2 cursor-pointer md:hidden">
+                        <ArrowLeft size={22} />
                       </button>
-                      <div className="relative h-9 w-9 rounded-full overflow-hidden border border-line bg-[#f4ecea] flex items-center justify-center shrink-0">
-                        {threads.find(t => t.customer_uid === activeThreadUid)?.customer_avatar ? (
-                          <img
-                            src={threads.find(t => t.customer_uid === activeThreadUid)?.customer_avatar || ""}
-                            alt="avatar"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="text-xs font-bold text-brand">
-                            {threads.find(t => t.customer_uid === activeThreadUid)?.customer_name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-[#1a1a1a]">
-                          {threads.find(t => t.customer_uid === activeThreadUid)?.customer_name}
-                        </h4>
-                        <p className="text-2xs text-muted font-normal">Customer</p>
-                      </div>
-                    </div>
-
-                    {/* Messages Scroll Stream */}
-                    <div className="flex-1 p-3 md:p-5 overflow-y-auto flex flex-col gap-4">
-                       {chatMessages.map((msg) => {
-                        const isMe = msg.sender_role === "seller";
-                        return (
-                          <div
-                            key={msg.message_uid}
-                            className={`flex flex-col max-w-[92%] md:max-w-[70%] ${isMe ? "self-end items-end" : "self-start items-start"}`}
-                          >
-                            <ChatBubble msg={msg} currentUserId={user.uid} isSellerView={true} />
-                            <span className="text-2xs text-muted mt-1 tabular-nums px-1">
-                              {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                            </span>
-                          </div>
-                        );
-                      })}
-                      <div ref={chatEndRef} />
-                    </div>
-
-                    {/* Chat Reply Form */}
-                    <form onSubmit={handleSendReply} className="p-2 md:p-4 border-t border-line bg-white flex gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setIsOrderFormOpen(true)}
-                        disabled={liveProducts.length === 0}
-                        title={liveProducts.length === 0 ? "Add a product first" : "Send an order form"}
-                        className="h-10 px-3 border border-brand text-brand hover:bg-brand hover:text-white disabled:opacity-40 text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 rounded-lg"
-                      >
-                        <ListCheck size={16} />
-                        <span className="sr-only sm:not-sr-only">Order form</span>
-                      </button>
-                      <input
-                        type="text"
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Write a reply"
-                        disabled={sendingReply}
-                        className="flex-1 min-w-0 text-xs border border-line rounded-lg px-4 py-2.5 outline-none focus:border-brand transition-all bg-gray-50/50"
-                      />
-                      <button
-                        type="submit"
-                        disabled={sendingReply || !replyText.trim()}
-                        className="w-10 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white rounded-lg transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                        title="Send reply"
-                      >
-                        <ChevronsRight size={16} />
-                      </button>
-                    </form>
+                      <ChatAvatar name={activeThread.customer_name} url={activeThread.customer_avatar} size="h-10 w-10 text-base" />
+                      <h2 className="truncate text-base font-bold leading-tight">{activeThread.customer_name}</h2>
+                    </header>
+                    <Conversation
+                      key={activeThread.customer_uid}
+                      shopUid={shop.shop_uid}
+                      customerUid={activeThread.customer_uid}
+                      asShop
+                      emptyText="No messages yet."
+                      onSent={() => fetchThreads(false)}
+                      action={
+                        <button
+                          type="button"
+                          onClick={() => setIsOrderFormOpen(true)}
+                          disabled={liveProducts.length === 0}
+                          title={liveProducts.length === 0 ? "Add a product first" : "Send an order form"}
+                          className="flex h-11 shrink-0 items-center gap-1.5 border border-brand px-3 text-sm font-semibold text-brand cursor-pointer hover:bg-brand hover:text-white disabled:opacity-40"
+                        >
+                          <ListCheck size={19} />
+                          <span className="sr-only sm:not-sr-only">Order form</span>
+                        </button>
+                      }
+                    />
                   </>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center text-xs text-muted font-normal">
-                    <ChatMessages size={36} className="text-brand/20 mb-2" />
-                    <p className="font-semibold text-sm">Choose a conversation</p>
-                    <p className="text-2xs text-muted mt-0.5">Choose a customer on the left to read and reply.</p>
+                  <div className="m-auto flex flex-col items-center gap-2 p-8 text-center text-sm text-muted">
+                    <ChatMessages size={36} stroke={1.25} className="text-brand" />
+                    <p>Choose a customer to read and reply.</p>
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
 
@@ -1015,195 +778,92 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       </div>
 
       {/* A phone has little room for a chat, so the menu hides while one is open */}
-      {!(activeTab === "messages" && activeThreadUid) && <BottomMenu activeTab={activeTab} onOpen={setActiveTab} counts={counts} />}
+      {!(activeTab === "messages" && activeThread) && <BottomMenu activeTab={activeTab} onOpen={setActiveTab} counts={counts} />}
     </div>
 
-      {/* EDIT INFO MODAL */}
       {isEditingInfo && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-line w-full max-w-md p-6 shadow-2xl rounded-3xl flex flex-col gap-4 animate-in zoom-in-95 duration-200">
-            <div>
-              <h3 className="text-lg font-bold">Edit contact details</h3>
-              <p className="text-xs text-muted font-normal mt-0.5">
-                Customers see these on your shop page.
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveInfo} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-muted">Shop Email</label>
-                <input
-                  type="email"
-                  value={infoEmail}
-                  onChange={(e) => setInfoEmail(e.target.value)}
-                  required
-                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-muted">Shop Phone</label>
-                <input
-                  type="text"
-                  value={infoPhone}
-                  onChange={(e) => setInfoPhone(e.target.value)}
-                  required
-                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-muted">Location</label>
-                <input
-                  type="text"
-                  value={infoLocation}
-                  onChange={(e) => setInfoLocation(e.target.value)}
-                  required
-                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-muted">Instagram Link (Optional)</label>
-                <input
-                  type="text"
-                  value={infoInstagram}
-                  onChange={(e) => setInfoInstagram(e.target.value)}
-                  placeholder="https://instagram.com/username"
-                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-muted">Facebook Link (Optional)</label>
-                <input
-                  type="text"
-                  value={infoFacebook}
-                  onChange={(e) => setInfoFacebook(e.target.value)}
-                  placeholder="https://facebook.com/username"
-                  className="w-full text-sm p-2 border border-line focus:border-brand outline-none font-normal rounded-xl"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 mt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInfoEmail(shop.shop_email);
-                    setInfoPhone(shop.shop_phone);
-                    setInfoLocation(shop.shop_location);
-                    setInfoInstagram(shop.instagram_url || "");
-                    setInfoFacebook(shop.facebook_url || "");
-                    setIsEditingInfo(false);
-                  }}
-                  className="px-4 py-2 border border-line hover:bg-gray-50 text-xs font-semibold text-muted rounded-xl cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-brand border border-brand hover:bg-white hover:text-brand text-white text-xs font-semibold transition-all rounded-xl cursor-pointer shadow-sm"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal
+          title="Contact details"
+          text="Customers see these on your shop page."
+          onClose={cancelInfo}
+          footer={
+            <>
+              <button type="button" onClick={cancelInfo} className={btnPlain}>Cancel</button>
+              <button type="submit" form="info-form" className={btnPrimary}>Save</button>
+            </>
+          }
+        >
+          <form id="info-form" onSubmit={handleSaveInfo} className="flex flex-col gap-4">
+            <Field label="Email">
+              <input required type="email" value={infoEmail} onChange={(e) => setInfoEmail(e.target.value)} className={FIELD} />
+            </Field>
+            <Field label="Phone">
+              <input required type="tel" value={infoPhone} onChange={(e) => setInfoPhone(e.target.value)} className={FIELD} />
+            </Field>
+            <Field label="Location">
+              <input required value={infoLocation} onChange={(e) => setInfoLocation(e.target.value)} className={FIELD} />
+            </Field>
+            <Field label="Instagram (optional)">
+              <input type="url" value={infoInstagram} onChange={(e) => setInfoInstagram(e.target.value)} placeholder="https://instagram.com/yourshop" className={FIELD} />
+            </Field>
+            <Field label="Facebook (optional)">
+              <input type="url" value={infoFacebook} onChange={(e) => setInfoFacebook(e.target.value)} placeholder="https://facebook.com/yourshop" className={FIELD} />
+            </Field>
+          </form>
+        </Modal>
       )}
 
-      {/* ADD PRODUCT MODAL */}
-      {isAddProductOpen && (
-        <AddProductModal
+      {(isAddProductOpen || editingProduct) && (
+        <ProductForm
+          key={editingProduct?.product_uid ?? "new"}
           shopUid={shop.shop_uid}
-          onClose={() => setIsAddProductOpen(false)}
-          onCreated={() => router.refresh()}
+          product={editingProduct ?? undefined}
+          onClose={() => {
+            setIsAddProductOpen(false);
+            setEditingProduct(null);
+          }}
+          onSaved={() => router.refresh()}
         />
       )}
 
-      {/* EDIT PRODUCT MODAL */}
-      {editingProduct && (
-        <EditProductModal
-          product={editingProduct}
-          onClose={() => setEditingProduct(null)}
-          onUpdated={() => router.refresh()}
-        />
-      )}
-
-      {/* ADD EVENT MODAL */}
       {isAddEventOpen && (
         <AddEventModal
           shopUid={shop.shop_uid}
+          universityName={shop.university_status === "approved" ? shop.university_name : null}
           onClose={() => setIsAddEventOpen(false)}
-          onCreated={() => {
-            // Force active events tab to reload
-            setActiveTab("events");
-          }}
+          onCreated={fetchEvents}
         />
       )}
 
-      {/* Interactive Crop Modal */}
       {cropImageSrc && cropType && (
         <ImageCropModal
           src={cropImageSrc}
-          circularCrop={cropType === "profile"}
+          round={cropType === "profile"}
           aspect={cropType === "cover" ? 2.5 : 1}
           title={cropType === "cover" ? "Crop your cover" : "Crop your photo"}
           onClose={() => {
             setCropImageSrc(null);
             setCropType(null);
           }}
-          onCropComplete={handleCropComplete}
+          onCropped={handleCropComplete}
         />
       )}
 
-      {/* Custom View Photo Modal */}
-      {lightboxSrc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => { setLightboxSrc(null); setLightboxType(null); }} />
-          <div className="relative z-10 bg-white border border-line shadow-2xl rounded-3xl max-w-lg w-full overflow-hidden flex flex-col items-center">
-            
-            <div className="w-full px-5 py-4 border-b border-line flex items-center justify-between bg-gray-50">
-              <span className="text-xs font-bold text-[#1a1a1a]">
-                Photo
-              </span>
-              <button
-                onClick={() => { setLightboxSrc(null); setLightboxType(null); }}
-                className="text-muted hover:text-brand outline-none"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-6 w-full flex justify-center items-center bg-[#fafafa]">
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line shadow-sm bg-white">
-                <Image src={lightboxSrc} alt="Shop view" fill className="object-contain" />
-              </div>
-            </div>
-
-            <div className="w-full border-t border-line px-5 py-4 flex gap-3 justify-end bg-white">
-              <button
-                onClick={() => {
-                  setLightboxSrc(null);
-                  const type = lightboxType;
-                  setLightboxType(null);
-                  if (type === "profile") profileInputRef.current?.click();
-                  if (type === "cover") coverInputRef.current?.click();
-                }}
-                className="text-xs font-semibold px-4 py-2 border border-brand text-brand hover:bg-brand hover:text-white rounded-xl transition-all shadow-xs"
-              >
-                Change Photo
-              </button>
-              
-              <button
-                onClick={() => lightboxType && handleRemovePhoto(lightboxType)}
-                className="text-xs font-semibold px-4 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-xl transition-all shadow-xs"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        </div>
+      {lightboxSrc && lightboxType && (
+        <PhotoWindow
+          title={lightboxType === "cover" ? "Cover photo" : "Profile photo"}
+          src={lightboxSrc}
+          onChange={() => {
+            (lightboxType === "cover" ? coverInputRef : profileInputRef).current?.click();
+            setLightboxSrc(null);
+            setLightboxType(null);
+          }}
+          onRemove={() => handleRemovePhoto(lightboxType)}
+          onClose={() => {
+            setLightboxSrc(null);
+            setLightboxType(null);
+          }}
+        />
       )}
 
       {isOrderFormOpen && activeThreadUid && (

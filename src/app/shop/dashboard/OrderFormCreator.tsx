@@ -3,7 +3,9 @@
 
 import { taka } from "@/lib/taka";
 import { useState } from "react";
-import { X } from "@mynaui/icons-react";
+import Field, { FIELD } from "@/components/Field";
+import Modal from "@/components/Modal";
+import { btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
 
 interface OrderFormCreatorProps {
@@ -61,68 +63,50 @@ export default function OrderFormCreator({
   };
 
   const total = Number(quantity) * Number(price);
-  const inputClass =
-    "w-full border border-line rounded-xl px-3 py-2 text-xs font-normal outline-none focus:border-brand bg-white text-[#1a1a1a]";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <form
-        onSubmit={handleSubmit}
-        className="relative z-10 bg-white shadow-2xl rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md p-5 sm:p-6 flex flex-col gap-4 text-xs text-[#1a1a1a]"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className="text-base font-bold">Send an order form</h3>
-            <p className="text-muted mt-1">{customerName} fills in the address and confirms the order.</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-muted cursor-pointer">
-            <X size={20} />
-          </button>
-        </div>
-
-        <label className="flex flex-col gap-1 font-semibold">
-          Product
+    <Modal
+      title="Send an order form"
+      text={`${customerName} adds the address and places the order.`}
+      size="sm"
+      onClose={onClose}
+      footer={
+        <>
+          <p className="mr-auto text-sm">
+            <span className="block text-lg font-bold leading-tight">{taka(total)}</span>
+            <span className="text-xs text-muted">Delivery is added later</span>
+          </p>
+          <button type="submit" form="order-form-creator" disabled={sending || !productUid} className={btnPrimary}>{sending ? "Sending..." : "Send form"}</button>
+        </>
+      }
+    >
+      <form id="order-form-creator" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Field label="Product">
           <select
             required
             value={productUid}
             onChange={(e) => {
               setProductUid(e.target.value);
-              const product = products.find((p) => p.product_uid === e.target.value);
+              const product = products.find((item) => item.product_uid === e.target.value);
               if (product) setPrice(String(Number(product.price)));
             }}
-            className={inputClass}
+            className={FIELD}
           >
             <option value="" disabled>Choose a product</option>
             {products.map((product) => (
-              <option key={product.product_uid} value={product.product_uid}>
-                {product.title} ({taka(product.price)})
-              </option>
+              <option key={product.product_uid} value={product.product_uid}>{product.title} ({taka(product.price)})</option>
             ))}
           </select>
-        </label>
-
+        </Field>
         <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1 font-semibold">
-            Quantity
-            <input type="number" required min="1" max="1000" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={inputClass} />
-          </label>
-          <label className="flex flex-col gap-1 font-semibold">
-            Price each (৳)
-            <input type="number" required min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
-          </label>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-line pt-4">
-          <p>
-            Total <span className="font-bold text-sm text-brand">{taka(total)}</span>
-            <span className="block text-2xs text-muted">Delivery is added by address</span>
-          </p>
-          <button type="submit" disabled={sending || !productUid} className="px-5 py-2.5 bg-brand text-white rounded-xl font-bold disabled:opacity-50 cursor-pointer">
-            {sending ? "Sending..." : "Send form"}
-          </button>
+          <Field label="Quantity">
+            <input type="number" required min="1" max="1000" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={FIELD} />
+          </Field>
+          <Field label="Price each (৳)">
+            <input type="number" required min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={FIELD} />
+          </Field>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }

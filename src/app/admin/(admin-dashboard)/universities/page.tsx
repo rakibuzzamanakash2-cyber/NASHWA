@@ -22,7 +22,10 @@ export default async function AdminUniversitiesPage() {
   try {
     // 1. Fetch universities
     const uniRes = await pool.query(
-      "SELECT * FROM partner_university ORDER BY created_at DESC"
+      `SELECT pu.university_uid, pu.university_name, pu.description, pu.logo_url,
+              (SELECT COUNT(*) FROM shop_join_university sju WHERE sju.university_uid = pu.university_uid AND sju.status = 'approved')::int AS shop_count
+       FROM partner_university pu
+       ORDER BY pu.university_name ASC`
     );
     universities = uniRes.rows;
 
@@ -43,8 +46,8 @@ export default async function AdminUniversitiesPage() {
 
   return (
     <AdminUniversitiesClient
-      initialUniversities={universities}
-      initialRequests={joinRequests}
+      universities={universities}
+      requests={joinRequests}
     />
   );
 }

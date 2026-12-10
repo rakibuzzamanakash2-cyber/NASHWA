@@ -1,156 +1,110 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import Cropper from "react-easy-crop";
-import type { Area, Point } from "react-easy-crop";
+import type { Area } from "react-easy-crop";
+import { Redo } from "@mynaui/icons-react";
+import Modal from "@/components/Modal";
+import { btnPlain, btnPrimary } from "@/lib/buttons";
+import { useToastStore } from "@/zustand/toastStore";
 
 interface ImageCropModalProps {
-  src?: string;
-  imageSrc?: string;
+  src: string;
+  title: string;
   aspect?: number;
-  aspectRatio?: number;
-  circularCrop?: boolean;
-  onCropComplete: (cropped: any) => void;
+  round?: boolean;
+  onCropped: (photo: Blob) => void;
   onClose: () => void;
-  title?: string;
 }
 
-async function getCroppedImage(
-  imageSrc: string,
-  pixelCrop: Area,
-  outputWidth: number,
-  outputHeight: number
-): Promise<string> {
-  const image = await createImageBitmap(await (await fetch(imageSrc)).blob());
+// Draws the turned photo first, then cuts out the chosen part. The crop area
+// from the cropper is measured on the turned photo.
+async function cropPhoto(src: string, area: Area, rotation: number, aspect: number): Promise<Blob> {
+  const image = await createImageBitmap(await (await fetch(src)).blob());
+  const angle = (rotation * Math.PI) / 180;
+  const boxWidth = Math.abs(Math.cos(angle) * image.width) + Math.abs(Math.sin(angle) * image.height);
+  const boxHeight = Math.abs(Math.sin(angle) * image.width) + Math.abs(Math.cos(angle) * image.height);
+
+  const width = aspect >= 1 ? 1200 : Math.round(1200 * aspect);
+  const height = Math.round(width / aspect);
   const canvas = document.createElement("canvas");
-  canvas.width = outputWidth;
-  canvas.height = outputHeight;
-  const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(
-    image,
-    pixelCrop.x,
-    pixelCrop.y,
-    pixelCrop.width,
-    pixelCrop.height,
-    0,
-    0,
-    outputWidth,
-    outputHeight
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser can't crop photos.");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.scale(width / area.width, height / area.height);
+  ctx.translate(boxWidth / 2 - area.x, boxHeight / 2 - area.y);
+  ctx.rotate(angle);
+  ctx.drawImage(image, -image.width / 2, -image.height / 2);
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't crop the photo."))), "image/jpeg", 0.9),
   );
-  return canvas.toDataURL("image/jpeg", 0.92);
 }
 
-const dataURLtoBlob = (dataurl: string): Blob => {
-  const arr = dataurl.split(",");
-  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-  return new Blob([u8arr], { type: mime });
-};
-
-export default function ImageCropModal({
-  src,
-  imageSrc,
-  aspect,
-  aspectRatio,
-  circularCrop = false,
-  onCropComplete,
-  onClose,
-  title = "Crop Image",
-}: ImageCropModalProps) {
-  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
+export default function ImageCropModal({ src, title, aspect = 1, round = false, onCropped, onClose }: ImageCropModalProps) {
+  const addToast = useToastStore((s) => s.addToast);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
-  const [processing, setProcessing] = useState(false);
-
-  const activeSrc = src || imageSrc || "";
-  const activeAspect = aspect !== undefined ? aspect : (aspectRatio !== undefined ? aspectRatio : 1);
-
-  const onCropAreaChange = useCallback((_: Area, croppedPixels: Area) => {
-    setCroppedAreaPixels(croppedPixels);
-  }, []);
+  const [area, setArea] = useState<Area | null>(null);
+  const [working, setWorking] = useState(false);
 
   const handleDone = async () => {
-    if (!croppedAreaPixels || !activeSrc) return;
-    setProcessing(true);
+    if (!area) return;
+    setWorking(true);
     try {
-      const outputW = activeAspect >= 1 ? 800 : Math.round(800 * activeAspect);
-      const outputH = activeAspect >= 1 ? Math.round(800 / activeAspect) : 800;
-      const resultDataUrl = await getCroppedImage(activeSrc, croppedAreaPixels, outputW, outputH);
-      
-      if (imageSrc !== undefined) {
-        // Caller used imageSrc (expects Blob)
-        const blob = dataURLtoBlob(resultDataUrl);
-        onCropComplete(blob);
-      } else {
-        // Caller used src (expects base64 data URL string)
-        onCropComplete(resultDataUrl);
-      }
+      const photo = await cropPhoto(src, area, rotation, aspect);
+      onCropped(photo);
       onClose();
-    } catch (e) {
-      console.error("Crop error:", e);
-    } finally {
-      setProcessing(false);
+    } catch (err) {
+      addToast(err instanceof Error ? err.message : "Couldn't crop the photo.", "error");
+      setWorking(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/48 backdrop-blur-[3px] z-[1000] flex items-center justify-center p-5 animate-in fade-in duration-150" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="bg-white rounded-xl shadow-xl w-full max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom-4 duration-200" style={{ maxWidth: 520 }}>
-        {/* Header */}
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <h3 style={{ fontSize: 15, fontWeight: 700 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, color: "var(--text-muted)", cursor: "pointer", lineHeight: 1 }}>×</button>
-        </div>
-
-        {/* Crop area */}
-        <div className="relative w-full bg-black rounded-lg overflow-hidden" style={{ height: 340 }}>
+  // In the page body, so it is never inside another form
+  return createPortal(
+    <Modal
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
+          <button type="button" onClick={handleDone} disabled={working || !area} className={btnPrimary}>{working ? "Cropping..." : "Use photo"}</button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="relative h-[min(340px,48dvh)] overflow-hidden rounded-lg bg-black">
           <Cropper
-            image={activeSrc}
+            image={src}
             crop={crop}
             zoom={zoom}
             rotation={rotation}
-            aspect={activeAspect}
-            cropShape={circularCrop ? "round" : "rect"}
-            showGrid={!circularCrop}
+            aspect={aspect}
+            cropShape={round ? "round" : "rect"}
+            showGrid={!round}
             onCropChange={setCrop}
             onZoomChange={setZoom}
-            onCropComplete={onCropAreaChange}
+            onCropComplete={(_, pixels) => setArea(pixels)}
           />
         </div>
-
-        {/* Controls */}
-        <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <label className="block text-xs font-semibold text-[#555] mb-1.5">Zoom</label>
-            <input
-              type="range" min={1} max={3} step={0.05}
-              value={zoom} onChange={(e) => setZoom(Number(e.target.value))}
-              style={{ accentColor: "var(--brand)" }}
-            />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <label className="block text-xs font-semibold text-[#555] mb-1.5">Rotation</label>
-            <input
-              type="range" min={-180} max={180} step={1}
-              value={rotation} onChange={(e) => setRotation(Number(e.target.value))}
-              style={{ accentColor: "var(--brand)" }}
-            />
-          </div>
-
-          <div className="flex gap-2.5 justify-end">
-            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-line bg-transparent text-[#555] hover:bg-[#f4f4f4] hover:border-gray-400 rounded transition-all cursor-pointer" onClick={onClose}>Cancel</button>
-            <button className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand text-white hover:bg-brand-dark rounded transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleDone} disabled={processing}>
-              {processing ? "Processing…" : "Apply Crop"}
-            </button>
-          </div>
+        <div className="flex items-center gap-4">
+          <label className="flex flex-1 items-center gap-3 text-sm font-semibold">
+            Zoom
+            <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-brand" />
+          </label>
+          <button type="button" onClick={() => setRotation((rotation + 90) % 360)} className={btnPlain}>
+            <Redo size={17} /> Turn
+          </button>
         </div>
       </div>
-    </div>
+    </Modal>,
+    document.body,
   );
 }

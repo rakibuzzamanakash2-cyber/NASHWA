@@ -1,0 +1,21 @@
+import pool from "@/database/pool";
+
+export interface WaitingCounts {
+  shops: number;
+  universities: number;
+  events: number;
+  reports: number;
+  payments: number;
+}
+
+// How many things need an answer from an admin
+export async function getWaitingCounts(): Promise<WaitingCounts> {
+  const res = await pool.query(`
+    SELECT (SELECT COUNT(*) FROM shop WHERE status = 'pending')::int AS shops,
+           (SELECT COUNT(*) FROM shop_join_university WHERE status = 'pending')::int AS universities,
+           (SELECT COUNT(*) FROM event_product WHERE status = 'pending')::int AS events,
+           (SELECT COUNT(*) FROM report WHERE status = 'pending')::int AS reports,
+           (SELECT COUNT(*) FROM platform_payment WHERE status = 'pending')::int AS payments
+  `);
+  return res.rows[0];
+}

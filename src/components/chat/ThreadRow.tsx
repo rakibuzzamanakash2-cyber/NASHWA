@@ -1,0 +1,51 @@
+import { dayLabel, timeLabel } from "./types";
+
+interface AvatarProps {
+  name: string;
+  url: string | null;
+  size?: string;
+}
+
+export function ChatAvatar({ name, url, size = "h-11 w-11 text-lg" }: AvatarProps) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 font-bold text-brand ${size}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : name[0]?.toUpperCase()}
+    </span>
+  );
+}
+
+interface ThreadRowProps {
+  name: string;
+  avatar: string | null;
+  text: string;
+  time?: string;
+  unread?: number;
+  isActive?: boolean;
+  onClick: () => void;
+}
+
+// One person in the list of conversations
+export default function ThreadRow({ name, avatar, text, time, unread = 0, isActive, onClick }: ThreadRowProps) {
+  const day = time ? dayLabel(time) : "";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={isActive ? "true" : undefined}
+      className={`flex w-full items-center gap-3 !rounded-none px-4 py-3 text-left cursor-pointer transition-colors ${isActive ? "bg-brand/10" : "hover:bg-page"}`}
+    >
+      <ChatAvatar name={name} url={avatar} />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-sm font-semibold">{name}</span>
+          {time && <span className="shrink-0 text-xs text-muted">{day === "Today" ? timeLabel(time) : day}</span>}
+        </span>
+        <span className="flex items-center justify-between gap-2">
+          <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "text-muted"}`}>{text}</span>
+          {unread > 0 && <span className="min-w-5 shrink-0 rounded-full bg-brand px-1.5 py-1 text-center text-xs font-bold leading-none text-white">{unread}</span>}
+        </span>
+      </span>
+    </button>
+  );
+}

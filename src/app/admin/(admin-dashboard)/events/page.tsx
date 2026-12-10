@@ -22,7 +22,10 @@ export default async function AdminEventsPage() {
   try {
     // 1. Fetch events
     const eventRes = await pool.query(
-      "SELECT * FROM campus_event ORDER BY created_at DESC"
+      `SELECT e.event_uid, e.title, e.description, e.image_url, e.venue, e.host_name, e.start_at, e.ends_at, e.is_active, s.shop_name
+       FROM campus_event e
+       LEFT JOIN shop s ON s.shop_uid = e.shop_uid
+       ORDER BY (e.ends_at > NOW()) DESC, e.start_at ASC`
     );
     events = eventRes.rows;
 
@@ -37,7 +40,7 @@ export default async function AdminEventsPage() {
       JOIN product p ON ep.product_uid = p.product_uid
       JOIN shop s ON ep.shop_uid = s.shop_uid
       JOIN campus_event e ON ep.event_uid = e.event_uid
-      ORDER BY ep.status ASC, ep.reviewed_at DESC
+      ORDER BY (ep.status = 'pending') DESC, ep.reviewed_at DESC NULLS LAST
     `);
     submissions = subRes.rows;
   } catch (error) {
@@ -46,8 +49,8 @@ export default async function AdminEventsPage() {
 
   return (
     <AdminEventsClient
-      initialEvents={events}
-      initialSubmissions={submissions}
+      events={events}
+      products={submissions}
     />
   );
 }

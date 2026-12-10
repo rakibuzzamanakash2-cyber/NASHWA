@@ -4,7 +4,13 @@
 import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TabHeader } from "@/app/shop/dashboard/DashboardMenu";
+import { EmptyState } from "@/components/PageShell";
+import { btnDanger, btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import AdminTabs, { adminDate, Status } from "../../component/AdminTabs";
+
+const METHODS: Record<string, string> = { bkash: "bKash", nagad: "Nagad", bank: "Bank" };
 
 export interface PlatformPayment {
   payment_uid: string;
@@ -21,6 +27,7 @@ export interface PlatformPayment {
 export default function AdminPaymentsClient({ payments }: { payments: PlatformPayment[] }) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
+  const [tab, setTab] = useState<"waiting" | "answered">("waiting");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const review = async (payment: PlatformPayment, action: "approve" | "reject") => {
@@ -47,62 +54,43 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
     }
   };
 
-  return (
-    <div className="flex flex-col gap-6 text-[#e0e0e0]">
-      <div className="border-b border-[#2a2a2a] pb-4">
-        <h2 className="text-2xl font-bold text-white mb-1">Platform Fee Payments</h2>
-        <p className="text-xs text-[#888]">
-          Check each transaction ID in your bKash, Nagad or bank account before approving it.
-        </p>
-      </div>
+  const waiting = payments.filter((payment) => payment.status === "pending");
+  const shown = tab === "waiting" ? waiting : payments.filter((payment) => payment.status !== "pending");
 
-      {payments.length === 0 ? (
-        <p className="border border-dashed border-[#333] rounded-3xl p-12 text-center text-sm text-[#aaa]">
-          No payments yet.
-        </p>
+  return (
+    <>
+      <TabHeader title="Fee payments" text="Find each transaction ID in your bKash, Nagad or bank account before you approve it." />
+      <AdminTabs
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "waiting", label: "Waiting", count: waiting.length },
+          { id: "answered", label: "Answered", count: payments.length - waiting.length },
+        ]}
+      />
+      {shown.length === 0 ? (
+        <EmptyState title={tab === "waiting" ? "No payments to check" : "No answered payments yet"} />
       ) : (
-        payments.map((payment) => (
-          <div
-            key={payment.payment_uid}
-            className="bg-[#181818] border border-[#2a2a2a] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 text-xs"
-          >
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-bold text-white">
-                {payment.shop_name} · {taka(payment.amount)}
-              </p>
-              <p className="text-[#aaa]">
-                {payment.method} · Transaction ID: <span className="tabular-nums">{payment.reference}</span>
-              </p>
-              <p className="text-[#888]">
-                {payment.shop_phone} · Still owes {taka(payment.platform_debt)} ·{" "}
-                {payment.created_at.slice(0, 10)}
-              </p>
-            </div>
-            {payment.status === "pending" ? (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={busyId !== null}
-                  onClick={() => review(payment, "reject")}
-                  className="px-4 py-2 border border-[#444] rounded-xl text-[#ccc] hover:border-red-400 disabled:opacity-50 cursor-pointer"
-                >
-                  Reject
-                </button>
-                <button
-                  type="button"
-                  disabled={busyId !== null}
-                  onClick={() => review(payment, "approve")}
-                  className="px-4 py-2 bg-brand text-white font-bold rounded-xl hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
-                >
-                  Approve
-                </button>
+        <ul className="card divide-y divide-line overflow-hidden">
+          {shown.map((payment) => (
+            <li key={payment.payment_uid} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 text-sm md:px-5">
+              <div className="min-w-0">
+                <p className="text-base font-bold leading-tight">{payment.shop_name}, {taka(payment.amount)}</p>
+                <p>{METHODS[payment.method] ?? payment.method} transaction <span className="font-semibold wrap-anywhere">{payment.reference}</span></p>
+                <p className="text-xs text-muted">{adminDate(payment.created_at)}, {payment.shop_phone}, still owes {taka(payment.platform_debt)}</p>
               </div>
-            ) : (
-              <span className="capitalize font-bold text-[#888]">{payment.status}</span>
-            )}
-          </div>
-        ))
+              {payment.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "reject")} className={btnDanger}>Reject</button>
+                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "approve")} className={btnPrimary}>Approve</button>
+                </div>
+              ) : (
+                <Status value={payment.status} />
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </>
   );
 }

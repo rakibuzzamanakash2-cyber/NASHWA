@@ -20,7 +20,6 @@ export default async function ChatPage({
         <ChatClient
           initialShopId={resolvedParams.shopId || null}
           currentUserId={user.uid}
-          currentUsername={user.username}
         />
       </div>
     </div>
