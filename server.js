@@ -1,9 +1,8 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { createServer } = require("http");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const next = require("next");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Server } = require("socket.io");
+const { Pool } = require("pg");
 
 const dev = process.env.NODE_ENV !== "production";
 const port = parseInt(process.env.PORT || "3000", 10);
@@ -11,7 +10,49 @@ const port = parseInt(process.env.PORT || "3000", 10);
 const app = next({ dev });
 const handle = app.getRequestHandler();
 
-app.prepare().then(() => {
+function readCookie(header, name) {
+  for (const part of (header || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index > 0 && part.slice(0, index).trim() === name) {
+      return part.slice(index + 1).trim();
+    }
+  }
+  return null;
+}
+
+app.prepare().then(async () => {
+  // .env is loaded by now, so these can be read safely
+  const { jwtVerify } = await import("jose");
+  const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: dev ? false : { rejectUnauthorized: false },
+    max: 5,
+  });
+  pool.on("error", (error) => console.error("Socket database error:", error.message));
+
+  // Who is connecting? Decided from the login cookie and the saved session,
+  // never from anything the browser claims in a message.
+  async function getSocketUser(cookieHeader) {
+    for (const name of ["access-token", "refresh-token"]) {
+      const token = readCookie(cookieHeader, name);
+      if (!token) continue;
+      try {
+        const { payload } = await jwtVerify(token, secret);
+        if (!payload.uid || !payload.sessionId) continue;
+        const session = await pool.query(
+          `SELECT 1 FROM session
+           WHERE session_id = $1 AND user_uid = $2 AND is_revoked = FALSE AND expires_at > NOW()`,
+          [payload.sessionId, payload.uid],
+        );
+        if (session.rowCount > 0) return payload.uid;
+      } catch {
+        // Expired or invalid token: try the next one
+      }
+    }
+    return null;
+  }
+
   const httpServer = createServer((req, res) => {
     handle(req, res);
   });
@@ -28,39 +69,48 @@ app.prepare().then(() => {
   // Attach io to global so API routes can access it
   global.io = io;
 
-  io.on("connection", (socket) => {
-    const uid = socket.handshake.query.uid;
-    if (uid) {
-      socket.join(`user:${uid}`);
-    }
+  io.use(async (socket, nextStep) => {
+    socket.data.uid = await getSocketUser(socket.handshake.headers.cookie).catch(() => null);
+    nextStep();
+  });
 
-    socket.on("identify", ({ uid }) => {
-      if (uid) {
-        socket.join(`user:${uid}`);
+  io.on("connection", (socket) => {
+    const uid = socket.data.uid;
+
+    // Personal notifications: only for the logged-in user
+    if (uid) socket.join(`user:${uid}`);
+
+    // ── Product rooms: public, for live likes and comments ──────
+    socket.on("join:product", (data) => {
+      if (typeof data?.productId === "string") socket.join(`product:${data.productId}`);
+    });
+
+    socket.on("leave:product", (data) => {
+      if (typeof data?.productId === "string") socket.leave(`product:${data.productId}`);
+    });
+
+    // ── Chat rooms: only the customer or the owner of the shop ──
+    socket.on("join:chat", async (data) => {
+      const shopId = data?.shopId;
+      const customerId = data?.userId;
+      if (!uid || typeof shopId !== "string" || typeof customerId !== "string") return;
+
+      try {
+        if (customerId !== uid) {
+          const shop = await pool.query(
+            "SELECT 1 FROM shop WHERE shop_uid = $1 AND owner_uid = $2",
+            [shopId, uid],
+          );
+          if (shop.rowCount === 0) return;
+        }
+        socket.join(`chat:${shopId}:${customerId}`);
+      } catch (error) {
+        console.error("Join chat error:", error.message);
       }
     });
 
-    // ── Product rooms (real-time likes / comments) ──────────────
-    socket.on("join:product", ({ productId }) => {
-      socket.join(`product:${productId}`);
-    });
-
-    socket.on("leave:product", ({ productId }) => {
-      socket.leave(`product:${productId}`);
-    });
-
-    // ── Chat rooms (user ↔ shop) ────────────────────────────────
-    socket.on("join:chat", ({ shopId, userId }) => {
-      const room = `chat:${shopId}:${userId}`;
-      socket.join(room);
-    });
-
-    socket.on("leave:chat", ({ shopId, userId }) => {
-      socket.leave(`chat:${shopId}:${userId}`);
-    });
-
-    socket.on("disconnect", () => {
-      // cleanup handled automatically by socket.io
+    socket.on("leave:chat", (data) => {
+      socket.leave(`chat:${data?.shopId}:${data?.userId}`);
     });
   });
 

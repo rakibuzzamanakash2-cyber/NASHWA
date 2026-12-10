@@ -55,7 +55,7 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
   useEffect(() => {
     if (isPendingForm && !isSellerView) {
       // Fetch default shipping details from profile
-      fetch("/api/user/profile")
+      fetch("/api/user/update-info")
         .then((res) => res.json())
         .then((data) => {
           if (data.success && data.user) {
