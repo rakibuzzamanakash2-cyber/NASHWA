@@ -7,15 +7,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { user } = await authMe();
   try {
     const [shopRes, postsRes] = await Promise.all([
+      // Public route: list each column here. Never use s.*, because the shop
+      // table also holds private data such as the NID document and earnings.
       pool.query(`
-        SELECT s.*, u.username AS owner_name, u.uid AS owner_uid,
+        SELECT s.shop_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location,
+               s.shop_description, s.shop_bio, s.cover_photo_url, s.profile_photo_url,
+               s.instagram_url, s.facebook_url, s.whatsapp, s.avg_rating, s.is_blocked,
+               s.created_at, u.username AS owner_name, u.uid AS owner_uid,
                pu.university_name, pu.university_uid,
                (SELECT COUNT(*) FROM shop_follow WHERE shop_uid = s.shop_uid)::int AS follower_count
         FROM shop s
         JOIN users u ON u.uid = s.owner_uid
         LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
         LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
-        WHERE s.shop_uid = $1
+        WHERE s.shop_uid = $1 AND s.status = 'approved'
       `, [id]),
       pool.query(`
         SELECT p.product_uid, p.title, p.price, p.like_count, p.sold_count,
