@@ -1,12 +1,4 @@
-import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+import { sendMail } from "@/lib/sendMail";
 
 export const mail_verifyAccountOTP = async (
   email: string,
@@ -15,7 +7,6 @@ export const mail_verifyAccountOTP = async (
 ) => {
   try {
     const mailOptions = {
-      from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Verify your Nashwa account",
       html: `
@@ -38,7 +29,7 @@ export const mail_verifyAccountOTP = async (
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendMail(mailOptions);
     return info;
     
   } catch (error) {
@@ -53,7 +44,6 @@ export const mail_passwordResetOTP = async (
 ) => {
   try {
     const mailOptions = {
-      from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Password Reset Request - Nashwa",
       html: `
@@ -76,7 +66,7 @@ export const mail_passwordResetOTP = async (
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendMail(mailOptions);
     return info;
     
   } catch (error) {
@@ -87,7 +77,6 @@ export const mail_passwordResetOTP = async (
 export const mail_shopApproved = async (email: string, shopName: string) => {
   try {
     const mailOptions = {
-      from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: `Congratulations! Your shop "${shopName}" is approved`,
       html: `
@@ -101,7 +90,7 @@ export const mail_shopApproved = async (email: string, shopName: string) => {
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendMail(mailOptions);
     return info;
   } catch (error) {
     console.error("Could not send shop approval email:", error);
@@ -111,7 +100,6 @@ export const mail_shopApproved = async (email: string, shopName: string) => {
 export const mail_shopRejected = async (email: string, shopName: string, reason: string) => {
   try {
     const mailOptions = {
-      from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: `Update regarding your shop request "${shopName}"`,
       html: `
@@ -129,7 +117,7 @@ export const mail_shopRejected = async (email: string, shopName: string, reason:
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendMail(mailOptions);
     return info;
   } catch (error) {
     console.error("Could not send shop rejection email:", error);
@@ -137,8 +125,7 @@ export const mail_shopRejected = async (email: string, shopName: string, reason:
 };
 
 export const mail_changeEmailOTP = async (email: string, otp: string, otpExpMin: number) => {
-  await transporter.sendMail({
-    from: `"Nashwa Team" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to: email,
     subject: "Confirm your new email address - Nashwa",
     html: `

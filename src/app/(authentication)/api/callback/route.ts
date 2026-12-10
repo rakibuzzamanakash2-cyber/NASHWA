@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse, userAgent } from "next/server";
 import { cookies } from "next/headers";
 import pool from "@/database/pool";
@@ -20,14 +21,15 @@ export async function GET(request: Request) {
     if (stateCookie) {
       const parsedState = JSON.parse(stateCookie);
       stateSecret = parsedState.secret;
-      errorRedirect = parsedState.from || "/email";
+      // Only pages of this site
+      if (parsedState.from === "/registration") errorRedirect = parsedState.from;
     }
     if (!stateFromGoogle || stateFromGoogle !== stateSecret) {
       throw new Error("invalid_session");
     }
   } catch (e) {
     return NextResponse.redirect(
-      new URL(errorRedirect + "?error=invalid_session", request.url),
+      siteUrl(errorRedirect + "?error=invalid_session"),
     );
   }
 
@@ -43,7 +45,7 @@ export async function GET(request: Request) {
         code,
         client_id: process.env.GOOGLE_CLIENT_ID,
         client_secret: process.env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: process.env.GOOGLE_CALLBACK_URL,
+        redirect_uri: process.env.GOOGLE_CALLBACK_URL || siteUrl("/api/callback").toString(),
         grant_type: "authorization_code",
       }),
     });
@@ -143,7 +145,7 @@ export async function GET(request: Request) {
     await client.query("COMMIT");
     transactionActive = false;
 
-    const response = NextResponse.redirect(new URL("/", request.url));
+    const response = NextResponse.redirect(siteUrl("/"));
     setTokenCookie(response, "access-token", accessToken, 15 * 60);
     setTokenCookie(response, "refresh-token", refreshToken, 10 * 24 * 60 * 60);
 
@@ -154,7 +156,7 @@ export async function GET(request: Request) {
     if (transactionActive) await client.query("ROLLBACK");
     console.error("Google Auth Error:", error);
     return NextResponse.redirect(
-      new URL(errorRedirect + "?error=auth_failed", request.url),
+      siteUrl(errorRedirect + "?error=auth_failed"),
     );
   } finally {
     client.release();

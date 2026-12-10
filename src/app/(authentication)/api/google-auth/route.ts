@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
   const sourcePage = searchParams.get("from");
 
   const options = {
-    redirect_uri: process.env.GOOGLE_CALLBACK_URL as string,
+    redirect_uri: process.env.GOOGLE_CALLBACK_URL || siteUrl("/api/callback").toString(),
     client_id: process.env.GOOGLE_CLIENT_ID as string,
     access_type: "offline",
     response_type: "code",

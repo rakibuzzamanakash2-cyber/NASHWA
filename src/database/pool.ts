@@ -9,16 +9,20 @@ export const pool =
   new Pool({
     connectionString: process.env.DATABASE_URL,
     // Hosted databases need SSL, a database on this computer doesn't
-    ssl:
-      process.env.NODE_ENV === "production" &&
-      !/@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
-        ? { rejectUnauthorized: false }
-        : false,
+    ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
+      ? false
+      : { rejectUnauthorized: false },
 
     max: 20,
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
+    // Hosted databases can need a few seconds to wake up
+    connectionTimeoutMillis: 15000,
   });
+
+// Hosted databases close idle connections. Without this, that stops the server.
+if (pool.listenerCount("error") === 0) {
+  pool.on("error", (error) => console.error("Database connection closed:", error.message));
+}
 
 if (process.env.NODE_ENV !== "production") {
   globalForPg.pool = pool;

@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import pool from "@/database/pool";
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
     const shopUid = searchParams.get("shop_uid");
 
     if (!shopUid) {
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(siteUrl("/"));
     }
 
     const cookieStore = await cookies();
@@ -19,12 +20,12 @@ export async function GET(request: Request) {
 
     const availableToken = accessToken || refreshToken;
     if (!availableToken) {
-      return NextResponse.redirect(new URL("/email", request.url));
+      return NextResponse.redirect(siteUrl("/email"));
     }
 
     const payload: any = await verifyJWT(availableToken);
     if (!payload) {
-      return NextResponse.redirect(new URL("/email", request.url));
+      return NextResponse.redirect(siteUrl("/email"));
     }
 
     const { uid, sessionId } = payload;
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
     );
 
     if ((sessionRes.rowCount ?? 0) === 0) {
-      return NextResponse.redirect(new URL("/email", request.url));
+      return NextResponse.redirect(siteUrl("/email"));
     }
 
     // Verify ownership and approval status
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
 
     if ((shopRes.rowCount ?? 0) === 0) {
       // If they don't own it or it's not approved, take them to the public shop profile
-      return NextResponse.redirect(new URL(`/shop/${shopUid}`, request.url));
+      return NextResponse.redirect(siteUrl(`/shop/${shopUid}`));
     }
 
     const userRes = await pool.query(
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
     );
 
     if ((userRes.rowCount ?? 0) === 0) {
-      return NextResponse.redirect(new URL("/email", request.url));
+      return NextResponse.redirect(siteUrl("/email"));
     }
 
     const user = userRes.rows[0];
@@ -85,7 +86,7 @@ export async function GET(request: Request) {
       [hashed_token, token_exp, sessionId],
     );
 
-    const response = NextResponse.redirect(new URL("/shop/dashboard", request.url));
+    const response = NextResponse.redirect(siteUrl("/shop/dashboard"));
 
     setTokenCookie(response, "access-token", newAccessToken, 15 * 60);
     setTokenCookie(response, "refresh-token", newRefreshToken, 10 * 24 * 60 * 60);
@@ -93,6 +94,6 @@ export async function GET(request: Request) {
     return response;
   } catch (error) {
     console.error("Switch Shop Redirect GET Error:", error);
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(siteUrl("/"));
   }
 }
