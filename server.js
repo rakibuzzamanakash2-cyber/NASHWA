@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+// "npm start" passes --production, which works on Windows, macOS and Linux
+if (process.argv.includes("--production")) process.env.NODE_ENV = "production";
+
 const { createServer } = require("http");
 const next = require("next");
 const { Server } = require("socket.io");
@@ -26,7 +29,11 @@ app.prepare().then(async () => {
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: dev ? false : { rejectUnauthorized: false },
+    // Hosted databases need SSL, a database on this computer doesn't
+    ssl:
+      dev || /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
+        ? false
+        : { rejectUnauthorized: false },
     max: 5,
   });
   pool.on("error", (error) => console.error("Socket database error:", error.message));
