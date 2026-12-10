@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { blockOverdueShops } from "@/lib/platformFees";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
 export async function GET(req: NextRequest) {
@@ -42,18 +43,7 @@ export async function GET(req: NextRequest) {
 
   try {
     // Check and block shops with platform debt older than 30 days
-    await pool.query(`
-      UPDATE shop
-      SET is_blocked = TRUE
-      WHERE status = 'approved'
-        AND is_blocked = FALSE
-        AND platform_debt > 0
-        AND (
-          (last_payment_at IS NOT NULL AND last_payment_at < NOW() - INTERVAL '30 days') OR
-          (last_payment_at IS NULL AND approved_at IS NOT NULL AND approved_at < NOW() - INTERVAL '30 days') OR
-          (last_payment_at IS NULL AND approved_at IS NULL AND created_at < NOW() - INTERVAL '30 days')
-        )
-    `);
+    await blockOverdueShops();
 
     const res = await pool.query(`
       SELECT p.product_uid, p.title, p.description, p.price, p.original_price,

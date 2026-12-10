@@ -6,6 +6,7 @@
 // ---- DROP ORDER (reverse dependency) ----
 export const DropAll = `
   DROP TABLE IF EXISTS schema_migration CASCADE;
+  DROP TABLE IF EXISTS platform_payment CASCADE;
   DROP TABLE IF EXISTS comment_reaction CASCADE;
   DROP TABLE IF EXISTS product_review CASCADE;
   DROP TABLE IF EXISTS product_save CASCADE;

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
+import { blockOverdueShops } from "@/lib/platformFees";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import DashboardClient from "./DashboardClient";
 
@@ -65,18 +66,7 @@ export default async function ShopDashboardPage() {
   
   try {
     // Run blocking update check before loading stats
-    await pool.query(`
-      UPDATE shop
-      SET is_blocked = TRUE
-      WHERE status = 'approved'
-        AND is_blocked = FALSE
-        AND platform_debt > 0
-        AND (
-          (last_payment_at IS NOT NULL AND last_payment_at < NOW() - INTERVAL '30 days') OR
-          (last_payment_at IS NULL AND approved_at IS NOT NULL AND approved_at < NOW() - INTERVAL '30 days') OR
-          (last_payment_at IS NULL AND approved_at IS NULL AND created_at < NOW() - INTERVAL '30 days')
-        )
-    `);
+    await blockOverdueShops();
 
     const shopRes = await pool.query(
       `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location,
@@ -150,5 +140,13 @@ export default async function ShopDashboardPage() {
     redirect("/profile");
   }
 
-  return <DashboardClient shop={shop} user={user} products={products} recentOrders={recentOrders} />;
+  return (
+    <DashboardClient
+      shop={shop}
+      user={user}
+      products={products}
+      recentOrders={recentOrders}
+      paymentInfo={process.env.PLATFORM_PAYMENT_INFO || null}
+    />
+  );
 }

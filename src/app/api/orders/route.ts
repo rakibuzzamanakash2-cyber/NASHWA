@@ -1,125 +1,166 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { broadcastChatMessage } from "@/lib/chat";
+import { getDeliveryCharge, isValidQuantity, PLATFORM_FEE_PERCENT } from "@/lib/orderRules";
 
-const PLATFORM_FEE_PERCENT = 0.05;
+class OrderError extends Error {
+  constructor(message: string, readonly status = 400) {
+    super(message);
+  }
+}
 
 // POST — create an order
 export async function POST(req: NextRequest) {
   const { user } = await authMe();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const client = await pool.connect();
   try {
     const body = await req.json();
     const {
-      shopUid, items, customerName, customerEmail, customerPhone,
+      shopUid, customerName, customerEmail, customerPhone,
       deliveryAddress, city, postalCode, note = null,
-      deliveryType = "standard", paymentMethod = "cod",
+      deliveryType = "standard",
       messageUid = null, // from chat order form
     } = body;
 
-    if (!shopUid || !items?.length || !customerName || !customerEmail || !customerPhone || !deliveryAddress) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    for (const value of [shopUid, customerName, customerEmail, customerPhone, deliveryAddress]) {
+      if (typeof value !== "string" || !value.trim()) throw new OrderError("Missing required fields");
+    }
+    if (!["standard", "on_campus"].includes(deliveryType)) {
+      throw new OrderError("Invalid delivery type");
     }
 
-    // Verify shop is approved and not blocked
-    const shopRes = await pool.query(`SELECT owner_uid, shop_name, is_blocked FROM shop WHERE shop_uid = $1 AND status = 'approved'`, [shopUid]);
-    if (!shopRes.rows[0]) return NextResponse.json({ error: "Shop not available" }, { status: 400 });
-    if (shopRes.rows[0].is_blocked) return NextResponse.json({ error: "This shop is currently unavailable" }, { status: 400 });
+    await client.query("BEGIN");
 
-    // Calculate totals
+    const shopRes = await client.query(
+      `SELECT owner_uid, is_blocked FROM shop WHERE shop_uid = $1 AND status = 'approved'`,
+      [shopUid],
+    );
+    const shop = shopRes.rows[0];
+    if (!shop || shop.is_blocked) throw new OrderError("This shop is currently unavailable");
+
+    let items = body.items;
+    let formData: Record<string, unknown> | null = null;
+
+    if (messageUid) {
+      // The seller set the product, price and quantity in the order form, so
+      // those come from the saved form. The lock stops it being used twice.
+      const formRes = await client.query(
+        `SELECT form_data FROM chat_message
+         WHERE message_uid = $1 AND shop_uid = $2 AND receiver_uid = $3 AND message_type = 'order_form'
+         FOR UPDATE`,
+        [messageUid, shopUid, user.uid],
+      );
+      formData = formRes.rows[0]?.form_data ?? null;
+      if (!formData) throw new OrderError("Order form not found", 404);
+      if (formData.status !== "pending") throw new OrderError("This order form was already used", 409);
+      items = [{ productUid: formData.product_uid, quantity: formData.quantity }];
+    }
+
+    if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+      throw new OrderError("Add at least one product");
+    }
+
     let subtotal = 0;
-    const enrichedItems: any[] = [];
+    let deliveryCharge = 0;
+    const enrichedItems: {
+      productUid: string; productTitle: string; unitPrice: number;
+      quantity: number; variant: string | null; lineTotal: number;
+    }[] = [];
 
     for (const item of items) {
-      const productRes = await pool.query(`SELECT product_uid, title, price, status, free_on_campus_delivery, inside_delivery_charge FROM product WHERE product_uid = $1 AND shop_uid = $2`, [item.productUid, shopUid]);
-      if (!productRes.rows[0] || productRes.rows[0].status !== "active") {
-        return NextResponse.json({ error: `Product "${item.productUid}" is not available` }, { status: 400 });
-      }
-      const p = productRes.rows[0];
-      const lineTotal = Number(p.price) * item.quantity;
+      if (!isValidQuantity(item?.quantity)) throw new OrderError("Enter a valid quantity");
+
+      const productRes = await client.query(
+        `SELECT product_uid, title, price, free_on_campus_delivery,
+                inside_delivery_charge, outside_delivery_charge
+         FROM product WHERE product_uid = $1 AND shop_uid = $2 AND status = 'active'`,
+        [item.productUid ?? null, shopUid],
+      );
+      const product = productRes.rows[0];
+      if (!product) throw new OrderError("This product is not available");
+
+      const unitPrice = formData ? Number(formData.unit_price) : Number(product.price);
+      const lineTotal = Math.round(unitPrice * item.quantity * 100) / 100;
       subtotal += lineTotal;
-      enrichedItems.push({ productUid: p.product_uid, productTitle: p.title, unitPrice: Number(p.price), quantity: item.quantity, variant: item.variant || null, lineTotal });
+      // One delivery for the whole order: charge the highest rate once
+      deliveryCharge = Math.max(deliveryCharge, getDeliveryCharge(product, deliveryType));
+      enrichedItems.push({
+        productUid: product.product_uid,
+        productTitle: product.title,
+        unitPrice,
+        quantity: item.quantity,
+        variant: typeof item.variant === "string" ? item.variant.slice(0, 255) : null,
+        lineTotal,
+      });
     }
 
-    // Assuming single-product order or first product dictates delivery for now
-    const firstProductRes = await pool.query(`SELECT free_on_campus_delivery, inside_delivery_charge FROM product WHERE product_uid = $1`, [items[0].productUid]);
-    const pDelivery = firstProductRes.rows[0];
-    const deliveryCharge = pDelivery?.free_on_campus_delivery ? 0 : Number(pDelivery?.inside_delivery_charge || 0);
     const totalAmount = subtotal + deliveryCharge;
-    const platformFee = parseFloat((subtotal * PLATFORM_FEE_PERCENT).toFixed(2));
-
+    const platformFee = Math.round(subtotal * PLATFORM_FEE_PERCENT * 100) / 100;
     const orderUid = crypto.randomUUID();
-    await pool.query(`
-      INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'pending')
-    `, [orderUid, shopUid, user.uid, customerName, customerEmail, customerPhone, deliveryAddress, city || null, postalCode || null, note, deliveryType, paymentMethod, subtotal, deliveryCharge, totalAmount, platformFee]);
+
+    await client.query(
+      `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending')`,
+      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city || null, postalCode || null, note, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee],
+    );
 
     for (const item of enrichedItems) {
-      await pool.query(`INSERT INTO order_request_item (order_uid, product_uid, product_title, variant, unit_price, quantity, line_total) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [orderUid, item.productUid, item.productTitle, item.variant, item.unitPrice, item.quantity, item.lineTotal]);
-    }
-
-    // If placed from chat order form, update the chat message's form_data
-    if (messageUid) {
-      const mainItem = enrichedItems[0];
-      const updatedFormData = {
-        status: "submitted",
-        order_uid: orderUid,
-        product_uid: mainItem.productUid,
-        product_title: mainItem.productTitle,
-        unit_price: mainItem.unitPrice,
-        quantity: mainItem.quantity,
-        customer_name: customerName,
-        customer_phone: customerPhone,
-        delivery_address: deliveryAddress,
-        city: city || "",
-        postal_code: postalCode || "",
-        delivery_type: deliveryType,
-        payment_method: paymentMethod,
-        delivery_charge: deliveryCharge,
-        total_amount: totalAmount,
-      };
-
-      await pool.query(
-        `UPDATE chat_message SET form_data = $1 WHERE message_uid = $2`,
-        [JSON.stringify(updatedFormData), messageUid]
+      await client.query(
+        `INSERT INTO order_request_item (order_uid, product_uid, product_title, variant, unit_price, quantity, line_total) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [orderUid, item.productUid, item.productTitle, item.variant, item.unitPrice, item.quantity, item.lineTotal],
       );
-
-      // Emit updated message via socket
-      if (global.io) {
-        const updatedMsgRes = await pool.query(
-          `SELECT m.message_uid, m.sender_uid, m.receiver_uid, m.shop_uid, m.message_text,
-                  m.message_type, m.image_url, m.form_data, m.product_ref_uid, m.created_at,
-                  u.username AS sender_name, u.profile_photo_url AS sender_avatar
-           FROM chat_message m
-           JOIN users u ON u.uid = m.sender_uid
-           WHERE m.message_uid = $1 LIMIT 1`,
-          [messageUid]
-        );
-        if (updatedMsgRes.rows[0]) {
-          global.io.to(`chat:${shopUid}:${user.uid}`).emit("chat:message", updatedMsgRes.rows[0]);
-        }
-      }
     }
 
-    // Notify shop owner
-    const notifUid = crypto.randomUUID();
-    await pool.query(`INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order','New Order Request',$4,$5)`,
-      [notifUid, shopRes.rows[0].owner_uid, shopUid, `New order request for ৳${totalAmount.toFixed(0)}`, `/shop/dashboard`]);
+    if (formData) {
+      await client.query(`UPDATE chat_message SET form_data = $1 WHERE message_uid = $2`, [
+        JSON.stringify({
+          ...formData,
+          status: "submitted",
+          order_uid: orderUid,
+          customer_name: customerName.trim(),
+          customer_phone: customerPhone.trim(),
+          delivery_address: deliveryAddress.trim(),
+          city: city || "",
+          postal_code: postalCode || "",
+          delivery_type: deliveryType,
+          payment_method: "cod",
+          delivery_charge: deliveryCharge,
+          total_amount: totalAmount,
+        }),
+        messageUid,
+      ]);
+    }
 
+    await client.query(
+      `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order','New Order Request',$4,$5)`,
+      [crypto.randomUUID(), shop.owner_uid, shopUid, `New order request for ৳${totalAmount.toFixed(0)}`, `/shop/dashboard`],
+    );
+
+    await client.query("COMMIT");
+
+    if (messageUid) await broadcastChatMessage(messageUid, user.uid);
     if (global.io) {
-      global.io.to(`user:${shopRes.rows[0].owner_uid}`).emit("notification:new", { title: "New order request!", unread: 1 });
+      global.io.to(`user:${shop.owner_uid}`).emit("notification:new", { title: "New order request!", unread: 1 });
     }
 
     return NextResponse.json({ success: true, orderUid, total: totalAmount });
   } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    if (err instanceof OrderError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     console.error("Order create error:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
+  } finally {
+    client.release();
   }
 }
 
 // GET — user's orders
-export async function GET(req: NextRequest) {
+export async function GET() {
   const { user } = await authMe();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -134,6 +175,7 @@ export async function GET(req: NextRequest) {
     `, [user.uid]);
     return NextResponse.json({ orders: res.rows });
   } catch (err) {
+    console.error("Orders GET error:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
+import { getDeliveryCharge } from "@/lib/orderRules";
 import ProductCommentThread from "../../home/ProductCommentThread";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import Lightbox from "@/components/Lightbox";
@@ -339,7 +340,7 @@ export default function ProductDetailsClient({
   const hasDiscount = product.discount_percent && Number(product.discount_percent) > 0;
   const isPreorder = product.product_type === "preorder";
 
-  const deliveryCharge = product.free_on_campus_delivery ? 0 : Number(product.inside_delivery_charge);
+  const deliveryCharge = getDeliveryCharge(product, "standard");
 
   const totalCost = (discountedPrice * quantity) + deliveryCharge;
 
@@ -548,10 +549,10 @@ export default function ProductDetailsClient({
                   <h3 className="text-xs font-bold text-[#BA5B55] uppercase tracking-wider mb-2">Delivery Charge</h3>
                   <div className="text-xs font-light text-[#555]">
                     <span className="font-semibold block text-[#1a1a1a]">Standard Shipping</span>
-                    {product.free_on_campus_delivery ? (
+                    {deliveryCharge === 0 ? (
                       <span className="text-emerald-600 font-bold text-[11px] block mt-0.5">Free</span>
                     ) : (
-                      <span className="block mt-0.5">{product.currency} {Number(product.inside_delivery_charge).toFixed(0)}</span>
+                      <span className="block mt-0.5">{product.currency} {deliveryCharge.toFixed(0)}</span>
                     )}
                   </div>
                 </div>

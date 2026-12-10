@@ -70,6 +70,13 @@ export default async function AdminLayout({
           >
             Reported Items
           </Link>
+
+          <Link
+            href="/admin/payments"
+            className="flex items-center gap-3 px-4 py-3 text-xs font-semibold rounded-2xl transition-all text-[#aaa] hover:bg-[#BA5B55]/5 hover:text-[#BA5B55]"
+          >
+            Platform Fee Payments
+          </Link>
         </nav>
 
         {/* Footer controls */}
