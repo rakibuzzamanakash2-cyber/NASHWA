@@ -12,6 +12,30 @@ const migrations: { id: string; sql: string }[] = [
         CHECK (message_type IN ('text', 'image', 'product_ref', 'order_form'));
     `,
   },
+  {
+    id: "002_platform_payments",
+    sql: `
+      ALTER TABLE shop ADD COLUMN IF NOT EXISTS debt_since TIMESTAMPTZ DEFAULT NULL;
+      UPDATE shop SET debt_since = NOW() WHERE platform_debt > 0 AND debt_since IS NULL;
+
+      CREATE TABLE IF NOT EXISTS platform_payment (
+        payment_uid  VARCHAR(50) PRIMARY KEY,
+        shop_uid     VARCHAR(50) NOT NULL REFERENCES shop(shop_uid) ON DELETE CASCADE,
+        amount       NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+        method       VARCHAR(20) NOT NULL CHECK (method IN ('bkash', 'nagad', 'bank')),
+        reference    VARCHAR(100) NOT NULL,
+        status       VARCHAR(20) NOT NULL DEFAULT 'pending'
+                     CHECK (status IN ('pending', 'approved', 'rejected')),
+        reviewed_by  VARCHAR(50) REFERENCES users(uid) ON DELETE SET NULL,
+        reviewed_at  TIMESTAMPTZ DEFAULT NULL,
+        created_at   TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS platform_payment_one_pending
+        ON platform_payment (shop_uid) WHERE status = 'pending';
+      CREATE UNIQUE INDEX IF NOT EXISTS platform_payment_reference
+        ON platform_payment (method, LOWER(reference)) WHERE status <> 'rejected';
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

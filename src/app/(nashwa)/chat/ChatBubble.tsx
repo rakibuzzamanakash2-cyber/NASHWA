@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
 import Lightbox from "@/components/Lightbox";
+import { getDeliveryCharge } from "@/lib/orderRules";
 
 interface Message {
   message_uid: string;
@@ -75,12 +76,16 @@ export default function ChatBubble({ msg, currentUserId, isSellerView }: ChatBub
   const qty = Number(formData?.quantity ?? 1);
   const subtotal = unitPrice * qty;
 
-  const insideCharge = Number(formData?.inside_delivery_charge ?? 0);
-  const outsideCharge = Number(formData?.outside_delivery_charge ?? 0);
   const isFreeCampus = !!formData?.free_on_campus_delivery;
 
-  const deliveryCharge =
-    deliveryType === "on_campus" ? (isFreeCampus ? 0 : insideCharge) : outsideCharge;
+  const deliveryCharge = getDeliveryCharge(
+    {
+      inside_delivery_charge: formData?.inside_delivery_charge,
+      outside_delivery_charge: formData?.outside_delivery_charge,
+      free_on_campus_delivery: isFreeCampus,
+    },
+    deliveryType,
+  );
   const totalAmount = subtotal + deliveryCharge;
 
   // Handle Order Submit (Customer Side)

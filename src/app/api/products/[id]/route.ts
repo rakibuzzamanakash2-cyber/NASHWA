@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { checkProductNumbers } from "@/lib/orderRules";
 
 // GET /api/products/[id]
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -59,6 +60,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       productDetails = [],
       images = [], // full list of remaining/new image URLs
     } = body;
+
+    if (typeof title !== "string" || !title.trim()) {
+      return NextResponse.json({ error: "Title is required" }, { status: 400 });
+    }
+    const numberError = checkProductNumbers({
+      price, originalPrice, discountPercent, insideDeliveryCharge, outsideDeliveryCharge,
+    });
+    if (numberError) return NextResponse.json({ error: numberError }, { status: 400 });
 
     // Verify ownership
     const checkRes = await pool.query(

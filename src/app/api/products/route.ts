@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { checkProductNumbers } from "@/lib/orderRules";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 
 // GET /api/products — list shop's products (for dashboard)
@@ -44,6 +45,10 @@ export async function POST(req: NextRequest) {
     if (!shopUid || !title || !price) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
+    const numberError = checkProductNumbers({
+      price, originalPrice, discountPercent, insideDeliveryCharge, outsideDeliveryCharge,
+    });
+    if (numberError) return NextResponse.json({ error: numberError }, { status: 400 });
 
     // Verify ownership
     const shopRes = await pool.query(`SELECT owner_uid, status, is_blocked FROM shop WHERE shop_uid = $1`, [shopUid]);

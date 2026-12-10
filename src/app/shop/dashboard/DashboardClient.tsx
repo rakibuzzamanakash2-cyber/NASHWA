@@ -19,6 +19,7 @@ import ProductReactionButton from "@/components/ProductReactionButton";
 import EventCountdown from "@/components/EventCountdown";
 import ChatBubble from "@/app/(nashwa)/chat/ChatBubble";
 import JoinUniversityModal from "./JoinUniversityModal";
+import PayFeeModal from "./PayFeeModal";
 import {
   Mail,
   Pin,
@@ -111,6 +112,7 @@ interface DashboardClientProps {
       line_total: string;
     }>;
   }>;
+  paymentInfo?: string | null;
 }
 
 interface ChatThread {
@@ -149,39 +151,12 @@ interface CampusEvent {
   ends_at: string;
 }
 
-export default function DashboardClient({ shop, user, products = [], recentOrders = [] }: DashboardClientProps) {
+export default function DashboardClient({ shop, user, products = [], recentOrders = [], paymentInfo = null }: DashboardClientProps) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const { setActiveShop } = useAuthStore();
   const [isPending, startTransition] = useTransition();
-  const [payingDebt, setPayingDebt] = useState(false);
-
-  const handlePayDebt = async () => {
-    if (payingDebt) return;
-    setPayingDebt(true);
-    addToast("Processing payment...", "success");
-    try {
-      const res = await fetch("/shop/api/pay-debt", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: JSON.stringify({ shopUid: shop.shop_uid }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        addToast(data.message || "Payment successful!", "success");
-        router.refresh();
-      } else {
-        addToast(data.error || "Payment failed", "error");
-      }
-    } catch (err) {
-      addToast("Network error", "error");
-    } finally {
-      setPayingDebt(false);
-    }
-  };
+  const [isPayFeeOpen, setIsPayFeeOpen] = useState(false);
 
   // Image Upload / Cropping / Lightbox States
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
@@ -902,16 +877,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 <span className="text-lg">⚠️</span>
                 <div>
                   <p className="font-bold text-red-950">Shop Suspended due to Overdue Debt</p>
-                  <p className="mt-0.5 text-red-700 font-light">Your shop listings are hidden from customers. Settle your outstanding platform fee debt of ৳{Number(shop.platform_debt || 0).toFixed(2)} to immediately reactivate your store.</p>
+                  <p className="mt-0.5 text-red-700 font-light">Your shop listings are hidden from customers. Settle your outstanding platform fee debt of ৳{Number(shop.platform_debt || 0).toFixed(2)} to reactivate your store.</p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={handlePayDebt}
-                disabled={payingDebt}
+                onClick={() => setIsPayFeeOpen(true)}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-xl font-bold transition-all shrink-0 cursor-pointer shadow-xs text-xs"
               >
-                {payingDebt ? "Processing..." : "Pay Now"}
+                Pay Now
               </button>
             </div>
           )}
@@ -964,8 +938,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   {Number(shop.platform_debt || 0) > 0 && (
                     <button
                       type="button"
-                      onClick={handlePayDebt}
-                      disabled={payingDebt}
+                      onClick={() => setIsPayFeeOpen(true)}
                       className="px-3 py-1.5 bg-[#BA5B55] hover:bg-[#a34e48] disabled:opacity-50 text-white text-[10px] font-bold rounded-xl transition-all cursor-pointer shadow-xs shrink-0"
                     >
                       Pay
@@ -1956,6 +1929,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
             </div>
           </div>
         </div>
+      )}
+
+      {isPayFeeOpen && (
+        <PayFeeModal
+          shopUid={shop.shop_uid}
+          debt={Number(shop.platform_debt || 0)}
+          paymentInfo={paymentInfo}
+          onClose={() => setIsPayFeeOpen(false)}
+        />
       )}
 
       {/* Join University Modal */}
