@@ -9,6 +9,8 @@ export type TokenPayload = JWTPayload & {
   sessionId?: string;
   activeShopUid?: string | null;
   admin_uid?: string;
+  // Admin logins only: must match users.admin_token_version
+  tv?: number;
   email?: string;
   purpose?: string;
 };

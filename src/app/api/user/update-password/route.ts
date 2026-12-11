@@ -49,7 +49,10 @@ export async function POST(request: Request) {
     // 3. Hash and update
     const hashed = await bcrypt.hash(newPassword, 12);
     await withTransaction(async (client) => {
-      await client.query("UPDATE users SET password_hash = $1 WHERE uid = $2", [hashed, user.uid]);
+      await client.query(
+        "UPDATE users SET password_hash = $1, admin_token_version = admin_token_version + 1 WHERE uid = $2",
+        [hashed, user.uid],
+      );
       await client.query(
         "UPDATE session SET is_revoked = TRUE WHERE user_uid = $1 AND session_id <> $2",
         [user.uid, user.sessionId],

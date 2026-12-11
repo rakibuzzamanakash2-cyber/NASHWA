@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     }
 
     const adminRes = await pool.query(
-      "SELECT uid AS admin_uid, email AS admin_email, password_hash FROM users WHERE email = $1 AND role = 'admin'",
+      "SELECT uid AS admin_uid, email AS admin_email, password_hash, admin_token_version FROM users WHERE email = $1 AND role = 'admin'",
       [admin_email],
     );
 
@@ -57,6 +57,7 @@ export async function POST(request: Request) {
       admin_uid: admin.admin_uid,
       admin_email: admin.admin_email,
       role: "admin",
+      tv: admin.admin_token_version,
     };
 
     const adminToken = await issueJWT(payload, "1d");

@@ -25,12 +25,16 @@ export const adminAuthMe = cache(async (): Promise<AdminAuthResult> => {
     return { admin: null, clearCookies: true };
   }
 
-  const { admin_uid } = payload;
+  const { admin_uid, tv } = payload;
+  if (!admin_uid || typeof tv !== "number") {
+    return { admin: null, clearCookies: true };
+  }
 
   try {
     const adminRes = await pool.query(
-      "SELECT uid as admin_uid, email as admin_email FROM users WHERE uid = $1 AND role = 'admin'",
-      [admin_uid],
+      // The version check ends logins from before "Log out on all devices"
+      "SELECT uid as admin_uid, email as admin_email FROM users WHERE uid = $1 AND role = 'admin' AND admin_token_version = $2",
+      [admin_uid, tv],
     );
 
     if ((adminRes.rowCount ?? 0) === 0) {
