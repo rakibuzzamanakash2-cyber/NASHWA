@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Photo from "@/components/Photo";
 import ProductPhoto from "@/components/ProductPhoto";
+import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
 import { Building, ArrowLeft } from "@mynaui/icons-react";
 import FollowShopButton from "@/components/FollowShopButton";
@@ -110,6 +111,7 @@ export default function UniversityShopsClient({
       )}
 
       {lightboxSrc && <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} alt="Photo" />}
+      <SiteFooter />
     </div>
   );
 }

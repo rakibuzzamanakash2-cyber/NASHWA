@@ -4,11 +4,36 @@ import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import ShopProfileLeft from "./ShopProfileLeft";
 import ShopProductsClient from "./ShopProductsClient";
+import SiteFooter from "@/components/SiteFooter";
+import type { Metadata } from "next";
+import { shareMeta } from "@/lib/shareMeta";
 
 export const dynamic = "force-dynamic";
 
 interface ShopProfileProps {
   params: Promise<{ shopId: string }>;
+}
+
+// The shop's name, about text and photo when its link is shared
+export async function generateMetadata({ params }: ShopProfileProps): Promise<Metadata> {
+  const { shopId } = await params;
+  const res = await pool.query(
+    `SELECT s.shop_name, s.shop_bio, s.shop_description, s.cover_photo_url, s.profile_photo_url, pu.university_name
+     FROM shop s
+     LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
+     LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
+     WHERE s.shop_uid = $1 AND s.status = 'approved'`,
+    [shopId],
+  );
+  const shop = res.rows[0];
+  if (!shop) return { title: "Shop not found - Nashwa" };
+  const place = shop.university_name ? ` at ${shop.university_name}` : "";
+  return shareMeta({
+    title: shop.shop_name,
+    description: shop.shop_bio || shop.shop_description || `A student shop${place} on Nashwa.`,
+    photo: shop.cover_photo_url || shop.profile_photo_url,
+    path: `/shop/${shopId}`,
+  });
 }
 
 export default async function ShopProfilePage({ params }: ShopProfileProps) {
@@ -135,6 +160,9 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
           />
         </div>
 
+      </div>
+      <div className="max-w-6xl w-full px-2 md:px-0">
+        <SiteFooter />
       </div>
     </div>
   );

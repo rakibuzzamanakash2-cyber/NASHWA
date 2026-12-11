@@ -1,6 +1,7 @@
 import type { QueryResultRow } from "pg";
 import Link from "next/link";
 import Photo from "@/components/Photo";
+import { shareMeta } from "@/lib/shareMeta";
 import EventCoverFallback from "@/components/EventCoverFallback";
 import PageShell, { EmptyState } from "@/components/PageShell";
 import pool from "@/database/pool";
@@ -19,6 +20,12 @@ const formatDhaka = (date: Date, options: Intl.DateTimeFormatOptions) =>
 const WHEN: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true };
 
 export const dynamic = "force-dynamic";
+
+export const metadata = shareMeta({
+  title: "Feasts & events",
+  description: "Pitha feasts, food stalls and fairs run by student shops. Find one near your campus.",
+  path: "/feasts-events",
+});
 
 export default async function FeastsEventsPage() {
   let events: QueryResultRow[] = [];
