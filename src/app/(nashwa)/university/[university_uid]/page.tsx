@@ -32,7 +32,7 @@ type ImageRow = {
 export async function generateMetadata({ params }: UniversityShopsPageProps): Promise<Metadata> {
   const { university_uid } = await params;
   const res = await pool.query(
-    "SELECT university_name, description, logo_url FROM partner_university WHERE university_uid = $1",
+    "SELECT university_name, description, logo_url FROM partner_university WHERE university_uid = $1 AND status = 'approved'",
     [university_uid],
   );
   const university = res.rows[0];
@@ -56,7 +56,7 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
   const uniRes = await pool.query(
     `SELECT university_uid, university_name, description, logo_url
      FROM partner_university
-     WHERE university_uid = $1
+     WHERE university_uid = $1 AND status = 'approved'
      LIMIT 1`,
     [university_uid]
   );

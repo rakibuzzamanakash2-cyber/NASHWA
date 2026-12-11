@@ -24,11 +24,14 @@ export default async function AdminUniversitiesPage() {
     // 1. Fetch universities
     const uniRes = await pool.query(
       `SELECT pu.university_uid, pu.university_name, pu.description, pu.logo_url,
+              pu.short_name, pu.institution_type, pu.city, pu.status, pu.created_at,
+              u.username AS requested_by_name,
               (SELECT COUNT(*) FROM shop_join_university sju WHERE sju.university_uid = pu.university_uid AND sju.status = 'approved')::int AS shop_count
        FROM partner_university pu
+       LEFT JOIN users u ON u.uid = pu.requested_by
        ORDER BY pu.university_name ASC`
     );
-    universities = uniRes.rows;
+    universities = uniRes.rows.map((row) => ({ ...row, created_at: row.created_at.toISOString() }));
 
     // 2. Fetch pending and processed shop join requests
     const reqRes = await pool.query(`

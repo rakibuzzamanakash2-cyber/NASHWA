@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
       pool.query(
         `SELECT university_uid, university_name, description, logo_url
          FROM partner_university
-         WHERE university_name ILIKE $1 OR description ILIKE $1
+         WHERE status = 'approved' AND (university_name ILIKE $1 OR short_name ILIKE $1 OR description ILIKE $1)
          LIMIT 5`,
         [search]
       ),

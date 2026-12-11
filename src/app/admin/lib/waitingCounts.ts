@@ -12,7 +12,9 @@ export interface WaitingCounts {
 export async function getWaitingCounts(): Promise<WaitingCounts> {
   const res = await pool.query(`
     SELECT (SELECT COUNT(*) FROM shop WHERE status = 'pending')::int AS shops,
-           (SELECT COUNT(*) FROM shop_join_university WHERE status = 'pending')::int AS universities,
+           -- shops asking to join, plus people asking to add an institution
+           ((SELECT COUNT(*) FROM shop_join_university WHERE status = 'pending')
+             + (SELECT COUNT(*) FROM partner_university WHERE status = 'pending'))::int AS universities,
            (SELECT COUNT(*) FROM event_product WHERE status = 'pending')::int AS events,
            -- products with open reports, not single reports: the admin decides per product
            (SELECT COUNT(DISTINCT r.product_uid) FROM report r JOIN product p ON p.product_uid = r.product_uid
