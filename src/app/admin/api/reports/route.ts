@@ -1,117 +1,41 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { withTransaction } from "@/database/transaction";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
-import { sendNotification } from "@/lib/notify";
+import { ModerationError, keepProduct, notifyDecision, terminateProduct } from "@/lib/productModeration";
 
+// POST { report_uid, action: remove_post|dismiss } — answers a report by
+// deciding about its product: every open report on that product closes too.
+// (The reports page now uses /admin/api/products; this stays for older pages.)
 export async function POST(request: Request) {
-  const client = await pool.connect();
-  let transactionActive = false;
+  if (request.headers.get("x-requested-with") !== "XMLHttpRequest") {
+    return NextResponse.json({ message: "Security check failed." }, { status: 403 });
+  }
+  const { admin } = await adminAuthMe();
+  if (!admin) return NextResponse.json({ message: "Unauthorized admin access." }, { status: 401 });
 
   try {
-    if (request.headers.get("x-requested-with") !== "XMLHttpRequest") {
-      return NextResponse.json({ message: "Security check failed." }, { status: 403 });
-    }
-
-    const { admin } = await adminAuthMe();
-    if (!admin) {
-      return NextResponse.json({ message: "Unauthorized admin access." }, { status: 401 });
-    }
-
     const { report_uid, action } = await request.json();
-
-    if (!report_uid || !action) {
-      return NextResponse.json({ message: "Missing required fields." }, { status: 400 });
-    }
-
+    if (!report_uid || !action) return NextResponse.json({ message: "Missing required fields." }, { status: 400 });
     if (action !== "remove_post" && action !== "dismiss") {
       return NextResponse.json({ message: "Invalid action." }, { status: 400 });
     }
 
+    const reportRes = await pool.query("SELECT product_uid FROM report WHERE report_uid = $1", [report_uid]);
+    const productUid = reportRes.rows[0]?.product_uid;
+    if (!productUid) return NextResponse.json({ message: "Report not found." }, { status: 404 });
+
+    const reason = "It breaks Nashwa's rules.";
+    const product = await withTransaction((client) =>
+      action === "remove_post" ? terminateProduct(client, productUid, reason) : keepProduct(client, productUid),
+    );
+    await notifyDecision(action === "remove_post" ? "terminate" : "keep", product, reason);
+
     const actionTaken = action === "remove_post" ? "removed_post" : "dismissed";
-
-    // 1. Fetch report details
-    const reportRes = await client.query(
-      `SELECT r.product_uid, r.reporter_uid, p.title AS product_title, s.owner_uid AS seller_uid
-       FROM report r
-       LEFT JOIN product p ON r.product_uid = p.product_uid
-       LEFT JOIN shop s ON p.shop_uid = s.shop_uid
-       WHERE r.report_uid = $1`,
-      [report_uid]
-    );
-
-    if ((reportRes.rowCount ?? 0) === 0) {
-      return NextResponse.json({ message: "Report not found." }, { status: 404 });
-    }
-
-    const { product_uid, reporter_uid, product_title, seller_uid } = reportRes.rows[0];
-
-    await client.query("BEGIN");
-    transactionActive = true;
-
-    // 2. Update report status
-    await client.query(
-      `UPDATE report 
-       SET status = 'resolved', action_taken = $1
-       WHERE report_uid = $2`,
-      [actionTaken, report_uid]
-    );
-
-    // 3. If action is remove_post, mark product as removed
-    if (action === "remove_post" && product_uid) {
-      await client.query(
-        `UPDATE product SET status = 'removed' WHERE product_uid = $1`,
-        [product_uid]
-      );
-    }
-
-    await client.query("COMMIT");
-    transactionActive = false;
-
-    // 4. Send Notifications
-    if (action === "remove_post") {
-      if (seller_uid) {
-        await sendNotification({
-          userUid: seller_uid,
-          type: "report_action_seller",
-          title: "Product removed",
-          body: `"${product_title || "Your product"}" was removed because it breaks Nashwa's rules.`,
-          link: "/shop/dashboard",
-        });
-      }
-
-      if (reporter_uid) {
-        await sendNotification({
-          userUid: reporter_uid,
-          type: "report_action_reporter",
-          title: "Thanks for your report",
-          body: `We removed "${product_title || "the product"}" you reported.`,
-          link: "/notifications",
-        });
-      }
-    } else {
-      // Dismissed
-      if (reporter_uid) {
-        await sendNotification({
-          userUid: reporter_uid,
-          type: "report_action_reporter",
-          title: "Report checked",
-          body: `We checked "${product_title || "the product"}". It follows Nashwa's rules, so it stays up.`,
-          link: "/notifications",
-        });
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: `Report resolved successfully with action: ${actionTaken}.`,
-    });
+    return NextResponse.json({ success: true, message: `Report resolved successfully with action: ${actionTaken}.` });
   } catch (error) {
-    if (transactionActive) {
-      await client.query("ROLLBACK");
-    }
+    if (error instanceof ModerationError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("Admin Reports POST error:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
-  } finally {
-    client.release();
   }
 }

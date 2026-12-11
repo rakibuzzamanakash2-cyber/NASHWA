@@ -204,7 +204,13 @@ CREATE TABLE IF NOT EXISTS product (
   product_details         JSONB DEFAULT '[]',
 
   status                  VARCHAR(20) DEFAULT 'active'
-                          CHECK (status IN ('active', 'removed', 'blocked', 'event_pending')),
+                          CHECK (status IN ('active', 'removed', 'blocked', 'event_pending', 'under_review')),
+  -- what the product was before reports hid it, to put it back if it is fine
+  status_before_review    VARCHAR(20),
+  -- 'owner' (the seller deleted it) or 'admin' (Nashwa terminated it)
+  removed_by              VARCHAR(10),
+  removed_reason          TEXT,
+  removed_at              TIMESTAMPTZ,
 
   sold_count              INT DEFAULT 0,
   share_count             INT DEFAULT 0,

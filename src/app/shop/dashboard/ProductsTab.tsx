@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/PageShell";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
 import { TabHeader } from "./DashboardMenu";
-import { useT } from "@/i18n/client";
+import { useServerText, useT } from "@/i18n/client";
 import type { Dict } from "@/i18n/en";
 
 interface ShopProduct {
@@ -24,6 +24,7 @@ interface ShopProduct {
   category?: string | null;
   product_type?: string;
   status?: string;
+  removed_reason?: string | null;
 }
 
 interface ProductsTabProps<T extends ShopProduct> {
@@ -36,6 +37,8 @@ interface ProductsTabProps<T extends ShopProduct> {
 }
 
 function label(product: ShopProduct, t: Dict) {
+  if (product.status === "removed") return t.moderation.sellerRemoved;
+  if (product.status === "under_review") return t.moderation.sellerHidden;
   if (product.status === "event_pending") return t.dash.waitingEventApproval;
   if (product.product_type === "preorder") return t.dash.preOrder;
   if (product.product_type === "event") return t.dash.eventProduct;
@@ -46,6 +49,8 @@ const ICON_BUTTON = "flex h-10 w-10 shrink-0 items-center justify-center cursor-
 
 export default function ProductsTab<T extends ShopProduct>({ products, shopUid, userUid, onAdd, onEdit, onDelete }: ProductsTabProps<T>) {
   const t = useT();
+  // Nashwa's reasons are saved in English; show them in the seller's language
+  const st = useServerText();
   const [search, setSearch] = useState("");
   const [openComments, setOpenComments] = useState<string | null>(null);
   const [shown, setShown] = useState(20);
@@ -97,13 +102,17 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                         <Photo src={product.image_url} alt="" fill sizes="72px" className="object-cover" fallback={<Package size={24} stroke={1.5} />} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <Link href={`/product/${product.product_uid}`} className="block truncate text-base font-semibold leading-tight hover:text-brand">{product.title}</Link>
+                        {product.status === "active" ? (
+                          <Link href={`/product/${product.product_uid}`} className="block truncate text-base font-semibold leading-tight hover:text-brand">{product.title}</Link>
+                        ) : (
+                          <p className="truncate text-base font-semibold leading-tight">{product.title}</p>
+                        )}
                         <p className="text-sm">
                           <span className="font-bold">{taka(product.price)}</span>
                           {Number(product.discount_percent) > 0 && <span className="ml-2 font-semibold text-emerald-700">{t.product.percentOff(Number(product.discount_percent).toFixed(0))}</span>}
                         </p>
                         <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
-                          {tag && <span className="font-semibold text-amber-800">{tag}</span>}
+                          {tag && <span className={`font-semibold ${product.status === "removed" ? "text-red-700" : "text-amber-800"}`}>{tag}</span>}
                           <span>{t.dash.likes(likes)}</span>
                           <button
                             type="button"
@@ -114,11 +123,16 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                             {t.dash.comments(comments)}
                           </button>
                         </p>
+                        {product.status === "under_review" && <p className="mt-1 text-xs text-muted">{t.moderation.sellerHiddenNote}</p>}
+                        {product.status === "removed" && product.removed_reason && (
+                          <p className="mt-1 text-xs text-muted">{t.moderation.reasonLine(st(product.removed_reason))}</p>
+                        )}
                       </div>
                       <div className="flex shrink-0 flex-col sm:flex-row">
-                        <button type="button" aria-label={t.dash.editX(product.title)} title={t.dash.edit} onClick={() => onEdit(product)} className={`${ICON_BUTTON} hover:bg-brand/10 hover:text-brand`}>
+                        {/* A product Nashwa took down can only be deleted */}
+                        {product.status !== "removed" && <button type="button" aria-label={t.dash.editX(product.title)} title={t.dash.edit} onClick={() => onEdit(product)} className={`${ICON_BUTTON} hover:bg-brand/10 hover:text-brand`}>
                           <EditOne size={20} />
-                        </button>
+                        </button>}
                         <button type="button" aria-label={t.dash.deleteX(product.title)} title={t.dash.delete} onClick={() => onDelete(product.product_uid)} className={`${ICON_BUTTON} hover:bg-red-50 hover:text-red-700`}>
                           <Trash size={20} />
                         </button>

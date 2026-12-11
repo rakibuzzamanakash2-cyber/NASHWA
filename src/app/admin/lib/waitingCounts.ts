@@ -14,7 +14,9 @@ export async function getWaitingCounts(): Promise<WaitingCounts> {
     SELECT (SELECT COUNT(*) FROM shop WHERE status = 'pending')::int AS shops,
            (SELECT COUNT(*) FROM shop_join_university WHERE status = 'pending')::int AS universities,
            (SELECT COUNT(*) FROM event_product WHERE status = 'pending')::int AS events,
-           (SELECT COUNT(*) FROM report WHERE status = 'pending')::int AS reports,
+           -- products with open reports, not single reports: the admin decides per product
+           (SELECT COUNT(DISTINCT r.product_uid) FROM report r JOIN product p ON p.product_uid = r.product_uid
+             WHERE r.status = 'pending' AND p.status <> 'removed')::int AS reports,
            (SELECT COUNT(*) FROM platform_payment WHERE status = 'pending')::int AS payments
   `);
   return res.rows[0];
