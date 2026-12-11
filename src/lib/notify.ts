@@ -1,4 +1,5 @@
 import pool from "@/database/pool";
+import { publishToUser } from "@/lib/realtime";
 
 interface NotifyParams {
   userUid: string;
@@ -32,21 +33,17 @@ export async function sendNotification({
       [notifUid, userUid, type, title, body, link, imageUrl, createdAt]
     );
 
-    // 2. Broadcast via Socket.io
-    // server.js puts the socket server on the global object
-    const io = (globalThis as { io?: { to(room: string): { emit(event: string, data: unknown): void } } }).io;
-    if (io) {
-      io.to(`user:${userUid}`).emit("notification:new", {
-        notif_uid: notifUid,
-        type,
-        title,
-        body,
-        link: link || undefined,
-        image_url: imageUrl || undefined,
-        is_read: false,
-        created_at: createdAt,
-      });
-    }
+    // 2. Live, to the person's own channel
+    await publishToUser(userUid, "notification:new", {
+      notif_uid: notifUid,
+      type,
+      title,
+      body,
+      link: link || undefined,
+      image_url: imageUrl || undefined,
+      is_read: false,
+      created_at: createdAt,
+    });
 
     console.log(`[Notification] Sent to user ${userUid}: ${title}`);
   } catch (err) {

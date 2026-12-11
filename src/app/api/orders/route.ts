@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publishToUser } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
@@ -190,10 +191,8 @@ export async function POST(req: NextRequest) {
 
     await client.query("COMMIT");
 
-    if (messageUid) await broadcastChatMessage(messageUid, user.uid);
-    if (global.io) {
-      global.io.to(`user:${shop.owner_uid}`).emit("notification:new", { title: "New order", unread: 1 });
-    }
+    if (messageUid) await broadcastChatMessage(messageUid);
+    await publishToUser(shop.owner_uid, "notification:new", { title: "New order", unread: 1 });
 
     return NextResponse.json({ success: true, orderUid, total: totalAmount });
   } catch (err) {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publish, productChannel } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
@@ -59,10 +60,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     );
     const count = countRes.rows[0]?.like_count || 0;
 
-    // Broadcast via Socket.io
-    if (global.io) {
-      global.io.to(`product:${id}`).emit("product:like", { productId: id, count, reacted, userId: user.uid });
-    }
+    // Live like count for everyone looking at this product
+    await publish(productChannel(id), "product:like", { productId: id, count, reacted, userId: user.uid });
 
     return NextResponse.json({ count, reacted, isOwner });
   } catch (err) {

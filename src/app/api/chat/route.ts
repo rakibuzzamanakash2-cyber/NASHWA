@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publishToUser } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { isOurPhotoUrl } from "@/lib/inputRules";
@@ -252,17 +253,16 @@ export async function POST(req: NextRequest) {
 
     const message = insertedRes.rows[0];
 
-    // Emit Socket.io event
-    if (global.io) {
-      const customerUid = isShopMode ? actualReceiverUid : user.uid;
-      global.io.to(`chat:${shopUid}:${customerUid}`).emit("chat:message", message);
-      
-      // Notify the receiver
-      global.io.to(`user:${actualReceiverUid}`).emit("notification:new", { 
-        title: `New message from ${isShopMode ? "Shop" : user.username}`, 
-        unread: 1 
-      });
-    }
+    // Live: the message goes to both people in the chat (the sender's other
+    // tabs too), and the receiver gets a notification
+    await Promise.all([
+      publishToUser(user.uid, "chat:message", message),
+      publishToUser(actualReceiverUid, "chat:message", message),
+      publishToUser(actualReceiverUid, "notification:new", {
+        title: `New message from ${isShopMode ? "Shop" : user.username}`,
+        unread: 1,
+      }),
+    ]);
 
     return NextResponse.json({ success: true, message });
   } catch (err) {
