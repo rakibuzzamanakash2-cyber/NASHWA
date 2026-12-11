@@ -1,7 +1,11 @@
+"use client";
+
 import Photo from "@/components/Photo";
 import Link from "next/link";
 import { Check, Package } from "@mynaui/icons-react";
 import { taka } from "@/lib/taka";
+import { useLang, useT } from "@/i18n/client";
+import { dateLocale, type Lang } from "@/i18n/types";
 
 export interface OrderItem {
   id: number;
@@ -34,13 +38,13 @@ export interface OrderCardOrder {
 }
 
 const STEPS = [
-  { status: "pending", label: "Placed" },
-  { status: "confirmed", label: "Confirmed" },
-  { status: "completed", label: "Delivered" },
-];
+  { status: "pending", label: "placed" },
+  { status: "confirmed", label: "confirmed" },
+  { status: "completed", label: "delivered" },
+] as const;
 
-export function orderDate(date: string) {
-  return new Date(date).toLocaleString("en-GB", {
+export function orderDate(date: string, lang: Lang = "en") {
+  return new Date(date).toLocaleString(dateLocale(lang), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -52,13 +56,14 @@ export function orderDate(date: string) {
 }
 
 export function OrderProgress({ status, compact = false }: { status: string; compact?: boolean }) {
+  const t = useT();
   if (status === "cancelled") {
-    return <p className="w-fit rounded-full bg-red-50 px-3 py-1.5 text-sm font-semibold leading-none text-red-700">Cancelled</p>;
+    return <p className="w-fit rounded-full bg-red-50 px-3 py-1.5 text-sm font-semibold leading-none text-red-700">{t.orderCard.cancelled}</p>;
   }
   const current = STEPS.findIndex((step) => step.status === status);
 
   return (
-    <ol className={`flex items-center text-sm leading-none ${compact ? "gap-1.5" : "gap-2"}`} aria-label={`Order status: ${STEPS[current]?.label ?? status}`}>
+    <ol className={`flex items-center text-sm leading-none ${compact ? "gap-1.5" : "gap-2"}`} aria-label={t.orderCard.statusLabel(STEPS[current] ? t.status[STEPS[current].label] : status)}>
       {STEPS.map((step, index) => {
         const done = index <= current;
         return (
@@ -69,7 +74,7 @@ export function OrderProgress({ status, compact = false }: { status: string; com
                 {done && <Check size={12} stroke={3} />}
               </span>
               {/* In a chat there is room for the current step only */}
-              {(!compact || index === current) && step.label}
+              {(!compact || index === current) && t.status[step.label]}
             </span>
           </li>
         );
@@ -88,6 +93,8 @@ interface OrderCardProps {
 
 // One order, shown the same way to the customer and to the shop.
 export default function OrderCard({ order, title, contact, footer, renderItemExtra }: OrderCardProps) {
+  const t = useT();
+  const lang = useLang();
   const address = [order.delivery_address, order.city, order.postal_code].filter(Boolean).join(", ");
 
   return (
@@ -96,7 +103,7 @@ export default function OrderCard({ order, title, contact, footer, renderItemExt
         <div className="min-w-0">
           <h3 className="text-base font-bold leading-tight">{title}</h3>
           <p className="text-xs text-muted">
-            {orderDate(order.created_at)}, order {order.order_uid.slice(0, 8).toUpperCase()}
+            {t.orderCard.orderNo(orderDate(order.created_at, lang), order.order_uid.slice(0, 8).toUpperCase())}
           </p>
         </div>
         <div className="w-full sm:w-auto">
@@ -133,18 +140,18 @@ export default function OrderCard({ order, title, contact, footer, renderItemExt
 
         <div className="flex flex-col gap-4 text-sm">
           <dl className="grid grid-cols-[1fr_auto] gap-y-1">
-            <dt className="text-muted">Products</dt>
+            <dt className="text-muted">{t.orderCard.products}</dt>
             <dd className="text-right">{taka(order.subtotal)}</dd>
-            <dt className="text-muted">{order.delivery_type === "on_campus" ? "Campus delivery" : "Home delivery"}</dt>
-            <dd className="text-right">{Number(order.delivery_charge) ? taka(order.delivery_charge) : "Free"}</dd>
-            <dt className="border-t border-line pt-1.5 mt-0.5 font-bold">Total</dt>
+            <dt className="text-muted">{order.delivery_type === "on_campus" ? t.orderCard.campus : t.orderCard.home}</dt>
+            <dd className="text-right">{Number(order.delivery_charge) ? taka(order.delivery_charge) : t.product.free}</dd>
+            <dt className="border-t border-line pt-1.5 mt-0.5 font-bold">{t.orderCard.total}</dt>
             <dd className="border-t border-line pt-1.5 mt-0.5 text-right font-bold">{taka(order.total_amount)}</dd>
             <dd className="col-span-2 text-xs text-muted">
-              {order.payment_method === "cod" ? "Cash on delivery" : order.payment_method}
+              {order.payment_method === "cod" ? t.orderCard.cod : order.payment_method}
             </dd>
           </dl>
           <div>
-            <p className="font-semibold">Deliver to {order.customer_name}</p>
+            <p className="font-semibold">{t.orderCard.deliverTo(order.customer_name)}</p>
             <p className="wrap-break-word">{address}</p>
             {contact ?? <p>{order.customer_phone}</p>}
             {order.note && <p className="mt-2 rounded-lg bg-page px-3 py-2 wrap-break-word">{order.note}</p>}

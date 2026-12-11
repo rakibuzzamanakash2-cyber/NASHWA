@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore, type User } from "@/zustand/authStore";
 import { PlainPhoto } from "@/components/Photo";
+import { useT } from "@/i18n/client";
+import LanguageSwitch from "@/i18n/LanguageSwitch";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
 import { Bookmark, Bell, ChatMessages } from "@mynaui/icons-react";
@@ -23,6 +25,7 @@ interface NavItemProps {
 }
 
 function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemProps) {
+  const t = useT();
   const content = (
     <>
       <span className={`relative ${bounce ? "animate-bounce" : ""}`}>
@@ -36,11 +39,11 @@ function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemP
       <span className="leading-none hidden lg:block whitespace-nowrap">{label}</span>
     </>
   );
-  const name = count > 0 ? `${label}, ${count} new` : label;
+  const name = count > 0 ? t.nav.newCount(label, count) : label;
 
   if (!isAuth) {
     return (
-      <button type="button" aria-label={label} className={ITEM} onClick={() => onGuest(`Sign in to see your ${label.toLowerCase()}.`)}>
+      <button type="button" aria-label={label} className={ITEM} onClick={() => onGuest(t.nav.signInToSee(label))}>
         {content}
       </button>
     );
@@ -54,6 +57,7 @@ function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemP
 
 export default function NavButton({ serverUser }: { serverUser: User | null }) {
   const { user, isAuthenticated, setActiveShop } = useAuthStore();
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [isPending, startTransition] = useTransition();
@@ -154,10 +158,10 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
           addToast(result.message, "success");
           router.replace(result.redirect);
         } else {
-          addToast(result.message || "Switch failed", "error");
+          addToast(result.message || t.nav.switchFailed, "error");
         }
       } catch {
-        addToast("Network error", "error");
+        addToast(t.common.networkError, "error");
       }
     });
   };
@@ -172,15 +176,15 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
       className="flex justify-center items-center gap-5 sm:gap-6 2xl:gap-8 relative"
       ref={dropRef}
     >
-      <NavItem href="/saved-posts" label="Saved posts" count={savedCount} Icon={Bookmark} isAuth={isAuth} onGuest={handleGuestClick} />
-      <NavItem href="/notifications" label="Notifications" count={userUnreadCount} Icon={Bell} isAuth={isAuth} onGuest={handleGuestClick} bounce={isNewNotif} />
-      <NavItem href="/chat" label="Messages" count={unreadMessagesCount} Icon={ChatMessages} isAuth={isAuth} onGuest={handleGuestClick} />
+      <NavItem href="/saved-posts" label={t.nav.saved} count={savedCount} Icon={Bookmark} isAuth={isAuth} onGuest={handleGuestClick} />
+      <NavItem href="/notifications" label={t.nav.notifications} count={userUnreadCount} Icon={Bell} isAuth={isAuth} onGuest={handleGuestClick} bounce={isNewNotif} />
+      <NavItem href="/chat" label={t.nav.messages} count={unreadMessagesCount} Icon={ChatMessages} isAuth={isAuth} onGuest={handleGuestClick} />
 
       {/* Profile/My Account */}
       {isAuth && currentUser ? (
         <div className="relative">
           <button
-            aria-label="My Account"
+            aria-label={t.nav.myAccount}
             onClick={() => setDropOpen(!dropOpen)}
             className={ITEM}
           >
@@ -194,7 +198,7 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
                 </div>
               }
             />
-            <p className="leading-none hidden lg:block whitespace-nowrap">My Account</p>
+            <p className="leading-none hidden lg:block whitespace-nowrap">{t.nav.myAccount}</p>
           </button>
 
           {dropOpen && (
@@ -214,14 +218,14 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
                   onClick={() => setDropOpen(false)}
                   className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
-                  My Profile
+                  {t.nav.myProfile}
                 </Link>
                 <Link
                   href="/profile?tab=orders"
                   onClick={() => setDropOpen(false)}
                   className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
-                  My Orders
+                  {t.nav.myOrders}
                 </Link>
 
                 <Link
@@ -229,14 +233,17 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
                   onClick={() => setDropOpen(false)}
                   className="px-4 py-2 text-left text-sm rounded-lg hover:bg-brand/5 hover:text-brand transition-colors"
                 >
-                  Settings
+                  {t.nav.settings}
                 </Link>
+                <div className="px-4 py-2 text-sm">
+                  <LanguageSwitch />
+                </div>
               </div>
 
               {approvedShops.length > 0 && (
                 <div className="flex flex-col">
                   <p className="p-2 text-xs text-muted">
-                    Switch to Shop
+                    {t.nav.switchToShop}
                   </p>
                   {approvedShops.map((s) => (
                     <button
@@ -259,7 +266,7 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
         </div>
       ) : (
         <Link href="/email" className="px-3.5 py-2 rounded-lg bg-brand text-white text-sm font-semibold leading-none whitespace-nowrap hover:bg-brand-dark transition-colors">
-          Sign in
+          {t.nav.signIn}
         </Link>
       )}
     </div>

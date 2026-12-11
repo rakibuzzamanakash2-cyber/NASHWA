@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { DazeGhost, X } from "@mynaui/icons-react";
 import AIChatPanel from "./AIChatPanel";
+import { useT } from "@/i18n/client";
 
 // On wide screens Nashwa AI is in the right column. Smaller screens have no
 // room for it, so it opens from a round button instead.
 export default function MobileAIChat() {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -18,7 +20,7 @@ export default function MobileAIChat() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? "Close Nashwa AI" : "Open Nashwa AI"}
+        aria-label={isOpen ? t.ai.close : t.ai.open}
         className="w-12 h-12 rounded-full bg-brand text-white shadow-lg flex items-center justify-center cursor-pointer"
       >
         {isOpen ? <X size={22} /> : <DazeGhost size={24} />}

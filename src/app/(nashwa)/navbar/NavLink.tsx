@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "./links";
+import { useT } from "@/i18n/client";
 
 export default function NavLink() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <div className="hidden md:flex items-center gap-1 2xl:gap-3 text-sm whitespace-nowrap">
@@ -20,7 +22,7 @@ export default function NavLink() {
               isActive ? "bg-brand/10 text-brand font-semibold" : "hover:text-brand"
             }`}
           >
-            {link.label}
+            {t.nav[link.label] as string}
           </Link>
         );
       })}

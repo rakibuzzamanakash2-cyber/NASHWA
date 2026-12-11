@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 import Photo from "@/components/Photo";
 import Link from "next/link";
 import { Star } from "@mynaui/icons-react";
@@ -24,6 +25,7 @@ export default function TopShopsPanel({
   userId: string | null;
   followedShops: string[];
 }) {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<"top" | "following">("top");
 
   const displayedShops =
@@ -40,7 +42,7 @@ export default function TopShopsPanel({
             activeTab === "top" ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
           }`}
         >
-          Top shops
+          {t.panel.topShops}
         </button>
         <button
           onClick={() => setActiveTab("following")}
@@ -48,7 +50,7 @@ export default function TopShopsPanel({
             activeTab === "following" ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
           }`}
         >
-          Following <span className="font-normal">{followedShops.length}</span>
+          {t.panel.following} <span className="font-normal">{followedShops.length}</span>
         </button>
       </div>
 
@@ -58,15 +60,15 @@ export default function TopShopsPanel({
           <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
             <p className="text-xs text-muted">
               {activeTab === "following"
-                ? "You don't follow any shops yet."
-                : "No shops yet."}
+                ? t.panel.noFollowing
+                : t.panel.noShops}
             </p>
             {activeTab === "following" && (
               <button
                 onClick={() => setActiveTab("top")}
                 className="text-xs text-brand hover:underline font-bold mt-2 cursor-pointer"
               >
-                See top shops
+                {t.panel.seeTopShops}
               </button>
             )}
           </div>
@@ -86,9 +88,9 @@ export default function TopShopsPanel({
                 <p className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
                     <Star size={13} className="text-brand" fill={shop.avg_rating ? "#b3504a" : "none"} />
-                    {Number(shop.avg_rating) ? Number(shop.avg_rating).toFixed(1) : "No reviews"}
+                    {Number(shop.avg_rating) ? Number(shop.avg_rating).toFixed(1) : t.common.noReviews}
                   </span>
-                  <span>{shop.follower_count} {shop.follower_count === 1 ? "follower" : "followers"}</span>
+                  <span>{t.panel.followers(shop.follower_count)}</span>
                 </p>
               </div>
             </Link>

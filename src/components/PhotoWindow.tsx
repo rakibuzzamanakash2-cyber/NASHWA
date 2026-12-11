@@ -1,5 +1,8 @@
+"use client";
+
 import Modal from "@/components/Modal";
 import { btnDanger, btnPrimary } from "@/lib/buttons";
+import { useT } from "@/i18n/client";
 
 interface PhotoWindowProps {
   title: string;
@@ -11,14 +14,15 @@ interface PhotoWindowProps {
 
 // Your own photo in full size, with buttons to change or remove it
 export default function PhotoWindow({ title, src, onChange, onRemove, onClose }: PhotoWindowProps) {
+  const t = useT();
   return (
     <Modal
       title={title}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onRemove} className={btnDanger}>Remove</button>
-          <button type="button" onClick={onChange} className={btnPrimary}>Change photo</button>
+          <button type="button" onClick={onRemove} className={btnDanger}>{t.photos.remove}</button>
+          <button type="button" onClick={onChange} className={btnPrimary}>{t.photos.change}</button>
         </>
       }
     >

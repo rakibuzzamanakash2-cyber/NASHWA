@@ -1,3 +1,6 @@
+import { en } from "@/i18n/en";
+import { bn } from "@/i18n/bn";
+import { dateLocale, type Lang } from "@/i18n/types";
 export interface OrderFormData {
   status: string;
   product_uid: string;
@@ -34,17 +37,22 @@ export interface ChatMessage {
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 
-// "Today", "Yesterday" or the date
-export function dayLabel(date: string): string {
+export function isToday(date: string): boolean {
+  return new Date(date).toDateString() === new Date().toDateString();
+}
+
+// "Today", "Yesterday" or the date, in the visitor's language
+export function dayLabel(date: string, lang: Lang = "en"): string {
+  const t = lang === "bn" ? bn : en;
   const day = new Date(date);
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  if (day.toDateString() === today.toDateString()) return "Today";
-  if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return day.toLocaleDateString("en-GB", day.getFullYear() === today.getFullYear() ? DAY : { ...DAY, year: "numeric" });
+  if (day.toDateString() === today.toDateString()) return t.chat.today;
+  if (day.toDateString() === yesterday.toDateString()) return t.chat.yesterday;
+  return day.toLocaleDateString(dateLocale(lang), day.getFullYear() === today.getFullYear() ? DAY : { ...DAY, year: "numeric" });
 }
 
-export function timeLabel(date: string): string {
-  return new Date(date).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+export function timeLabel(date: string, lang: Lang = "en"): string {
+  return new Date(date).toLocaleTimeString(dateLocale(lang), { hour: "numeric", minute: "2-digit", hour12: true });
 }

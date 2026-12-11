@@ -5,8 +5,10 @@ import { useAuthStore } from "@/zustand/authStore";
 import { Hash, Refresh } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useTransition } from "react";
+import { useT } from "@/i18n/client";
 
 const OTPForm = () => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const setUser = useAuthStore((s) => s.setUser);
@@ -39,7 +41,7 @@ const OTPForm = () => {
 
       return { error: result.message };
     } catch {
-      return { error: "Network error! Please try again" };
+      return { error: t.common.networkError };
     }
   };
 
@@ -68,7 +70,7 @@ const OTPForm = () => {
           addToast(result.message, "error");
         }
       } catch {
-        addToast("Network error! Please try again", "error");
+        addToast(t.common.networkError, "error");
       }
     });
   };
@@ -96,7 +98,7 @@ const OTPForm = () => {
         <input
           type="text"
           name="otp"
-          placeholder="6-digit code"
+          placeholder={t.auth.code}
           maxLength={6}
           pattern="[0-9]{6}"
           onInput={(e) => {
@@ -115,7 +117,7 @@ const OTPForm = () => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Checking..." : "Verify"}
+          {isPending ? t.auth.checking : t.auth.verify}
         </p>
       </button>
 
@@ -127,7 +129,7 @@ const OTPForm = () => {
       >
         <Refresh size={16} stroke={1.5} />
         <p className="leading-none">
-          {isResending ? "Sending..." : "Send a new code"}
+          {isResending ? t.auth.sending : t.auth.newCode}
         </p>
       </button>
     </form>

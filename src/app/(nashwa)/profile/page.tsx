@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import ProfileClient from "./ProfileClient";
+import { getLang } from "@/i18n/server";
+import { dateLocale } from "@/i18n/types";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +48,7 @@ async function loadProfile(uid: string, sessionId: string | undefined) {
   if (userRes.rowCount === 0) return null;
 
   const userData = userRes.rows[0];
-  const joinedAt = new Date(userData.created_at).toLocaleDateString("en-US", {
+  const joinedAt = new Date(userData.created_at).toLocaleDateString(dateLocale(await getLang()), {
     month: "short",
     day: "numeric",
     year: "numeric",

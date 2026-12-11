@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PlainPhoto } from "@/components/Photo";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 import { connectSocket } from "@/lib/socket-client";
 import { Heart } from "@mynaui/icons-react";
 
@@ -55,6 +56,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
   const [likedComments, setLikedComments] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
 
   useEffect(() => {
     fetch(`/api/products/${productUid}/comments`)
@@ -79,7 +81,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
 
   const post = async (commentText: string, parentUid?: string, replyToName?: string) => {
     if (!commentText.trim()) return;
-    if (!currentUserId) { addToast("Please sign in to comment", "error"); return; }
+    if (!currentUserId) { addToast(t.comments.signIn, "error"); return; }
     try {
       const res = await fetch(`/api/products/${productUid}/comments`, {
         method: "POST",
@@ -99,13 +101,13 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
         }
       } else {
         const d = await res.json();
-        addToast(d.message || "Failed to post comment", "error");
+        addToast(d.message || t.comments.failed, "error");
       }
-    } catch { addToast("Network error", "error"); }
+    } catch { addToast(t.common.networkError, "error"); }
   };
 
   const likeComment = async (commentUid: string) => {
-    if (!currentUserId) { addToast("Please sign in", "error"); return; }
+    if (!currentUserId) { addToast(t.common.signInFirst, "error"); return; }
     const isLiked = likedComments.has(commentUid);
     setLikedComments(prev => {
       const n = new Set(prev);
@@ -136,20 +138,20 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); post(text); } }}
-            placeholder={currentUserId ? "Write a comment…" : "Sign in to comment"}
+            placeholder={currentUserId ? t.comments.write : t.comments.signInPlaceholder}
             disabled={!currentUserId}
             style={{ flex: 1, padding: "7px 14px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none", background: currentUserId ? "#fff" : "var(--bg)", color: "var(--text-primary)" }}
           />
           <button onClick={() => post(text)} disabled={!currentUserId || !text.trim()} style={{ padding: "7px 14px", fontSize: 14, background: "var(--brand)", color: "#fff", border: "none", borderRadius: 99, cursor: "pointer", opacity: (!currentUserId || !text.trim()) ? 0.45 : 1 }}>
-            Post
+            {t.comments.post}
           </button>
         </div>
       )}
 
       {loading ? (
-        <p style={{ fontSize: 14, color: "var(--text-muted)", textAlign: "center", padding: "12px 0" }}>Loading…</p>
+        <p style={{ fontSize: 14, color: "var(--text-muted)", textAlign: "center", padding: "12px 0" }}>{t.common.loading}</p>
       ) : threads.length === 0 ? (
-        <p style={{ fontSize: 14, color: "var(--text-muted)", textAlign: "center", padding: "12px 0" }}>No comments yet.</p>
+        <p style={{ fontSize: 14, color: "var(--text-muted)", textAlign: "center", padding: "12px 0" }}>{t.comments.none}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {threads.map(comment => {
@@ -163,7 +165,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                     <div style={{ background: "var(--bg)", borderRadius: "16px 16px 16px 4px", padding: "8px 12px", border: "1px solid var(--border-soft)" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                         <span style={{ fontSize: 14, fontWeight: 700 }}>{comment.author_name}</span>
-                        {isParentShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 6px", borderRadius: 99, fontWeight: 700 }}>Shop</span>}
+                        {isParentShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 6px", borderRadius: 99, fontWeight: 700 }}>{t.search.shop}</span>}
                         <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(comment.created_at)}</span>
                       </div>
                       <p style={{ fontSize: 14, lineHeight: 1.5 }}>{comment.comment_text}</p>
@@ -181,7 +183,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                           }}
                           style={{ fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
                         >
-                          Reply
+                          {t.comments.reply}
                         </button>
                       )}
                     </div>
@@ -200,14 +202,14 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                           post(replyDrafts[comment.comment_uid] || "", comment.comment_uid, activeReplyTo[comment.comment_uid]?.authorName);
                         }
                       }}
-                      placeholder={`Reply to ${comment.author_name}…`}
+                      placeholder={t.comments.replyTo(comment.author_name)}
                       style={{ flex: 1, padding: "6px 12px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none" }}
                     />
                     <button
                       onClick={() => post(replyDrafts[comment.comment_uid] || "", comment.comment_uid, activeReplyTo[comment.comment_uid]?.authorName)}
                       style={{ padding: "6px 12px", fontSize: 14, background: "var(--brand)", color: "#fff", border: "none", borderRadius: 99, cursor: "pointer" }}
                     >
-                      Send
+                      {t.common.send}
                     </button>
                   </div>
                 )}
@@ -225,7 +227,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                           <div style={{ flex: 1, background: "#fff", border: "1px solid var(--border-soft)", borderRadius: "12px 12px 12px 4px", padding: "7px 11px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
                               <span style={{ fontSize: 14, fontWeight: 700 }}>{reply.author_name}</span>
-                              {isReplyShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>Shop</span>}
+                              {isReplyShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>{t.search.shop}</span>}
                               <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(reply.created_at)}</span>
                             </div>
                             {reply.reply_to_name && (
@@ -249,7 +251,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                                   }}
                                   style={{ fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
                                 >
-                                  Reply
+                                  {t.comments.reply}
                                 </button>
                               )}
                             </div>
@@ -267,14 +269,14 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                                     post(replyDrafts[comment.comment_uid] || "", comment.comment_uid, activeReplyTo[comment.comment_uid]?.authorName);
                                   }
                                 }}
-                                placeholder={`Reply to @${activeReplyTo[comment.comment_uid]?.authorName}…`}
+                                placeholder={t.comments.replyTo(`@${activeReplyTo[comment.comment_uid]?.authorName ?? ""}`)}
                                 style={{ flex: 1, padding: "6px 12px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none" }}
                               />
                               <button
                                 onClick={() => post(replyDrafts[comment.comment_uid] || "", comment.comment_uid, activeReplyTo[comment.comment_uid]?.authorName)}
                                 style={{ padding: "6px 12px", fontSize: 14, background: "var(--brand)", color: "#fff", border: "none", borderRadius: 99, cursor: "pointer" }}
                               >
-                                Send
+                                {t.common.send}
                               </button>
                             </div>
                           )}

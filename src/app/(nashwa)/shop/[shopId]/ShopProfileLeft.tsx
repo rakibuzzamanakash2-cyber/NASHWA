@@ -4,6 +4,7 @@ import Photo from "@/components/Photo";
 import { Mail, Pin, Building, Star } from "@mynaui/icons-react";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import FollowShopButton from "@/components/FollowShopButton";
+import { useT } from "@/i18n/client";
 
 interface ShopProfileLeftProps {
   shop: {
@@ -37,11 +38,12 @@ export default function ShopProfileLeft({
   currentUser,
   canFollow,
 }: ShopProfileLeftProps) {
+  const t = useT();
   return (
     <div className="flex flex-col border border-line bg-white rounded-2xl overflow-hidden">
       {/* Cover Photo Container */}
       <div className="relative h-36 md:h-40 w-full bg-gray-100">
-        <Photo src={shop.cover_photo_url} alt="Cover" fill className="object-cover" priority fallback={<div className="cover-plain w-full h-full" />} />
+        <Photo src={shop.cover_photo_url} alt={t.shop.cover} fill className="object-cover" priority fallback={<div className="cover-plain w-full h-full" />} />
 
         {/* Profile Photo Overlapping bottom-left */}
         <div className="absolute -bottom-8 left-4 h-20 w-20 rounded-full border-4 border-white bg-white overflow-hidden shrink-0 z-10 shadow-xs">
@@ -58,7 +60,7 @@ export default function ShopProfileLeft({
             {shop.shop_name}
           </h1>
           <p className="text-2xs text-muted truncate leading-normal mt-0.5">
-            Run by {shop.owner_username}
+            {t.shop.runBy(shop.owner_username)}
           </p>
         </div>
 
@@ -85,7 +87,7 @@ export default function ShopProfileLeft({
       {/* Bio Section (skip if empty) */}
       {shop.shop_bio && shop.shop_bio.trim() !== "" && (
         <div className="px-5 py-4 border-t border-line flex flex-col gap-1.5">
-          <h2 className="text-base font-bold">About</h2>
+          <h2 className="text-base font-bold">{t.shop.about}</h2>
           <p className="text-xs text-[#4f4f4f] leading-relaxed font-normal whitespace-pre-wrap">
             {shop.shop_bio}
           </p>
@@ -94,7 +96,7 @@ export default function ShopProfileLeft({
 
       {/* About Section */}
       <div className="px-5 py-4 border-t border-line flex flex-col gap-3.5">
-        <h2 className="text-base font-bold">Contact</h2>
+        <h2 className="text-base font-bold">{t.shop.contact}</h2>
         <div className="flex flex-col gap-3 text-xs text-[#4f4f4f]">
           <div className="flex items-center gap-3">
             <Mail size={15} className="text-brand shrink-0" />
@@ -186,7 +188,7 @@ export default function ShopProfileLeft({
         <div className="flex flex-col items-center flex-1 border-r border-line">
           <span className="text-lg leading-tight font-bold">{shop.followers_count}</span>
           <span className="text-2xs text-muted">
-            Followers
+            {t.shop.followers}
           </span>
         </div>
         <div className="flex flex-col items-center flex-1 border-r border-line">
@@ -199,19 +201,19 @@ export default function ShopProfileLeft({
             />
           </span>
           <span className="text-2xs text-muted">
-            Rating ({shop.rating_count})
+            {t.shop.rating(shop.rating_count)}
           </span>
         </div>
         <div className="flex flex-col items-center flex-1 border-r border-line">
           <span className="text-lg leading-tight font-bold">{shop.posts_count}</span>
           <span className="text-2xs text-muted">
-            Products
+            {t.shop.products}
           </span>
         </div>
         <div className="flex flex-col items-center flex-1">
           <span className="text-lg leading-tight font-bold">{shop.items_sold_count}</span>
           <span className="text-2xs text-muted">
-            Sold
+            {t.shop.sold}
           </span>
         </div>
       </div>

@@ -7,6 +7,7 @@ import ShopProductsClient from "./ShopProductsClient";
 import SiteFooter from "@/components/SiteFooter";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/shareMeta";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -115,18 +116,19 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
   }
 
   if (!shop) {
+    const t = await getT();
     return (
       <div className="flex-1 bg-page flex flex-col items-center justify-center p-6 text-center">
         <div className="max-w-md bg-white border border-line p-8 shadow-sm rounded-lg">
-          <h2 className="text-xl font-medium text-[#1a1a1a] mb-2">Shop not found</h2>
+          <h2 className="text-xl font-medium text-[#1a1a1a] mb-2">{t.shop.notFound}</h2>
           <p className="text-sm text-muted mb-6">
-            It may have been removed, or it is still waiting for approval.
+            {t.shop.notFoundText}
           </p>
           <Link
             href="/"
             className="px-5 py-2.5 bg-brand text-white text-xs font-medium hover:bg-white hover:text-brand border border-brand transition-all duration-300 rounded-lg"
           >
-            Back to Home
+            {t.shop.backHome}
           </Link>
         </div>
       </div>

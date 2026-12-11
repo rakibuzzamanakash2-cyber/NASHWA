@@ -3,6 +3,8 @@ import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
 import Link from "next/link";
 import pool from "@/database/pool";
 import { CATEGORIES } from "@/lib/categories";
+import { getT } from "@/i18n/server";
+import { categoryName } from "@/i18n/category";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,7 @@ export default async function CategoryPage({
 }: {
   searchParams: Promise<{ name?: string }>;
 }) {
+  const t = await getT();
   const { name } = await searchParams;
   const selected = CATEGORIES.find((category) => category === name) ?? null;
 
@@ -50,8 +53,8 @@ export default async function CategoryPage({
   const products: ProductRow[] = productRes.rows;
 
   return (
-    <PageShell title={selected ?? "Categories"} text={selected ? undefined : "Choose a category to see its products."}>
-      <nav aria-label="Categories" className="flex gap-2 overflow-x-auto custom-scrollbar -mx-2 px-2 pb-1 md:mx-0 md:px-0 md:flex-wrap">
+    <PageShell title={selected ? categoryName(t, selected) : t.lists.categories} text={selected ? undefined : t.lists.categoriesText}>
+      <nav aria-label={t.a11y.categories} className="flex gap-2 overflow-x-auto custom-scrollbar -mx-2 px-2 pb-1 md:mx-0 md:px-0 md:flex-wrap">
         {CATEGORIES.map((category) => (
           <Link
             key={category}
@@ -63,13 +66,13 @@ export default async function CategoryPage({
                 : "bg-white border-line hover:border-brand hover:text-brand"
             }`}
           >
-            {category} <span className={category === selected ? "" : "text-muted"}>{totals.get(category) ?? 0}</span>
+            {categoryName(t, category)} <span className={category === selected ? "" : "text-muted"}>{totals.get(category) ?? 0}</span>
           </Link>
         ))}
       </nav>
 
       {selected && products.length === 0 && (
-        <EmptyState title={`No products in ${selected} yet`} text="Choose another category, or check again later." />
+        <EmptyState title={t.lists.noInCategory(categoryName(t, selected))} text={t.lists.noInCategoryText} />
       )}
 
       {products.length > 0 && (

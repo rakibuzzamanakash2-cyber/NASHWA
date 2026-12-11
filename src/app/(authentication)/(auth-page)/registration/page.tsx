@@ -5,8 +5,10 @@ import { cookies } from "next/headers";
 import { verifyJWT } from "@/app/(authentication)/lib/jwtUtils";
 import Logo from "@/app/(nashwa)/navbar/Logo";
 import RegistrationForm from "./RegistrationForm";
+import { getT } from "@/i18n/server";
 
 const Registration = async () => {
+  const t = await getT();
   const cookieStore = await cookies();
   const token = cookieStore.get("auth-intent-token")?.value;
 
@@ -18,7 +20,7 @@ const Registration = async () => {
     <div className="min-w-full flex justify-center">
       <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
-        <p className="text-sm">Create your account.</p>
+        <p className="text-sm">{t.auth.createYours}</p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
           <Mail
@@ -32,19 +34,19 @@ const Registration = async () => {
             href="/email"
             className="text-brand hover:underline w-fit"
           >
-            change
+            {t.auth.change}
           </Link>
         </div>
 
         <RegistrationForm email={payload.email as string} />
 
         <div className="flex flex-col leading-none gap-1 w-fit">
-          <p className="text-sm">Already have an account?</p>
+          <p className="text-sm">{t.auth.haveAccount}</p>
           <Link
             href="/email"
             className="text-xs text-brand hover:underline w-fit"
           >
-            Use another email
+            {t.auth.otherEmail}
           </Link>
         </div>
       </div>

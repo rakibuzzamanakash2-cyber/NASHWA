@@ -7,6 +7,7 @@ import Conversation from "@/components/chat/Conversation";
 import ThreadRow, { ChatAvatar } from "@/components/chat/ThreadRow";
 import { connectSocket } from "@/lib/socket-client";
 import { useNotificationStore } from "@/zustand/notificationStore";
+import { useT } from "@/i18n/client";
 
 interface Thread {
   shop_uid: string;
@@ -31,6 +32,7 @@ interface ChatClientProps {
 }
 
 export default function ChatClient({ initialShopId, currentUserId }: ChatClientProps) {
+  const t = useT();
   const setUnreadMessagesCount = useNotificationStore((s) => s.setUnreadMessagesCount);
   const [threads, setThreads] = useState<Thread[]>([]);
   // A shop without messages yet, opened from its page or from the search
@@ -73,11 +75,11 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.shop) {
-          setNewShop({ shop_uid: data.shop.shop_uid, shop_name: data.shop.shop_name, shop_avatar: data.shop.profile_photo_url, last_message: "New conversation" });
+          setNewShop({ shop_uid: data.shop.shop_uid, shop_name: data.shop.shop_name, shop_avatar: data.shop.profile_photo_url, last_message: t.chat.newConversation });
         }
       })
       .catch(() => {});
-  }, [initialShopId]);
+  }, [initialShopId, t]);
 
   const unreadOf = (thread: Thread) => (thread.shop_uid === activeShopId ? 0 : thread.unread_count || 0);
   const totalUnread = threads.reduce((sum, thread) => sum + unreadOf(thread), 0);
@@ -113,10 +115,10 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
     <div className="card flex h-full w-full overflow-hidden">
       <aside className={`${activeShopId ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-line md:w-72 md:border-r lg:w-80`}>
         <div className="flex flex-col gap-3 border-b border-line p-4">
-          <h1 className="text-xl font-bold leading-tight">Messages</h1>
+          <h1 className="text-xl font-bold leading-tight">{t.chat.title}</h1>
           <label className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 focus-within:border-brand">
             <Search size={17} className="shrink-0 text-muted" />
-            <input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Find a shop" aria-label="Find a shop" className="w-full bg-transparent text-sm leading-tight outline-none" />
+            <input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder={t.chat.findShop} aria-label={t.chat.findShop} className="w-full bg-transparent text-sm leading-tight outline-none" />
           </label>
         </div>
 
@@ -139,7 +141,7 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
                   onClick={() => open(thread.shop_uid)}
                 />
               ))}
-              {otherShops.length > 0 && <p className="px-4 pt-4 pb-1 text-sm font-semibold">Other shops</p>}
+              {otherShops.length > 0 && <p className="px-4 pt-4 pb-1 text-sm font-semibold">{t.chat.otherShops}</p>}
               {otherShops.map((shop) => (
                 <ThreadRow
                   key={shop.shop_uid}
@@ -147,7 +149,7 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
                   avatar={shop.profile_photo_url}
                   text={shop.university_name || shop.shop_location}
                   onClick={() => {
-                    setNewShop({ shop_uid: shop.shop_uid, shop_name: shop.shop_name, shop_avatar: shop.profile_photo_url, last_message: "New conversation" });
+                    setNewShop({ shop_uid: shop.shop_uid, shop_name: shop.shop_name, shop_avatar: shop.profile_photo_url, last_message: t.chat.newConversation });
                     setActiveShopId(shop.shop_uid);
                     handleSearch("");
                   }}
@@ -155,7 +157,7 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
               ))}
               {matching.length === 0 && otherShops.length === 0 && (
                 <p className="px-6 py-10 text-center text-sm text-muted">
-                  {search.trim() ? "No shop has this name." : "No messages yet. Find a shop above and ask about a product."}
+                  {search.trim() ? t.chat.noShopName : t.chat.noMessages}
                 </p>
               )}
             </>
@@ -167,13 +169,13 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
         {active ? (
           <>
             <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2.5 md:px-5">
-              <button type="button" onClick={() => setActiveShopId(null)} aria-label="Back to conversations" className="-ml-1 p-2 cursor-pointer md:hidden">
+              <button type="button" onClick={() => setActiveShopId(null)} aria-label={t.chat.back} className="-ml-1 p-2 cursor-pointer md:hidden">
                 <ArrowLeft size={22} />
               </button>
               <ChatAvatar name={active.shop_name} url={active.shop_avatar} size="h-10 w-10 text-base" />
               <div className="min-w-0">
                 <h2 className="truncate text-base font-bold leading-tight">{active.shop_name}</h2>
-                <Link href={`/shop/${active.shop_uid}`} className="text-sm leading-tight text-brand hover:underline">See shop</Link>
+                <Link href={`/shop/${active.shop_uid}`} className="text-sm leading-tight text-brand hover:underline">{t.chat.seeShop}</Link>
               </div>
             </header>
             <Conversation
@@ -182,14 +184,14 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
               customerUid={currentUserId}
               asShop={false}
               shopName={active.shop_name}
-              emptyText={`Ask ${active.shop_name} about a product, a price or delivery.`}
+              emptyText={t.contact.ask(active.shop_name)}
               onSent={loadThreads}
             />
           </>
         ) : (
           <div className="m-auto flex flex-col items-center gap-2 p-8 text-center text-sm text-muted">
             <ChatMessages size={36} stroke={1.25} className="text-brand" />
-            <p>Choose a shop to read and reply.</p>
+            <p>{t.chat.choose}</p>
           </div>
         )}
       </section>

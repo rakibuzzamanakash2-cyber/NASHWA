@@ -6,6 +6,7 @@ import { Lock, Eye, EyeOff } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 import { useState, useActionState, useEffect } from "react";
 import { passwordCheck } from "@/app/(authentication)/lib/inputValidation";
+import { useT } from "@/i18n/client";
 
 interface NewPasswordFormProps {
   email: string;
@@ -13,6 +14,7 @@ interface NewPasswordFormProps {
 }
 
 const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const clearUser = useAuthStore((s) => s.clearUser);
@@ -48,7 +50,7 @@ const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
       }
       return { error: result.message };
     } catch {
-      return { error: "Network error! Please try again" };
+      return { error: t.common.networkError };
     }
   };
 
@@ -74,7 +76,7 @@ const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
         <input
           type={showPassword ? "text" : "password"}
           name="new-password"
-          placeholder="Enter new password"
+          placeholder={t.auth.enterNewPassword}
           minLength={6}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
@@ -98,7 +100,7 @@ const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Changing..." : "Change password"}
+          {isPending ? t.auth.changing : t.auth.changePassword}
         </p>
       </button>
     </form>

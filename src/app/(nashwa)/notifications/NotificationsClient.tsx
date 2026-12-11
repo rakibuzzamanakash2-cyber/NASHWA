@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { connectSocket } from "@/lib/socket-client";
 import { useNotificationStore } from "@/zustand/notificationStore";
+import { useT } from "@/i18n/client";
 import NotificationList, { NotificationItem } from "@/components/NotificationList";
 import { EmptyState } from "@/components/PageShell";
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function NotificationsClient({ initialNotifications, userId }: Props) {
+  const t = useT();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [loading, setLoading] = useState(false);
   const resetUserNotifications = useNotificationStore((s) => s.resetUserNotifications);
@@ -66,15 +68,15 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
       <div className="flex justify-between items-end gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl md:text-3xl font-bold leading-tight">Notifications</h1>
+            <h1 className="text-2xl md:text-3xl font-bold leading-tight">{t.lists.notificationsTitle}</h1>
             {unreadCount > 0 && (
               <span className="px-2 py-0.5 bg-brand/10 text-brand text-2xs font-semibold rounded-lg">
-                {unreadCount} new
+                {t.lists.newCount(unreadCount)}
               </span>
             )}
           </div>
           <p className="text-xs text-muted mt-0.5 font-normal">
-            Orders, shop approvals and account changes.
+            {t.lists.notificationsText}
           </p>
         </div>
         <button
@@ -82,12 +84,12 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
           disabled={loading}
           className="px-3.5 py-1.5 border border-line hover:border-brand hover:text-brand transition-all text-2xs font-semibold rounded-lg bg-white cursor-pointer disabled:opacity-50 shrink-0"
         >
-          {loading ? "Refreshing..." : "Refresh"}
+          {loading ? t.lists.refreshing : t.lists.refresh}
         </button>
       </div>
 
       {notifications.length === 0 ? (
-        <EmptyState title="No notifications yet" text="Order updates and shop news will show here." />
+        <EmptyState title={t.lists.noNotifications} text={t.lists.noNotificationsText} />
       ) : (
         <NotificationList items={notifications} />
       )}

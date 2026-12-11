@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/zustand/authStore";
 import { useToastStore } from "@/zustand/toastStore";
 import { passwordCheck } from "@/app/(authentication)/lib/inputValidation";
+import { useT } from "@/i18n/client";
+import TermsNote from "@/app/(authentication)/lib/TermsNote";
 
 interface PasswordFormProps {
   email: string;
@@ -14,6 +16,7 @@ interface PasswordFormProps {
 }
 
 const PasswordForm = ({ email, uid }: PasswordFormProps) => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const setUser = useAuthStore((s) => s.setUser);
@@ -60,7 +63,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
       }
     } catch {
       return {
-        error: "Network error! Please try again",
+        error: t.common.networkError,
       };
     }
   };
@@ -94,7 +97,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
         <input
           type={showPassword ? "text" : "password"}
           name="password"
-          placeholder="Enter password"
+          placeholder={t.auth.enterPassword}
           minLength={6}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
@@ -117,7 +120,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
           href="/forgot-password"
           className="text-xs text-brand hover:underline"
         >
-          Forgot password?
+          {t.auth.forgot}
         </Link>
       </div>
 
@@ -126,22 +129,10 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
         disabled={isPending}
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
-        <p className="leading-none">{isPending ? "Logging in..." : "Log in"}</p>
+        <p className="leading-none">{isPending ? t.auth.loggingIn : t.auth.logIn}</p>
       </button>
 
-      <p className="text-xs text-muted text-center">
-        By continuing, you agree to Nashwa&apos;s{" "}
-        <Link
-          href="/terms-conditions"
-          className="text-brand hover:underline"
-        >
-          Terms & Conditions
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy-policy" className="text-brand hover:underline">
-          Privacy Policy
-        </Link>
-      </p>
+      <TermsNote />
     </form>
   );
 };

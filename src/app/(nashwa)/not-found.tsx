@@ -1,5 +1,7 @@
 import StatusPage from "@/components/StatusPage";
+import { getT } from "@/i18n/server";
 
-export default function NotFound() {
-  return <StatusPage title="Page not found" text="We couldn't find this. The product or shop may have been removed." />;
+export default async function NotFound() {
+  const t = await getT();
+  return <StatusPage title={t.status.pageNotFound} text={t.status.notFoundText} />;
 }

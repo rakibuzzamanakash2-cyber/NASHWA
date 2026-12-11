@@ -2,6 +2,7 @@
 
 import { ChevronsRight, DazeGhost } from "@mynaui/icons-react";
 import { useState, useRef } from "react";
+import { useT } from "@/i18n/client";
 
 interface Message {
   role: "user" | "assistant";
@@ -9,13 +10,8 @@ interface Message {
 }
 
 export default function AIChatPanel() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content:
-        "Hi! I can help you find products, shops and events, or explain how Nashwa works.",
-    },
-  ]);
+  const t = useT();
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: t.ai.hello }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -38,13 +34,13 @@ export default function AIChatPanel() {
         ...next,
         {
           role: "assistant",
-          content: d.reply || "Sorry, I couldn't process that.",
+          content: d.reply || t.ai.sorry,
         },
       ]);
     } catch {
       setMessages([
         ...next,
-        { role: "assistant", content: "Connection error. Please try again." },
+        { role: "assistant", content: t.ai.connection },
       ]);
     } finally {
       setLoading(false);
@@ -64,10 +60,10 @@ export default function AIChatPanel() {
           <div className="w-6 h-6 border-2 border-[#787878] rounded-lg flex items-center justify-center">
             <DazeGhost size={18} className="mb-px"/>
           </div>
-          <h2 className="text-sm font-semibold">Nashwa AI</h2>
+          <h2 className="text-sm font-semibold">{t.ai.name}</h2>
         </div>
         <div className="text-2xs text-green-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-green-300 shrink-0">
-          <p>Online</p>
+          <p>{t.ai.online}</p>
         </div>
       </div>
 
@@ -112,7 +108,7 @@ export default function AIChatPanel() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
-          placeholder="Ask about a product or shop"
+          placeholder={t.ai.placeholder}
           className="flex-1 px-3 py-1.5 text-xs border border-line outline-none bg-white focus:bg-white focus:border-brand transition-all text-[#1a1a1a] rounded-lg"
         />
         <button
@@ -120,7 +116,7 @@ export default function AIChatPanel() {
           disabled={!input.trim() || loading}
           className="px-3.5 bg-brand text-white border border-brand rounded-lg cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:bg-brand-dark hover:border-brand-dark"
         >
-          <ChevronsRight size={16} aria-label="Send" />
+          <ChevronsRight size={16} aria-label={t.common.send} />
         </button>
       </div>
     </div>

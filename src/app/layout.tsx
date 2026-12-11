@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { Toast } from "@/zustand/Toast";
 import AuthStoreSetup from "@/zustand/authSetup";
 import SocketProvider from "@/components/SocketProvider";
+import { LanguageProvider } from "@/i18n/client";
+import { getLang } from "@/i18n/server";
 
 export const viewport: Viewport = {
   themeColor: "#b3504a",
@@ -45,13 +47,16 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const { user, activeShopUid, clearCookies } = await authMe();
   if (clearCookies) redirect("/api/clear-cookie");
+  const lang = await getLang();
 
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body>
-        <AuthStoreSetup user={user} activeShopUid={activeShopUid} />
-        <SocketProvider>{children}</SocketProvider>
-        <Toast />
+        <LanguageProvider lang={lang}>
+          <AuthStoreSetup user={user} activeShopUid={activeShopUid} />
+          <SocketProvider>{children}</SocketProvider>
+          <Toast />
+        </LanguageProvider>
       </body>
     </html>
   );

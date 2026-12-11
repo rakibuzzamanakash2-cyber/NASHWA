@@ -16,6 +16,8 @@ import { EmptyState } from "@/components/PageShell";
 import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import ItemReview, { Stars } from "./ItemReview";
 import { deleteAccount } from "./deleteAccount/deleteAccount";
+import { useLang, useT } from "@/i18n/client";
+import { dateLocale } from "@/i18n/types";
 import { logout } from "./logout/logout";
 import { Mail, Telephone, CalendarArrowDown, Pencil, Plus, Store, Trash, Package, Cog, Eye, UserCircle } from "@mynaui/icons-react";
 
@@ -74,6 +76,8 @@ export default function ProfileClient({
 }: ProfileClientProps) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
+  const lang = useLang();
   
   // Zustand Auth Store
   const clearUser = useAuthStore((s) => s.clearUser);
@@ -163,15 +167,15 @@ export default function ProfileClient({
           body: JSON.stringify({ imageUrl: url }),
         });
         if (res.ok) {
-          addToast("Profile photo updated!", "success");
+          addToast(t.profile.photoUpdated, "success");
           setUser((prev) => ({ ...prev, profile_photo_url: url }));
           router.refresh();
         } else {
           const d = await res.json();
-          addToast(d.message || "Failed to save profile photo", "error");
+          addToast(d.message || t.profile.photoSaveFailed, "error");
         }
       } catch (err) {
-        addToast((err instanceof Error && err.message) || "Failed to upload profile photo", "error");
+        addToast((err instanceof Error && err.message) || t.profile.photoUploadFailed, "error");
       } finally {
         setIsAvatarUploading(false);
         if (avatarInputRef.current) avatarInputRef.current.value = "";
@@ -181,7 +185,7 @@ export default function ProfileClient({
 
   // Remove photo helper
   const handleRemovePhoto = async (type: "avatar") => {
-    if (!confirm(`Are you sure you want to remove your ${type} photo?`)) return;
+    if (!confirm(t.profile.removePhotoQ(type))) return;
     setLightboxSrc(null);
     setLightboxType(null);
 
@@ -200,10 +204,10 @@ export default function ProfileClient({
         router.refresh();
       } else {
         const d = await res.json();
-        addToast(d.message || "Failed to remove photo", "error");
+        addToast(d.message || t.profile.removeFailed, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     }
   };
 
@@ -238,10 +242,10 @@ export default function ProfileClient({
         setPendingEmail(data.needsEmailCode ? emailInput.trim().toLowerCase() : null);
         router.refresh();
       } else {
-        addToast(data.message || "Failed to update profile", "error");
+        addToast(data.message || t.profile.updateFailed, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setUpdatingInfo(false);
     }
@@ -265,7 +269,7 @@ export default function ProfileClient({
         router.refresh();
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setUpdatingInfo(false);
     }
@@ -275,11 +279,11 @@ export default function ProfileClient({
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      addToast("New passwords do not match.", "error");
+      addToast(t.profile.passwordsDiffer, "error");
       return;
     }
     if (newPassword.length < 6) {
-      addToast("Password must be at least 6 characters long.", "error");
+      addToast(t.profile.passwordShort, "error");
       return;
     }
 
@@ -305,10 +309,10 @@ export default function ProfileClient({
         setNewPassword("");
         setConfirmPassword("");
       } else {
-        addToast(data.message || "Failed to update password", "error");
+        addToast(data.message || t.profile.passwordFailed, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setUpdatingPassword(false);
     }
@@ -316,8 +320,8 @@ export default function ProfileClient({
 
   // Revoke active sessions
   const handleRevokeSession = async (sessionId: string | null, allOther = false) => {
-    if (allOther && !confirm("Are you sure you want to log out of all other devices?")) return;
-    if (!allOther && sessionId === user.sessionId && !confirm("This is your current session. Revoking it will log you out immediately. Proceed?")) return;
+    if (allOther && !confirm(t.profile.logoutOthersQ)) return;
+    if (!allOther && sessionId === user.sessionId && !confirm(t.profile.revokeCurrentQ)) return;
 
     try {
       const res = await fetch("/api/user/revoke-session", {
@@ -342,16 +346,16 @@ export default function ProfileClient({
           }
         }
       } else {
-        addToast(data.message || "Failed to revoke session", "error");
+        addToast(data.message || t.profile.revokeFailed, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     }
   };
 
   // Account deletion
   const handleDeleteAccount = () => {
-    if (!confirm("CRITICAL WARNING: This will permanently delete your account and all owned shops. This action CANNOT be undone. Are you absolutely sure?")) return;
+    if (!confirm(t.profile.deleteQ)) return;
     startTransition(async () => {
       const result = await deleteAccount();
       if (result.success) {
@@ -366,7 +370,7 @@ export default function ProfileClient({
 
   const handleSwitchToShop = (shopUid: string, shopStatus: string) => {
     if (shopStatus === "pending") {
-      addToast("Your shop is currently pending admin approval.", "error");
+      addToast(t.profile.shopPending, "error");
       return;
     }
 
@@ -389,10 +393,10 @@ export default function ProfileClient({
           setActiveShop(selectedShop);
           router.push(result.redirect);
         } else {
-          addToast(result.message || "Failed to switch shop", "error");
+          addToast(result.message || t.profile.switchFailed, "error");
         }
       } catch {
-        addToast("Network error! Please try again.", "error");
+        addToast(t.common.networkError, "error");
       }
     });
   };
@@ -400,7 +404,7 @@ export default function ProfileClient({
   const handleSubmitReview = async (productUid: string) => {
     const form = reviewForms[productUid];
     if (!form || !form.rating) {
-      addToast("Please select a rating.", "error");
+      addToast(t.profile.chooseRating, "error");
       return;
     }
 
@@ -424,7 +428,7 @@ export default function ProfileClient({
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Review posted", "success");
+        addToast(t.profile.reviewPosted, "success");
         setReviewsList((prev) => [
           {
             product_uid: productUid,
@@ -436,10 +440,10 @@ export default function ProfileClient({
         ]);
         router.refresh();
       } else {
-        addToast(data.error || "Failed to submit review.", "error");
+        addToast(data.error || t.profile.reviewFailed, "error");
       }
     } catch {
-      addToast("Network error. Failed to submit review.", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setReviewForms((prev) => ({
         ...prev,
@@ -449,7 +453,7 @@ export default function ProfileClient({
   };
 
   const handleCancelOrder = async (orderUid: string) => {
-    if (!confirm("Cancel this order?")) return;
+    if (!confirm(t.profile.cancelOrderQ)) return;
     try {
       const res = await fetch(`/api/orders/${orderUid}`, {
         method: "PATCH",
@@ -457,10 +461,10 @@ export default function ProfileClient({
         body: JSON.stringify({ status: "cancelled" }),
       });
       const data = await res.json();
-      addToast(res.ok ? "Order cancelled" : data.error || "Couldn't cancel the order", res.ok ? "success" : "error");
+      addToast(res.ok ? t.profile.orderCancelled : data.error || t.profile.cancelFailed, res.ok ? "success" : "error");
       router.refresh();
     } catch {
-      addToast("Network error. Please try again.", "error");
+      addToast(t.common.networkError, "error");
     }
   };
 
@@ -510,7 +514,7 @@ export default function ProfileClient({
                     className="absolute inset-0 bg-black/40 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-2xs font-medium"
                   >
                     <Eye size={16} className="mb-0.5" />
-                    View Photo
+                    {t.profile.viewPhoto}
                   </div>
                 </>
               ) : (
@@ -519,7 +523,7 @@ export default function ProfileClient({
                   className="w-full h-full bg-gray-100 flex flex-col justify-center items-center text-brand cursor-pointer hover:bg-gray-200 transition-colors"
                 >
                   <UserCircle size={40} stroke={1.5} />
-                  <span className="text-2xs font-bold mt-1">Add Photo</span>
+                  <span className="text-2xs font-bold mt-1">{t.profile.addPhoto}</span>
                 </div>
               )}
 
@@ -531,7 +535,7 @@ export default function ProfileClient({
             </div>
 
             <h2 className="text-base font-bold text-[#1a1a1a] mt-3 leading-none">{user.username}</h2>
-            <span className="text-2xs text-muted capitalize font-semibold mt-1.5">{user.role}</span>
+            <span className="text-2xs text-muted font-semibold mt-1.5">{(t.roles as Record<string, string>)[user.role] ?? user.role}</span>
 
             {/* Profile Statistics Counts */}
             <div className="flex justify-center items-center gap-6 mt-5 border-t border-[#f2f2f2] w-full pt-4 px-4">
@@ -544,7 +548,7 @@ export default function ProfileClient({
                 <span className="text-sm font-bold text-[#1a1a1a] leading-none">{orders.length}</span>
                 <span className="text-2xs text-muted mt-1 font-normal flex items-center gap-1 justify-center">
                   <Package size={12} className="text-brand" />
-                  Orders
+                  {t.profile.orders}
                 </span>
               </button>
             </div>
@@ -554,7 +558,7 @@ export default function ProfileClient({
         {/* User Info card */}
         <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-3.5">
           <div className="w-full flex justify-between items-center text-xs leading-none mb-1 text-muted">
-            <p className="text-brand font-bold">My details</p>
+            <p className="text-brand font-bold">{t.profile.myDetails}</p>
             <button
               onClick={() => {
                 setActiveTab("settings");
@@ -563,7 +567,7 @@ export default function ProfileClient({
               className="flex justify-center items-center gap-1 hover:text-brand hover:underline cursor-pointer text-2xs font-semibold"
             >
               <Pencil stroke={1.5} size={12} />
-              <p>Edit Info</p>
+              <p>{t.profile.edit}</p>
             </button>
           </div>
 
@@ -574,26 +578,26 @@ export default function ProfileClient({
 
           <div className="flex items-center gap-3 text-[#555] text-xs font-normal">
             <Telephone stroke={1.5} size={15} className="text-brand" />
-            <p className="leading-none">{user.phone || "No phone added"}</p>
+            <p className="leading-none">{user.phone || t.profile.noPhone}</p>
           </div>
 
           <div className="flex items-center gap-3 border-t border-[#f4f4f4] pt-3 text-[#555] text-xs font-normal">
             <CalendarArrowDown stroke={1.5} size={15} className="text-brand" />
-            <p className="leading-none">Joined {user.joinedAt}</p>
+            <p className="leading-none">{t.profile.joined(user.joinedAt)}</p>
           </div>
         </div>
 
         {/* Entrepreneurship/My Shops section */}
         <div className="bg-white border border-line rounded-3xl p-5 shadow-xs flex flex-col gap-4">
           <div className="w-full flex justify-between items-center text-xs leading-none text-muted">
-            <p className="text-brand font-bold">My Shops</p>
+            <p className="text-brand font-bold">{t.profile.myShops}</p>
             {initialShops.length === 1 && (
               <Link
                 href="/shop/create-shop"
                 className="flex justify-center items-center gap-1 text-brand hover:underline text-2xs font-semibold leading-none"
               >
                 <Plus stroke={1.5} size={12} />
-                <p>Create another</p>
+                <p>{t.profile.createAnother}</p>
               </Link>
             )}
           </div>
@@ -611,14 +615,14 @@ export default function ProfileClient({
                     </div>
                     <div className="min-w-0 flex flex-col gap-0.5">
                       <p className="text-xs font-bold text-[#1a1a1a] truncate leading-none">{shop.shop_name}</p>
-                      <span className="text-2xs capitalize text-brand font-semibold leading-none mt-0.5">{shop.status}</span>
+                      <span className="text-2xs text-brand font-semibold leading-none mt-0.5">{(t.shopStatus as Record<string, string>)[shop.status] ?? shop.status}</span>
                     </div>
                   </div>
                   <button
                     onClick={() => handleSwitchToShop(shop.shop_uid, shop.status)}
                     className="text-2xs font-bold text-white bg-brand hover:bg-brand-dark px-3 py-1.5 rounded-xl transition-colors shrink-0 cursor-pointer"
                   >
-                    Shop
+                    {t.profile.shopBtn}
                   </button>
                 </div>
               ))}
@@ -628,18 +632,18 @@ export default function ProfileClient({
               <div className="flex gap-2 justify-center items-center">
                 <Store stroke={1.5} size={18} className="text-brand" />
                 <p className="text-start leading-tight text-xs font-bold">
-                  Open a shop on Nashwa
+                  {t.profile.openShopTitle}
                 </p>
               </div>
               <p className="text-2xs text-muted text-start leading-relaxed font-normal">
-                Add your products and sell to students on your campus.
+                {t.profile.openShopText}
               </p>
               <Link
                 href="/shop/create-shop"
                 className="w-full text-xs bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-all flex items-center justify-center gap-1.5 py-2 text-white font-bold rounded-2xl cursor-pointer"
               >
                 <Plus stroke={1.5} size={14} />
-                <p>Register a shop</p>
+                <p>{t.profile.registerShop}</p>
               </Link>
             </div>
           )}
@@ -662,7 +666,7 @@ export default function ProfileClient({
               }`}
             >
               <Package size={16} />
-              <span>Orders</span>
+              <span>{t.profile.orders}</span>
             </button>
             <button
               onClick={() => setActiveTab("reviews")}
@@ -673,7 +677,7 @@ export default function ProfileClient({
               }`}
             >
               <Eye size={16} />
-              <span>Reviews</span>
+              <span>{t.profile.reviews}</span>
             </button>
             <button
               onClick={() => setActiveTab("settings")}
@@ -684,7 +688,7 @@ export default function ProfileClient({
               }`}
             >
               <Cog size={16} />
-              <span>Settings</span>
+              <span>{t.profile.settings}</span>
             </button>
           </div>
 
@@ -693,7 +697,7 @@ export default function ProfileClient({
               onClick={handleLogout}
               className="text-xs font-semibold px-4 py-2 border border-line rounded-lg whitespace-nowrap hover:border-red-500 hover:text-red-600 transition-colors cursor-pointer"
             >
-              Log out
+              {t.profile.logOut}
             </button>
           </div>
         </div>
@@ -705,15 +709,15 @@ export default function ProfileClient({
 
           {activeTab === "orders" && (
             <div className="flex flex-col gap-4">
-              <h1 className="text-2xl font-bold leading-tight">My orders</h1>
+              <h1 className="text-2xl font-bold leading-tight">{t.profile.myOrders}</h1>
               {orders.length === 0 ? (
-                <EmptyState title="No orders yet" text="When you buy something, you can follow it here.">
-                  <Link href="/" className={btnPrimary}>Find products</Link>
+                <EmptyState title={t.profile.noOrders} text={t.profile.noOrdersText}>
+                  <Link href="/" className={btnPrimary}>{t.lists.findProducts}</Link>
                 </EmptyState>
               ) : (
                 <>
-                  <OrderFilter orders={orders} value={orderFilter} onChange={setOrderFilter} pendingLabel="Waiting" confirmedLabel="Confirmed" />
-                  {shownOrders.length === 0 && <EmptyState title="Nothing here" text="None of your orders have this status right now." />}
+                  <OrderFilter orders={orders} value={orderFilter} onChange={setOrderFilter} pendingLabel={t.profile.waiting} confirmedLabel={t.status.confirmed} />
+                  {shownOrders.length === 0 && <EmptyState title={t.profile.nothingHere} text={t.profile.nothingHereText} />}
                   {shownOrders.map((order) => (
                     <OrderCard
                       key={order.order_uid}
@@ -734,9 +738,9 @@ export default function ProfileClient({
                       }
                       footer={
                         <>
-                          <Link href={`/chat/${order.shop_uid}`} className={btnPlain}>Message shop</Link>
+                          <Link href={`/chat/${order.shop_uid}`} className={btnPlain}>{t.profile.messageShop}</Link>
                           {order.status === "pending" && (
-                            <button type="button" onClick={() => handleCancelOrder(order.order_uid)} className={btnDanger}>Cancel order</button>
+                            <button type="button" onClick={() => handleCancelOrder(order.order_uid)} className={btnDanger}>{t.profile.cancelOrder}</button>
                           )}
                         </>
                       }
@@ -749,9 +753,9 @@ export default function ProfileClient({
 
           {activeTab === "reviews" && (
             <div className="flex flex-col gap-4">
-              <h1 className="text-2xl font-bold leading-tight">My reviews</h1>
+              <h1 className="text-2xl font-bold leading-tight">{t.profile.myReviews}</h1>
               {reviewsList.length === 0 ? (
-                <EmptyState title="No reviews yet" text="You can review a product after it is delivered." />
+                <EmptyState title={t.profile.noReviews} text={t.profile.noReviewsText} />
               ) : (
                 <ul className="card divide-y divide-line overflow-hidden">
                   {reviewsList.map((review) => (
@@ -779,13 +783,13 @@ export default function ProfileClient({
               {/* Account Information Form */}
               <div className="border border-line rounded-3xl p-5 bg-[#fafafa]/20 shadow-xs flex flex-col gap-4">
                 <div>
-                  <h4 className="text-sm font-bold text-[#1a1a1a]">Change Account Information</h4>
-                  <p className="text-2xs text-muted font-normal mt-0.5">Each email and phone number can be used on one account only.</p>
+                  <h4 className="text-sm font-bold text-[#1a1a1a]">{t.profile.changeInfo}</h4>
+                  <p className="text-2xs text-muted font-normal mt-0.5">{t.profile.changeInfoText}</p>
                 </div>
 
                 <form onSubmit={handleSaveInfo} className="flex flex-col gap-4 text-xs">
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">Username</label>
+                    <label className="font-semibold text-muted">{t.profile.username}</label>
                     <input
                       type="text"
                       required
@@ -796,7 +800,7 @@ export default function ProfileClient({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">Email address</label>
+                    <label className="font-semibold text-muted">{t.profile.email}</label>
                     <input
                       type="email"
                       required
@@ -809,7 +813,7 @@ export default function ProfileClient({
                   {pendingEmail && (
                     <div className="flex flex-col gap-1.5 border border-[#f7e6e3] bg-[#fcf8f7] rounded-xl p-3">
                       <label className="font-semibold text-muted">
-                        Enter the code sent to {pendingEmail}
+                        {t.profile.enterCode(pendingEmail)}
                       </label>
                       <div className="flex gap-2">
                         <input
@@ -818,7 +822,7 @@ export default function ProfileClient({
                           maxLength={6}
                           value={emailCode}
                           onChange={(e) => setEmailCode(e.target.value)}
-                          placeholder="6-digit code"
+                          placeholder={t.profile.code}
                           className="flex-1 border border-line rounded-xl px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                         />
                         <button
@@ -827,19 +831,19 @@ export default function ProfileClient({
                           disabled={updatingInfo || emailCode.trim().length !== 6}
                           className="font-bold px-4 py-2 bg-brand text-white rounded-xl cursor-pointer disabled:opacity-50"
                         >
-                          Confirm email
+                          {t.profile.confirmEmail}
                         </button>
                       </div>
                     </div>
                   )}
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">Phone number</label>
+                    <label className="font-semibold text-muted">{t.profile.phone}</label>
                     <input
                       type="text"
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
-                      placeholder="e.g. +8801234567890"
+                      placeholder={t.profile.phonePlaceholder}
                       className="w-full border border-line rounded-xl px-3 py-2 outline-none focus:border-brand bg-white text-[#1a1a1a]"
                     />
                   </div>
@@ -850,7 +854,7 @@ export default function ProfileClient({
                       disabled={updatingInfo}
                       className="text-xs font-bold px-4 py-2 bg-brand text-white hover:bg-brand-dark transition-colors rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
                     >
-                      {updatingInfo ? "Saving..." : "Save details"}
+                      {updatingInfo ? t.profile.saving : t.profile.saveDetails}
                     </button>
                   </div>
                 </form>
@@ -860,19 +864,19 @@ export default function ProfileClient({
               <div className="border border-line rounded-3xl p-5 bg-[#fafafa]/20 shadow-xs flex flex-col gap-4">
                 <div>
                   <h4 className="text-sm font-bold text-[#1a1a1a]">
-                    {hasPassword ? "Change Password" : "Create Password"}
+                    {hasPassword ? t.profile.changePassword : t.profile.createPassword}
                   </h4>
                   <p className="text-2xs text-muted font-normal mt-0.5">
                     {hasPassword
-                      ? "Enter your current password, then choose a new one."
-                      : "Create a password for your account (minimum 6 characters) to enable local login."}
+                      ? t.profile.changePasswordText
+                      : t.profile.createPasswordText}
                   </p>
                 </div>
 
                 <form onSubmit={handleSavePassword} className="flex flex-col gap-4 text-xs">
                   {hasPassword && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="font-semibold text-muted">Current Password</label>
+                      <label className="font-semibold text-muted">{t.profile.currentPassword}</label>
                       <input
                         type="password"
                         required
@@ -884,7 +888,7 @@ export default function ProfileClient({
                   )}
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">New Password</label>
+                    <label className="font-semibold text-muted">{t.profile.newPassword}</label>
                     <input
                       type="password"
                       required
@@ -895,7 +899,7 @@ export default function ProfileClient({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">Confirm Password</label>
+                    <label className="font-semibold text-muted">{t.profile.confirmPassword}</label>
                     <input
                       type="password"
                       required
@@ -911,7 +915,7 @@ export default function ProfileClient({
                       disabled={updatingPassword}
                       className="text-xs font-bold px-4 py-2 bg-brand text-white hover:bg-brand-dark transition-colors rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
                     >
-                      {updatingPassword ? "Updating..." : hasPassword ? "Change Password" : "Add Password"}
+                      {updatingPassword ? t.follow.updating : hasPassword ? t.profile.changePassword : t.profile.addPassword}
                     </button>
                   </div>
                 </form>
@@ -921,15 +925,15 @@ export default function ProfileClient({
               <div className="border border-line rounded-3xl p-5 bg-[#fafafa]/20 shadow-xs flex flex-col gap-4">
                 <div className="flex justify-between items-center border-b border-line pb-2">
                   <div>
-                    <h4 className="text-sm font-bold text-[#1a1a1a]">Session History</h4>
-                    <p className="text-2xs text-muted font-normal mt-0.5">Logs of active browser sessions logged into your account. Terminate other logins instantly.</p>
+                    <h4 className="text-sm font-bold text-[#1a1a1a]">{t.profile.sessions}</h4>
+                    <p className="text-2xs text-muted font-normal mt-0.5">{t.profile.sessionsText}</p>
                   </div>
                   {activeSessions.filter(s => s.session_id !== user.sessionId).length > 0 && (
                     <button
                       onClick={() => handleRevokeSession(null, true)}
                       className="text-2xs font-bold text-brand hover:underline cursor-pointer border border-brand/20 bg-brand/5 px-2.5 py-1 rounded-lg"
                     >
-                      Log out other devices
+                      {t.profile.logoutOthers}
                     </button>
                   )}
                 </div>
@@ -939,7 +943,7 @@ export default function ProfileClient({
                     <div className="flex flex-col gap-3">
                       {activeSessions.map((session) => {
                         const isCurrent = session.session_id === user.sessionId;
-                        const loginDate = new Date(session.created_at).toLocaleDateString("en-US", {
+                        const loginDate = new Date(session.created_at).toLocaleDateString(dateLocale(lang), {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
@@ -957,16 +961,16 @@ export default function ProfileClient({
                             <div className="min-w-0 flex flex-col gap-0.5">
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-[#1a1a1a]">
-                                  {session.browser_name || "Unknown Browser"} on {session.os_name || "Unknown OS"}
+                                  {t.profile.browserOn(session.browser_name && session.browser_name !== "Unknown Browser" ? session.browser_name : t.profile.unknownBrowser, session.os_name || t.profile.unknownOs)}
                                 </span>
                                 {isCurrent && (
                                   <span className="bg-brand text-white text-2xs font-bold px-1.5 py-0.5 rounded-lg">
-                                    Current Session
+                                    {t.profile.thisDevice}
                                   </span>
                                 )}
                               </div>
                               <p className="text-2xs text-muted font-normal mt-0.5">
-                                IP: {session.device_ip || "Unknown IP"} · Device: {session.device_type || "Desktop"} · Login: {loginDate}
+                                {t.profile.sessionLine(session.device_ip || t.profile.unknownIp, session.device_type || t.profile.desktop, loginDate)}
                               </p>
                             </div>
 
@@ -978,14 +982,14 @@ export default function ProfileClient({
                                   : "border-line text-[#555] hover:border-red-500 hover:text-red-500 hover:bg-red-50/10"
                               }`}
                             >
-                              Log out
+                              {t.profile.logOut}
                             </button>
                           </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <div className="text-center py-6 text-muted font-normal">No sessions returned.</div>
+                    <div className="text-center py-6 text-muted font-normal">{t.profile.noSessions}</div>
                   )}
                 </div>
               </div>
@@ -993,8 +997,8 @@ export default function ProfileClient({
               {/* Danger Zone: Account Deletion */}
               <div className="border border-red-200 rounded-3xl p-5 bg-red-50/10 shadow-xs flex flex-col gap-4">
                 <div>
-                  <h4 className="text-sm font-bold text-red-950">Danger Zone</h4>
-                  <p className="text-2xs text-red-700 font-normal mt-0.5">This deletes your account, your shops and all their products. You cannot undo it.</p>
+                  <h4 className="text-sm font-bold text-red-950">{t.profile.danger}</h4>
+                  <p className="text-2xs text-red-700 font-normal mt-0.5">{t.profile.dangerText}</p>
                 </div>
 
                 <div className="flex justify-start">
@@ -1004,7 +1008,7 @@ export default function ProfileClient({
                     className="flex justify-center items-center gap-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 px-4 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
                   >
                     <Trash stroke={2} size={15} />
-                    <span>{isPending ? "Deleting account..." : "Delete Account"}</span>
+                    <span>{isPending ? t.profile.deleting : t.profile.deleteAccount}</span>
                   </button>
                 </div>
               </div>
@@ -1017,7 +1021,7 @@ export default function ProfileClient({
 
       {lightboxSrc && (
         <PhotoWindow
-          title="Profile photo"
+          title={t.profile.profilePhoto}
           src={lightboxSrc}
           onChange={() => {
             avatarInputRef.current?.click();
@@ -1038,7 +1042,7 @@ export default function ProfileClient({
           src={cropSrc}
           round
           aspect={1}
-          title="Crop your photo"
+          title={t.profile.cropPhoto}
           onClose={() => {
             setCropSrc(null);
             setCropType(null);
