@@ -10,8 +10,10 @@ import Step3Form from "./component/Step3Form";
 import { cookies } from "next/headers";
 import { verifyJWT } from "@/app/(authentication)/lib/jwtUtils";
 import { CreateShopPayload } from "./lib/utils";
+import { getT } from "@/i18n/server";
 
 const CreateShop = async () => {
+  const t = await getT();
   const { user } = await authMe();
   if (!user) {
     redirect("/");
@@ -49,15 +51,15 @@ const CreateShop = async () => {
         <div className="card overflow-hidden">
           <div className="gamcha h-14 md:h-28" aria-hidden="true" />
           <div className="p-4 md:p-6">
-            <h1 className="text-xl font-bold leading-tight">Open your shop on Nashwa</h1>
-            <p className="mt-1 text-sm text-muted">Keep these ready. It takes a few minutes.</p>
+            <h1 className="text-xl font-bold leading-tight">{t.cshop.openYourShopOn}</h1>
+            <p className="mt-1 text-sm text-muted">{t.cshop.keepTheseReadyIt}</p>
             <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm marker:text-brand">
-              <li>A shop name, email and phone number</li>
-              <li>Your location and a short description</li>
-              <li>A PDF of both sides of your National ID</li>
+              <li>{t.cshop.shopNameEmailAnd}</li>
+              <li>{t.cshop.yourLocationAndShort}</li>
+              <li>{t.cshop.pdfOfBothSides}</li>
             </ul>
             <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
-              An admin checks your request before the shop opens. Nashwa charges 5% of the product total on each completed order.
+              {t.cshop.adminChecksFee}
             </p>
           </div>
         </div>

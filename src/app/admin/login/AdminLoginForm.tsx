@@ -4,8 +4,10 @@ import { useActionState, useEffect, useState } from "react";
 import { Lock, Mail, Eye, EyeOff } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 const AdminLoginForm = () => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [showPassword, setShowPassword] = useState(false);
@@ -15,7 +17,7 @@ const AdminLoginForm = () => {
     const password = formData.get("password") as string;
 
     if (!admin_email || !password) {
-      return { error: "All fields are required." };
+      return { error: t.admin.allFieldsAreRequired };
     }
 
     try {
@@ -39,7 +41,7 @@ const AdminLoginForm = () => {
         return { error: result.message };
       }
     } catch {
-      return { error: "Network error! Please try again." };
+      return { error: t.admin.networkErrorPleaseTry2 };
     }
   };
 
@@ -65,7 +67,7 @@ const AdminLoginForm = () => {
         <input
           type="email"
           name="admin_email"
-          placeholder="Email"
+          placeholder={t.admin.email}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -76,14 +78,14 @@ const AdminLoginForm = () => {
         <input
           type={showPassword ? "text" : "password"}
           name="password"
-          placeholder="Password"
+          placeholder={t.admin.password}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={showPassword ? t.admin.hidePassword : t.admin.showPassword}
           className="outline-none text-[#787878] hover:text-brand cursor-pointer"
         >
           {showPassword ? (
@@ -100,7 +102,7 @@ const AdminLoginForm = () => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-2 rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Signing in..." : "Sign in"}
+          {isPending ? t.admin.signingIn : t.admin.signIn}
         </p>
       </button>
     </form>

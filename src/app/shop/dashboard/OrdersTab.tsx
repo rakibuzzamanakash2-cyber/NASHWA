@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/PageShell";
 import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
 import { TabHeader } from "./DashboardMenu";
+import { useT } from "@/i18n/client";
 
 export type ShopOrder = OrderCardOrder & { buyer_uid?: string | null };
 export type OrderAction = "confirmed" | "completed" | "cancelled";
@@ -19,16 +20,17 @@ interface OrdersTabProps {
 }
 
 export default function OrdersTab({ orders, onUpdate, canMessage, onMessage }: OrdersTabProps) {
+  const t = useT();
   const [filter, setFilter] = useState<OrderStatusFilter>("all");
   const [shown, setShown] = useState(15);
   const matching = filter === "all" ? orders : orders.filter((order) => order.status === filter);
 
   return (
     <>
-      <TabHeader title="Orders" text="Confirm new orders, then mark them as delivered." />
+      <TabHeader title={t.dash.orders} text={t.dash.confirmNewOrdersThen} />
 
       {orders.length === 0 ? (
-        <EmptyState title="No orders yet" text="When someone buys from your shop, the order shows here." />
+        <EmptyState title={t.dash.noOrdersYet} text={t.dash.whenSomeoneBuysFrom} />
       ) : (
         <>
           <OrderFilter
@@ -38,10 +40,10 @@ export default function OrdersTab({ orders, onUpdate, canMessage, onMessage }: O
               setFilter(value);
               setShown(15);
             }}
-            pendingLabel="New"
-            confirmedLabel="To deliver"
+            pendingLabel={t.dash.new}
+            confirmedLabel={t.dash.toDeliver}
           />
-          {matching.length === 0 && <EmptyState title="Nothing here" text="No orders have this status right now." />}
+          {matching.length === 0 && <EmptyState title={t.dash.nothingHere} text={t.dash.noOrdersHaveThis} />}
 
           {matching.slice(0, shown).map((order) => {
             const open = order.status === "pending" || order.status === "confirmed";
@@ -61,21 +63,21 @@ export default function OrdersTab({ orders, onUpdate, canMessage, onMessage }: O
                   <>
                     <p className="text-xs text-muted">
                       {order.status === "cancelled"
-                        ? "No Nashwa fee for a cancelled order"
-                        : `Nashwa fee ${taka(Number(order.subtotal) * 0.05)}${order.status === "completed" ? "" : ", added when delivered"}`}
+                        ? t.dash.noNashwaFeeFor
+                        : t.dash.feeLine(taka(Number(order.subtotal) * 0.05), order.status === "completed")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {buyer && canMessage(buyer) && (
-                        <button type="button" onClick={() => onMessage(buyer)} className={btnPlain}>Message</button>
+                        <button type="button" onClick={() => onMessage(buyer)} className={btnPlain}>{t.dash.message}</button>
                       )}
                       {open && (
-                        <button type="button" onClick={() => onUpdate(order.order_uid, "cancelled")} className={btnDanger}>Cancel order</button>
+                        <button type="button" onClick={() => onUpdate(order.order_uid, "cancelled")} className={btnDanger}>{t.dash.cancelOrder}</button>
                       )}
                       {order.status === "pending" && (
-                        <button type="button" onClick={() => onUpdate(order.order_uid, "confirmed")} className={btnPrimary}>Confirm order</button>
+                        <button type="button" onClick={() => onUpdate(order.order_uid, "confirmed")} className={btnPrimary}>{t.dash.confirmOrder}</button>
                       )}
                       {order.status === "confirmed" && (
-                        <button type="button" onClick={() => onUpdate(order.order_uid, "completed")} className={btnPrimary}>Mark as delivered</button>
+                        <button type="button" onClick={() => onUpdate(order.order_uid, "completed")} className={btnPrimary}>{t.dash.markAsDelivered}</button>
                       )}
                     </div>
                   </>
@@ -85,7 +87,7 @@ export default function OrdersTab({ orders, onUpdate, canMessage, onMessage }: O
           })}
 
           {matching.length > shown && (
-            <button type="button" onClick={() => setShown(shown + 15)} className={btnPlain}>Show more orders</button>
+            <button type="button" onClick={() => setShown(shown + 15)} className={btnPlain}>{t.dash.showMoreOrders}</button>
           )}
         </>
       )}

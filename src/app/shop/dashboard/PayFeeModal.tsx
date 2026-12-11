@@ -7,6 +7,7 @@ import Field, { FIELD } from "@/components/Field";
 import Modal from "@/components/Modal";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 interface PayFeeModalProps {
   shopUid: string;
@@ -16,6 +17,7 @@ interface PayFeeModalProps {
 }
 
 export default function PayFeeModal({ shopUid, debt, paymentInfo, onClose }: PayFeeModalProps) {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [amount, setAmount] = useState(debt.toFixed(2));
   const [method, setMethod] = useState("bkash");
@@ -36,10 +38,10 @@ export default function PayFeeModal({ shopUid, debt, paymentInfo, onClose }: Pay
         addToast(data.message, "success");
         onClose();
       } else {
-        addToast(data.error || "Couldn't send the payment", "error");
+        addToast(data.error || t.dash.couldnTSendPayment, "error");
       }
     } catch {
-      addToast("Network error. Please try again.", "error");
+      addToast(t.dash.networkErrorPleaseTry2, "error");
     } finally {
       setSending(false);
     }
@@ -47,32 +49,32 @@ export default function PayFeeModal({ shopUid, debt, paymentInfo, onClose }: Pay
 
   return (
     <Modal
-      title="Pay the Nashwa fee"
-      text={`You owe ${taka(debt)}.`}
+      title={t.dash.payNashwaFee}
+      text={t.dash.youOweX(taka(debt))}
       size="sm"
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
-          <button type="submit" form="fee-form" disabled={sending || !paymentInfo} className={btnPrimary}>{sending ? "Sending..." : "Send for checking"}</button>
+          <button type="button" onClick={onClose} className={btnPlain}>{t.dash.cancel}</button>
+          <button type="submit" form="fee-form" disabled={sending || !paymentInfo} className={btnPrimary}>{sending ? t.dash.sending : t.dash.sendForChecking}</button>
         </>
       }
     >
       <form id="fee-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <p className="rounded-lg bg-page px-3 py-2.5 text-sm whitespace-pre-line">
-          {paymentInfo ? `Send the money to:\n${paymentInfo}\nThen enter the transaction ID below.` : "Payment details are not set up yet. Contact the Nashwa admin."}
+          {paymentInfo ? t.dash.sendMoneyTo(paymentInfo) : t.dash.paymentDetailsAreNot}
         </p>
-        <Field label="Amount you paid (৳)">
+        <Field label={t.dash.amountYouPaid}>
           <input type="number" min="1" max={debt} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className={FIELD} />
         </Field>
-        <Field label="Paid with">
+        <Field label={t.dash.paidWith}>
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={FIELD}>
             <option value="bkash">bKash</option>
             <option value="nagad">Nagad</option>
-            <option value="bank">Bank transfer</option>
+            <option value="bank">{t.dash.bankTransfer}</option>
           </select>
         </Field>
-        <Field label="Transaction ID">
+        <Field label={t.dash.transactionId}>
           <input minLength={4} maxLength={100} required value={reference} onChange={(e) => setReference(e.target.value)} className={FIELD} />
         </Field>
       </form>

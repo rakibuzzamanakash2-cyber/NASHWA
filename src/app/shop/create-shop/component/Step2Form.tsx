@@ -6,6 +6,7 @@ import { useToastStore } from "@/zustand/toastStore";
 import { Step2Action } from "../lib/step2Action";
 import { prevStepAction, CreateShopPayload } from "../lib/utils";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
 
 
 interface Step2FormProps {
@@ -13,6 +14,7 @@ interface Step2FormProps {
 }
 
 const Step2Form = ({ defaultValues }: Step2FormProps) => {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [state, action, isPending] = useActionState(Step2Action, null);
   const router = useRouter(); 
@@ -32,7 +34,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
   return (
     <form action={action} className="flex flex-col gap-3">
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold leading-tight">Where you are and what you sell</h2>
+        <h2 className="text-lg font-bold leading-tight">{t.cshop.whereYouAreAnd}</h2>
         <div>
           <div className="h-0.5 bg-gray-100 rounded">
             <div
@@ -41,7 +43,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
             />
           </div>
           <p className="text-xs text-muted mt-1">
-            Step 2 of 3
+            {t.cshop.stepOf(2)}
           </p>
         </div>
       </div>
@@ -52,7 +54,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
           type="text"
           name="location"
           defaultValue={currentValues?.location || ""}
-          placeholder="Where is your shop?"
+          placeholder={t.cshop.whereIsYourShop}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -72,7 +74,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
           <textarea
             name="description"
             defaultValue={currentValues?.description || ""}
-            placeholder="What do you sell?"
+            placeholder={t.cshop.whatDoYouSell}
             maxLength={300}
             required
             onChange={(e) => setDescLength(e.target.value.length)}
@@ -91,7 +93,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
           style={{ width: "40%" }}
         >
           <ArrowLeft size={20} stroke={1.5} />
-          <p className="leading-none">Back</p>
+          <p className="leading-none">{t.cshop.back}</p>
         </button>
 
         <button
@@ -100,7 +102,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
           className="w-full flex items-center justify-center gap-2 py-2.5 text-white text-sm bg-brand border border-brand hover:bg-white hover:text-brand transition-colors disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
         >
           <p className="leading-none mb-0.5">
-            {isPending ? "Saving..." : "Next step"}
+            {isPending ? t.cshop.saving : t.cshop.nextStep}
           </p>
           <ArrowRight size={20} stroke={1.5} />
         </button>

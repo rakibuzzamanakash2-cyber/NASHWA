@@ -11,6 +11,7 @@ import { btnDanger, btnPlain } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
 import { useToastStore } from "@/zustand/toastStore";
 import AdminTabs, { adminDate } from "../../component/AdminTabs";
+import { useLang, useT } from "@/i18n/client";
 
 interface Report {
   report_uid: string;
@@ -28,13 +29,15 @@ interface Report {
 }
 
 export default function AdminReportsClient({ reports }: { reports: Report[] }) {
+  const t = useT();
+  const lang = useLang();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [tab, setTab] = useState<"waiting" | "answered">("waiting");
   const [isPending, startTransition] = useTransition();
 
   const answer = (report: Report, action: "remove_post" | "dismiss") => {
-    if (action === "remove_post" && !confirm(`Remove “${report.product_title}”? The shop is told, and customers can't see it any more.`)) return;
+    if (action === "remove_post" && !confirm(t.admin.removeXShopIs(report.product_title))) return;
     startTransition(async () => {
       try {
         const res = await fetch("/admin/api/reports", {
@@ -43,10 +46,10 @@ export default function AdminReportsClient({ reports }: { reports: Report[] }) {
           body: JSON.stringify({ report_uid: report.report_uid, action }),
         });
         const data = await res.json();
-        addToast(res.ok ? (action === "remove_post" ? "Product removed" : "Report closed, the product stays") : data.message || "Something went wrong. Try again.", res.ok ? "success" : "error");
+        addToast(res.ok ? (action === "remove_post" ? t.admin.productRemoved : t.admin.reportClosedProductStays) : data.message || t.admin.somethingWentWrongTry, res.ok ? "success" : "error");
         router.refresh();
       } catch {
-        addToast("No connection. Try again.", "error");
+        addToast(t.admin.noConnectionTryAgain, "error");
       }
     });
   };
@@ -56,17 +59,17 @@ export default function AdminReportsClient({ reports }: { reports: Report[] }) {
 
   return (
     <>
-      <TabHeader title="Reports" text="Products that people said have a problem." />
+      <TabHeader title={t.admin.reports} text={t.admin.productsThatPeopleSaid} />
       <AdminTabs
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "waiting", label: "Waiting", count: waiting.length },
-          { id: "answered", label: "Answered", count: reports.length - waiting.length },
+          { id: "waiting", label: t.admin.waiting, count: waiting.length },
+          { id: "answered", label: t.admin.answered, count: reports.length - waiting.length },
         ]}
       />
       {shown.length === 0 ? (
-        <EmptyState title={tab === "waiting" ? "No reports to check" : "No answered reports yet"} />
+        <EmptyState title={tab === "waiting" ? t.admin.noReportsToCheck : t.admin.noAnsweredReportsYet} />
       ) : (
         <ul className="card divide-y divide-line overflow-hidden">
           {shown.map((report) => (
@@ -84,15 +87,15 @@ export default function AdminReportsClient({ reports }: { reports: Report[] }) {
                 </p>
                 <p className="text-xs text-muted">{report.shop_name}, {taka(report.product_price)}</p>
                 <p className="mt-2 wrap-break-word">“{report.reason}”</p>
-                <p className="text-xs text-muted">{report.reporter_name}, {adminDate(report.created_at)}</p>
+                <p className="text-xs text-muted">{report.reporter_name}, {adminDate(report.created_at, lang)}</p>
               </div>
               {report.status === "pending" ? (
                 <div className="flex w-full justify-end gap-2 md:w-auto">
-                  <button type="button" disabled={isPending} onClick={() => answer(report, "dismiss")} className={btnPlain}>Keep product</button>
-                  <button type="button" disabled={isPending} onClick={() => answer(report, "remove_post")} className={btnDanger}>Remove product</button>
+                  <button type="button" disabled={isPending} onClick={() => answer(report, "dismiss")} className={btnPlain}>{t.admin.keepProduct}</button>
+                  <button type="button" disabled={isPending} onClick={() => answer(report, "remove_post")} className={btnDanger}>{t.admin.removeProduct}</button>
                 </div>
               ) : (
-                <span className="font-semibold">{report.action_taken === "removed_post" ? "Product removed" : "Product kept"}</span>
+                <span className="font-semibold">{report.action_taken === "removed_post" ? t.admin.productRemoved : t.admin.productKept}</span>
               )}
             </li>
           ))}

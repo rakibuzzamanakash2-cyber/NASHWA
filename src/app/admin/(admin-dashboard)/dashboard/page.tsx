@@ -7,10 +7,12 @@ import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 import { getWaitingCounts } from "@/app/admin/lib/waitingCounts";
 import { TabHeader } from "@/app/shop/dashboard/DashboardMenu";
 import { taka } from "@/lib/taka";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  const t = await getT();
   const { admin, clearCookies } = await adminAuthMe();
   if (clearCookies) redirect("/api/clear-cookie?admin=1");
   if (!admin) redirect("/admin/login");
@@ -28,29 +30,29 @@ export default async function AdminDashboardPage() {
   const totals = totalsRes.rows[0];
 
   const tasks = [
-    { count: waiting.shops, one: "shop wants to open", many: "shops want to open", href: "/admin/shops" },
-    { count: waiting.payments, one: "fee payment to check", many: "fee payments to check", href: "/admin/payments" },
-    { count: waiting.reports, one: "reported product", many: "reported products", href: "/admin/reports" },
-    { count: waiting.universities, one: "shop wants to join a university", many: "shops want to join a university", href: "/admin/universities" },
-    { count: waiting.events, one: "product sent to an event", many: "products sent to events", href: "/admin/events" },
+    { count: waiting.shops, one: t.admin.shopWantsToOpen, many: t.admin.shopsWantToOpen, href: "/admin/shops" },
+    { count: waiting.payments, one: t.admin.feePaymentToCheck, many: t.admin.feePaymentsToCheck, href: "/admin/payments" },
+    { count: waiting.reports, one: t.admin.reportedProduct, many: t.admin.reportedProducts, href: "/admin/reports" },
+    { count: waiting.universities, one: t.admin.shopWantsToJoin, many: t.admin.shopsWantToJoin, href: "/admin/universities" },
+    { count: waiting.events, one: t.admin.productSentToEvent, many: t.admin.productsSentToEvents, href: "/admin/events" },
   ].filter((task) => task.count > 0);
 
   const numbers = [
-    { label: "People", value: totals.people },
-    { label: "Shops", value: totals.shops },
-    { label: "Orders delivered", value: totals.delivered },
-    { label: "Sales", value: taka(totals.sales) },
-    { label: "Fees owed to Nashwa", value: taka(totals.owed) },
+    { label: t.admin.people, value: totals.people },
+    { label: t.admin.shops, value: totals.shops },
+    { label: t.admin.ordersDelivered, value: totals.delivered },
+    { label: t.admin.sales, value: taka(totals.sales) },
+    { label: t.admin.feesOwedToNashwa, value: taka(totals.owed) },
   ];
 
   return (
     <>
-      <TabHeader title="Overview" />
+      <TabHeader title={t.admin.overview} />
 
       <section className="card overflow-hidden">
-        <h2 className="border-b border-line px-4 py-3 text-base font-bold">Waiting for you</h2>
+        <h2 className="border-b border-line px-4 py-3 text-base font-bold">{t.admin.waitingForYou}</h2>
         {tasks.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-muted">Nothing is waiting. You have answered everything.</p>
+          <p className="px-4 py-8 text-center text-sm text-muted">{t.admin.nothingIsWaitingYou}</p>
         ) : (
           <ul className="divide-y divide-line">
             {tasks.map((task) => (
@@ -67,7 +69,7 @@ export default async function AdminDashboardPage() {
       </section>
 
       <section className="card p-4 md:p-5">
-        <h2 className="mb-3 text-base font-bold">Nashwa so far</h2>
+        <h2 className="mb-3 text-base font-bold">{t.admin.nashwaSoFar}</h2>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           {numbers.map(({ label, value }) => (
             <div key={label} className="flex flex-col-reverse">

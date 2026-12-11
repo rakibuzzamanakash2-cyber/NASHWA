@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { Logout } from "@mynaui/icons-react";
 import { btnPlain } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 const AdminLogoutButton = () => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [isPending, startTransition] = useTransition();
@@ -24,10 +26,10 @@ const AdminLogoutButton = () => {
           addToast(result.message, "success");
           router.replace(result.redirect);
         } else {
-          addToast(result.message || "Logout failed", "error");
+          addToast(result.message || t.admin.logoutFailed, "error");
         }
       } catch {
-        addToast("Network error during logout", "error");
+        addToast(t.admin.networkErrorDuringLogout, "error");
       }
     });
   };
@@ -39,7 +41,7 @@ const AdminLogoutButton = () => {
       className={btnPlain}
     >
       <Logout size={18} stroke={1.5} />
-      {isPending ? "Logging out..." : "Log out"}
+      {isPending ? t.admin.loggingOut : t.admin.logOut}
     </button>
   );
 };

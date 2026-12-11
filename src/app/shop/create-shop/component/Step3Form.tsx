@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
 import { uploadPrivateDocument } from "@/lib/cloudinary-upload";
 import { prevStepAction } from "../lib/utils";
+import { useT } from "@/i18n/client";
 
 const Step3Form = () => {
+  const t = useT();
   const router = useRouter();
   const [nidFile, setNidFile] = useState<File | null>(null);
   const addToast = useToastStore((s) => s.addToast);
 
   const handleClientAction = async (_prevState: unknown, _formData: FormData) => {
     if (!nidFile) {
-      return { error: "Please select a PDF file of your NID." };
+      return { error: t.cshop.pleaseSelectPdfFile };
     }
 
     try {
@@ -45,7 +47,7 @@ const Step3Form = () => {
     } catch (error) {
       console.error(error);
       return {
-        error: (error instanceof Error && error.message) || "Network error! Please try again.",
+        error: (error instanceof Error && error.message) || t.cshop.networkErrorPleaseTry,
       };
     }
   };
@@ -68,20 +70,20 @@ const Step3Form = () => {
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold leading-tight">Show us who you are</h2>
+        <h2 className="text-lg font-bold leading-tight">{t.cshop.showUsWhoYou}</h2>
         <div>
           <div className="h-0.5 bg-gray-100 rounded">
             <div className="h-0.5 bg-brand rounded w-full" />
           </div>
           <p className="text-xs text-muted mt-1">
-            Step 3 of 3
+            {t.cshop.stepOf(3)}
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-3">
         <p className="text-sm">
-          Upload one PDF with both sides of your National ID. It is kept private.
+          {t.cshop.uploadOnePdfWith}
         </p>
         <label
           htmlFor="nid"
@@ -90,10 +92,10 @@ const Step3Form = () => {
           <div className="flex items-center gap-2 text-sm text-muted">
             <FileText size={16} stroke={1.5} className="shrink-0" />
             <span className="truncate max-w-50">
-              {nidFile ? nidFile.name : "Choose a PDF"}
+              {nidFile ? nidFile.name : t.cshop.choosePdf}
             </span>
           </div>
-          <span className="text-xs text-brand font-medium">Browse</span>
+          <span className="text-xs text-brand font-medium">{t.cshop.browse}</span>
         </label>
         <input
           type="file"
@@ -117,7 +119,7 @@ const Step3Form = () => {
           style={{ width: "40%" }}
         >
           <ArrowLeft size={20} stroke={1.5} />
-          <p className="leading-none">Back</p>
+          <p className="leading-none">{t.cshop.back}</p>
         </button>
 
         <button
@@ -127,7 +129,7 @@ const Step3Form = () => {
         >
           <Store size={20} stroke={1.5} />
           <p className="leading-none mb-0.5">
-            {isPending ? "Processing..." : "Send request"}
+            {isPending ? t.cshop.processing : t.cshop.sendRequest}
           </p>
         </button>
       </div>

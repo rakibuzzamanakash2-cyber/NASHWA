@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Bell, Box, Store, UserPlus } from "@mynaui/icons-react";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useServerText, useT } from "@/i18n/client";
 import type { Dict } from "@/i18n/en";
 import { dateLocale, type Lang } from "@/i18n/types";
 
@@ -35,6 +35,7 @@ interface NotificationListProps {
 
 export default function NotificationList({ items, onOpen }: NotificationListProps) {
   const t = useT();
+  const st = useServerText();
   const lang = useLang();
   return (
     <ul className="card divide-y divide-line overflow-hidden">
@@ -47,8 +48,8 @@ export default function NotificationList({ items, onOpen }: NotificationListProp
               <Icon size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block text-sm leading-snug ${item.is_read ? "font-semibold" : "font-bold"}`}>{item.title}</span>
-              <span className="block text-sm text-muted wrap-break-word">{item.body}</span>
+              <span className={`block text-sm leading-snug ${item.is_read ? "font-semibold" : "font-bold"}`}>{st(item.title)}</span>
+              <span className="block text-sm text-muted wrap-break-word">{st(item.body)}</span>
             </span>
             <span className="shrink-0 text-xs text-muted" suppressHydrationWarning>{timeAgo(item.created_at, t, lang)}</span>
           </>
