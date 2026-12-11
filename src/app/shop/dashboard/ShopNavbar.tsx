@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import LogoMark from "@/components/LogoMark";
 import { Bell, Cog } from "@mynaui/icons-react";
 import SwitchToProfileButton from "./SwitchToProfileButton";
 import { connectSocket } from "@/lib/socket-client";
@@ -63,10 +64,13 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event("shop-posts:open"))}
-        className="min-w-0 text-left cursor-pointer"
+        className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
       >
-        <span className="block text-xl font-bold leading-none text-brand">Nashwa</span>
-        <span className="mt-1 block truncate text-sm leading-tight">{shopName}</span>
+        <LogoMark size={36} />
+        <span className="min-w-0">
+          <span className="block text-xl font-bold leading-none text-brand">Nashwa</span>
+          <span className="mt-1 block truncate text-sm leading-tight">{shopName}</span>
+        </span>
       </button>
 
       <div className="flex items-center gap-1 shrink-0">

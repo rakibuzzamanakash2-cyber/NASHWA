@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import SearchResultsClient from "./SearchResultsClient";
+import SiteFooter from "@/components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default function SearchPage() {
         }>
           <SearchResultsClient />
         </Suspense>
+        <SiteFooter />
       </div>
     </div>
   );

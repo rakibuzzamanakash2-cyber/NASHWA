@@ -1,12 +1,19 @@
 import "./globals.css";
-import { Metadata } from "next";
+import { Metadata, Viewport } from "next";
+import { siteUrl } from "@/lib/siteUrl";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
 import { Toast } from "@/zustand/Toast";
 import AuthStoreSetup from "@/zustand/authSetup";
 import SocketProvider from "@/components/SocketProvider";
 
+export const viewport: Viewport = {
+  themeColor: "#b3504a",
+};
+
 export const metadata: Metadata = {
+  // Lets share pictures and links use the full site address
+  metadataBase: siteUrl("/"),
   title: "Nashwa — Student Entrepreneur Marketplace",
   description:
     "Nashwa is a social e-commerce platform for student entrepreneurs of Bangladesh. Discover unique handcrafted products, follow your favourite shops, and support campus businesses.",
@@ -18,10 +25,18 @@ export const metadata: Metadata = {
     "student entrepreneurs",
   ],
   openGraph: {
-    title: "Nashwa — Student Entrepreneur Marketplace",
-    description:
-      "Discover unique products from student entrepreneurs across Bangladesh.",
+    title: "Nashwa — buy from students on your campus",
+    description: "Food, crafts, clothes and services from student shops. Pay cash when it arrives.",
+    siteName: "Nashwa",
+    locale: "en_BD",
     type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Nashwa — buy from students on your campus" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nashwa — buy from students on your campus",
+    description: "Food, crafts, clothes and services from student shops. Pay cash when it arrives.",
+    images: ["/og.png"],
   },
 };
 

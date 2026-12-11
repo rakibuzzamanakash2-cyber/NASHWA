@@ -4,7 +4,9 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { notFound, unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { taka } from "@/lib/taka";
+import { shareMeta } from "@/lib/shareMeta";
 import ProductDetailsClient from "./ProductDetailsClient";
+import SiteFooter from "@/components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -22,13 +24,12 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
   const product = res.rows[0];
   if (!product) return { title: "Nashwa" };
 
-  const title = `${product.title}, ${taka(product.price)}`;
-  const description = product.description?.slice(0, 160) || `Sold by ${product.shop_name} on Nashwa`;
-  return {
-    title: `${title} - Nashwa`,
-    description,
-    openGraph: { title, description, images: product.image_url ? [product.image_url] : undefined },
-  };
+  return shareMeta({
+    title: `${product.title}, ${taka(product.price)}`,
+    description: product.description || `Sold by ${product.shop_name} on Nashwa. Pay cash when it arrives.`,
+    photo: product.image_url,
+    path: `/product/${productId}`,
+  });
 }
 
 export default async function ProductDetailPage({
@@ -107,6 +108,7 @@ export default async function ProductDetailPage({
           currentUserRole={user?.role || null}
           initialIsFollowing={initialIsFollowing}
         />
+        <SiteFooter />
       </div>
     </div>
   );

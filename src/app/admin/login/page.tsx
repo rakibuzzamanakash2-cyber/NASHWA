@@ -1,4 +1,5 @@
 import AdminLoginForm from "./AdminLoginForm";
+import LogoMark from "@/components/LogoMark";
 
 export const metadata = {
   title: "Admin Login - Nashwa",
@@ -11,9 +12,12 @@ const AdminLoginPage = () => {
       <div className="gamcha h-16 shrink-0" aria-hidden="true" />
       <div className="flex flex-1 items-start justify-center px-3 py-6 md:items-center">
         <div className="card flex w-full max-w-md flex-col gap-5 p-6">
-          <div>
-            <h1 className="text-2xl font-bold leading-tight text-brand">Nashwa <span className="text-[#1a1a1a]">admin</span></h1>
-            <p className="text-sm text-muted">Sign in with your admin email.</p>
+          <div className="flex items-center gap-3">
+            <LogoMark size={44} />
+            <div>
+              <h1 className="text-2xl font-bold leading-tight text-brand">Nashwa <span className="text-[#1a1a1a]">admin</span></h1>
+              <p className="text-sm text-muted">Sign in with your admin email.</p>
+            </div>
           </div>
           <AdminLoginForm />
         </div>

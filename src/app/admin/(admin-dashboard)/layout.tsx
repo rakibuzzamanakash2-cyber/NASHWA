@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import LogoMark from "@/components/LogoMark";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 import { getWaitingCounts } from "@/app/admin/lib/waitingCounts";
 import AdminLogoutButton from "../component/AdminLogoutButton";
@@ -16,9 +17,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-3 py-2 md:px-5">
-        <div className="min-w-0">
-          <p className="text-xl font-bold leading-none text-brand">Nashwa <span className="text-[#1a1a1a]">admin</span></p>
-          <p className="mt-1 truncate text-sm leading-tight text-muted">{admin.admin_email}</p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <LogoMark size={36} />
+          <div className="min-w-0">
+            <p className="text-xl font-bold leading-none text-brand">Nashwa <span className="text-[#1a1a1a]">admin</span></p>
+            <p className="mt-1 truncate text-sm leading-tight text-muted">{admin.admin_email}</p>
+          </div>
         </div>
         <AdminLogoutButton />
       </header>

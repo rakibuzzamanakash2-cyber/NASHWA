@@ -4,6 +4,7 @@ import { useState } from "react";
 import FilterBar, { FilterState } from "./FilterBar";
 import { EmptyState } from "@/components/PageShell";
 import ProductCard from "./ProductCard";
+import SiteFooter from "@/components/SiteFooter";
 
 export type FeedProduct = {
   product_uid: string;
@@ -113,12 +114,13 @@ export default function HomeFeedClient({
   };
 
   return (
-    <div className="flex flex-col gap-2.5 h-full min-h-0">
-      {intro}
-      <FilterBar onFilterChange={fetchFeed} communities={communities} />
-
-      {/* Scrollable container with custom scrollbar */}
+    <div className="flex flex-col h-full min-h-0">
+      {/* The welcome scrolls away with the feed; the filters stay at the top */}
       <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
+        {intro && <div className="mb-2.5">{intro}</div>}
+        <div className="sticky top-0 z-20 bg-page pb-2.5">
+          <FilterBar onFilterChange={fetchFeed} communities={communities} />
+        </div>
         {loading ? (
           <div className="flex flex-col gap-2.5">
             {[1, 2, 3].map(i => (
@@ -190,6 +192,7 @@ export default function HomeFeedClient({
             )}
           </div>
         )}
+        <SiteFooter />
       </div>
     </div>
   );

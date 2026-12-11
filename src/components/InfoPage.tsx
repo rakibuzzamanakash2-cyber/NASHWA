@@ -1,3 +1,5 @@
+import SiteFooter from "@/components/SiteFooter";
+
 interface InfoPageProps {
   title: string;
   updated: string;
@@ -19,6 +21,9 @@ export default function InfoPage({ title, updated, sections }: InfoPageProps) {
           </section>
         ))}
       </article>
+      <div className="mx-auto max-w-3xl px-2">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

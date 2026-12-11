@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import UniversityShopsClient from "./UniversityShopsClient";
+import type { Metadata } from "next";
+import { shareMeta } from "@/lib/shareMeta";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,22 @@ type ImageRow = {
   shop_uid: string;
   image_url: string;
 };
+
+export async function generateMetadata({ params }: UniversityShopsPageProps): Promise<Metadata> {
+  const { university_uid } = await params;
+  const res = await pool.query(
+    "SELECT university_name, description, logo_url FROM partner_university WHERE university_uid = $1",
+    [university_uid],
+  );
+  const university = res.rows[0];
+  if (!university) return { title: "University not found - Nashwa" };
+  return shareMeta({
+    title: `Student shops at ${university.university_name}`,
+    description: university.description || `Shops run by students of ${university.university_name}, on Nashwa.`,
+    photo: null,
+    path: `/university/${university_uid}`,
+  });
+}
 
 export default async function UniversityShopsPage({ params }: UniversityShopsPageProps) {
   const { university_uid } = await params;

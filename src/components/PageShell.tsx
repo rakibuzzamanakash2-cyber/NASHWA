@@ -1,3 +1,5 @@
+import SiteFooter from "@/components/SiteFooter";
+
 interface PageShellProps {
   title: React.ReactNode;
   text?: React.ReactNode;
@@ -19,6 +21,7 @@ export default function PageShell({ title, text, action, narrow, children }: Pag
           {action}
         </header>
         {children}
+        <SiteFooter />
       </div>
     </div>
   );
