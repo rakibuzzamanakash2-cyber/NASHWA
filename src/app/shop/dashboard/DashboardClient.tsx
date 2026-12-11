@@ -23,6 +23,7 @@ import JoinUniversityModal from "./JoinUniversityModal";
 import PayFeeModal from "./PayFeeModal";
 import { BottomMenu, DashboardTab, SideMenu, TABS, TabHeader } from "./DashboardMenu";
 import OverviewTab from "./OverviewTab";
+import SalesTab from "./SalesTab";
 import OrdersTab from "./OrdersTab";
 import ProductsTab from "./ProductsTab";
 import SettingsTab from "./SettingsTab";
@@ -610,6 +611,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               onUpdateOrder={handleUpdateOrderStatus}
             />
           )}
+
+          {activeTab === "sales" && <SalesTab shopUid={shop.shop_uid} />}
 
           {activeTab === "orders" && (
             <OrdersTab

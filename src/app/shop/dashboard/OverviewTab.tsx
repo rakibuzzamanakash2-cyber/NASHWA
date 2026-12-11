@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, PlusCircle } from "@mynaui/icons-react";
+import { ChartColumn, Check, ChevronRight, PlusCircle } from "@mynaui/icons-react";
 import { orderDate } from "@/components/OrderCard";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
@@ -51,6 +51,9 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
           </div>
         ))}
       </dl>
+      <button type="button" onClick={() => onOpen("sales")} className="-mt-2 inline-flex w-fit items-center gap-1.5 text-sm text-brand hover:underline cursor-pointer">
+        <ChartColumn size={16} /> {t.sales.seeReport}
+      </button>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className="card overflow-hidden">

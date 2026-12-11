@@ -77,6 +77,15 @@ const migrations: { id: string; sql: string }[] = [
       UPDATE notification SET title = 'Not added to the event' WHERE title = 'Product Rejected for Event';
     `,
   },
+  {
+    // The sales report reads a shop's orders by date; without these every
+    // report would read the whole order table.
+    id: "006_order_report_indexes",
+    sql: `
+      CREATE INDEX IF NOT EXISTS order_request_shop_created ON order_request (shop_uid, created_at);
+      CREATE INDEX IF NOT EXISTS order_request_item_order ON order_request_item (order_uid);
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {
