@@ -4,6 +4,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import SavedPostsClient from "./SavedPostsClient";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export const metadata = {
 };
 
 export default async function SavedPostsPage() {
+  const t = await getT();
   const { user } = await authMe();
 
   if (!user) {
@@ -57,7 +59,7 @@ export default async function SavedPostsPage() {
   }
 
   return (
-    <PageShell narrow title="Saved posts">
+    <PageShell narrow title={t.lists.savedTitle}>
       <SavedPostsClient
         initialProducts={savedProducts}
         currentUserId={user.uid}

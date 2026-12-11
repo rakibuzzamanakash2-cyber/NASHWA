@@ -7,6 +7,9 @@ import { EmptyState } from "@/components/PageShell";
 import ProductCard from "@/app/(nashwa)/home/ProductCard";
 import type { FeedProduct } from "@/app/(nashwa)/home/HomeFeedClient";
 import { Filter } from "@mynaui/icons-react";
+import { CATEGORIES } from "@/lib/categories";
+import { useT } from "@/i18n/client";
+import { categoryName } from "@/i18n/category";
 
 interface ShopProductsClientProps {
   products: FeedProduct[];
@@ -17,18 +20,7 @@ interface ShopProductsClientProps {
   initialReactedProducts: string[];
 }
 
-const CATEGORIES = [
-  "Food & Beverages",
-  "Fashion & Clothing",
-  "Art & Crafts",
-  "Electronics",
-  "Books & Stationery",
-  "Beauty & Skincare",
-  "Accessories",
-  "Home Decor",
-  "Services",
-  "Other",
-];
+
 
 function SearchableDropdown({
   label,
@@ -43,6 +35,7 @@ function SearchableDropdown({
   options: { value: string; label: string }[];
   onChange: (val: string[]) => void;
 }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -83,7 +76,7 @@ function SearchableDropdown({
             <div className="p-2 border-b border-[#f4ecea]">
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t.filter.search}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full text-xs border border-line px-2.5 py-1.5 outline-none focus:border-brand bg-[#fafafa] rounded-lg text-[#1a1a1a]"
@@ -98,7 +91,7 @@ function SearchableDropdown({
                 }}
                 className="w-full text-left text-xs px-3 py-2 hover:bg-brand/5 hover:text-brand transition-colors font-semibold"
               >
-                Clear All
+                {t.filter.clearAll}
               </button>
               {filtered.map((opt) => {
                 const isSelected = value.includes(opt.value);
@@ -131,7 +124,7 @@ function SearchableDropdown({
                 );
               })}
               {filtered.length === 0 && (
-                <p className="text-2xs text-center text-muted py-3">No results found</p>
+                <p className="text-2xs text-center text-muted py-3">{t.filter.noResults}</p>
               )}
             </div>
           </div>
@@ -149,6 +142,7 @@ export default function ShopProductsClient({
   initialSavedProducts,
   initialReactedProducts,
 }: ShopProductsClientProps) {
+  const t = useT();
   const [followedShops, setFollowedShops] = useState<Set<string>>(new Set(initialFollowedShops));
   const [savedProducts, setSavedProducts] = useState<Set<string>>(new Set(initialSavedProducts));
   const [reactedProducts, setReactedProducts] = useState<Set<string>>(new Set(initialReactedProducts));
@@ -196,7 +190,7 @@ export default function ShopProductsClient({
 
   const hasActive = selectedCategory.length > 0 || minPrice > 0 || maxPrice < 10000;
 
-  const categoryOptions = CATEGORIES.map((cat) => ({ value: cat, label: cat }));
+  const categoryOptions = CATEGORIES.map((cat) => ({ value: cat, label: categoryName(t, cat) }));
 
   return (
     <div className="flex flex-col gap-2.5 overflow-visible w-full">
@@ -204,7 +198,7 @@ export default function ShopProductsClient({
       <div className="card flex flex-col overflow-visible">
         <div className="flex justify-between items-center p-3.5 text-xs leading-none">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-[#1a1a1a]">Products</h2>
+            <h2 className="text-sm font-semibold text-[#1a1a1a]">{t.shop.products}</h2>
             <span className="text-2xs font-bold text-brand bg-brand/5 px-2 py-0.5 border border-brand/10 leading-none rounded-lg">
               {filteredProducts.length}
             </span>
@@ -220,7 +214,7 @@ export default function ShopProductsClient({
                 }}
                 className="text-brand bg-transparent font-semibold cursor-pointer hover:underline"
               >
-                Clear
+                {t.filter.clear}
               </button>
             )}
             <button
@@ -230,7 +224,7 @@ export default function ShopProductsClient({
               }`}
             >
               <Filter size={16} />
-              Filter
+              {t.filter.filter}
             </button>
           </div>
         </div>
@@ -241,8 +235,8 @@ export default function ShopProductsClient({
             {/* Category Custom Dropdown (stacked vertically) */}
             <div className="w-full flex flex-col gap-4">
               <SearchableDropdown
-                label="Category"
-                placeholder="Select category"
+                label={t.filter.category}
+                placeholder={t.filter.selectCategory}
                 value={selectedCategory}
                 options={categoryOptions}
                 onChange={(val) => setSelectedCategory(val)}
@@ -252,9 +246,9 @@ export default function ShopProductsClient({
             {/* Price Range Slider (Dual Thumbs) */}
             <div className="flex flex-col gap-1 w-full max-w-xl">
               <div className="flex justify-between items-center">
-                <span className="text-2xs font-bold text-muted">Price Range</span>
+                <span className="text-2xs font-bold text-muted">{t.shop.priceRange}</span>
                 <span className="text-xs font-semibold text-brand bg-brand/5 px-2 py-0.5 border border-brand/10 rounded-lg">
-                  {taka(minPrice)} to {taka(maxPrice)}{maxPrice >= 10000 && "+"}
+                  {t.filter.priceRange(taka(minPrice), taka(maxPrice))}{maxPrice >= 10000 && "+"}
                 </span>
               </div>
 
@@ -311,7 +305,7 @@ export default function ShopProductsClient({
                     key={`cat-${cat}`}
                     className="inline-flex items-center gap-1 bg-brand/5 border border-brand/20 text-brand text-2xs font-semibold px-2.5 py-1 rounded-lg"
                   >
-                    <span>{cat}</span>
+                    <span>{categoryName(t, cat)}</span>
                     <button
                       type="button"
                       onClick={() => setSelectedCategory(selectedCategory.filter(c => c !== cat))}
@@ -346,7 +340,7 @@ export default function ShopProductsClient({
           ))}
         </div>
       ) : (
-        <EmptyState title={hasActive ? "No products match these filters" : "No products yet"} text={hasActive ? "Clear the filters to see everything from this shop." : "Follow the shop to see its products when they are added."} />
+        <EmptyState title={hasActive ? t.shop.noMatch : t.shop.noProducts} text={hasActive ? t.shop.noMatchText : t.shop.noProductsText} />
       )}
     </div>
   );

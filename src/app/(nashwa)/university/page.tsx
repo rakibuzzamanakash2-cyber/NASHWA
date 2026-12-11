@@ -4,6 +4,7 @@ import Link from "next/link";
 import pool from "@/database/pool";
 import { Building } from "@mynaui/icons-react";
 import { profileData } from "@/app/(nashwa)/profile/lib/ProfileData";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ type UniversityRow = {
 };
 
 export default async function UniversityPage() {
+  const t = await getT();
   const profile = await profileData();
   let universities: UniversityRow[] = [];
 
@@ -38,9 +40,9 @@ export default async function UniversityPage() {
   }
 
   return (
-    <PageShell title="Universities" text="Choose a university to see the shops its students run.">
+    <PageShell title={t.lists.universities} text={t.lists.universitiesText}>
       {universities.length === 0 ? (
-        <EmptyState title="No universities yet" text="A university appears here when one of its shops is approved." />
+        <EmptyState title={t.lists.noUniversities} text={t.lists.noUniversitiesText} />
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {universities.map((uni) => (
@@ -50,9 +52,9 @@ export default async function UniversityPage() {
               </div>
               <div className="min-w-0">
                 <h2 className="text-base font-bold leading-tight group-hover:text-brand">{uni.university_name}</h2>
-                <p className="mt-0.5 text-xs text-muted">{uni.shop_count} {uni.shop_count === 1 ? "shop" : "shops"}</p>
+                <p className="mt-0.5 text-xs text-muted">{t.lists.shopCount(uni.shop_count)}</p>
                 {profile?.university_uid === uni.university_uid && (
-                  <p className="text-xs font-semibold text-brand">Your university</p>
+                  <p className="text-xs font-semibold text-brand">{t.lists.yourUniversity}</p>
                 )}
               </div>
             </Link>

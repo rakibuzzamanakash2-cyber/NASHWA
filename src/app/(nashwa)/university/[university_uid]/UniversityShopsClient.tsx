@@ -9,6 +9,7 @@ import { Building, ArrowLeft } from "@mynaui/icons-react";
 import FollowShopButton from "@/components/FollowShopButton";
 import { EmptyState } from "@/components/PageShell";
 import Lightbox from "@/components/Lightbox";
+import { useT } from "@/i18n/client";
 
 type ShopRow = {
   shop_uid: string;
@@ -40,6 +41,7 @@ export default function UniversityShopsClient({
   shopImages,
   currentUid,
 }: UniversityShopsClientProps) {
+  const t = useT();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   return (
@@ -47,12 +49,12 @@ export default function UniversityShopsClient({
       <header className="flex flex-col gap-3">
         <Link href="/university" className="inline-flex w-fit items-center gap-1.5 text-sm text-muted hover:text-brand">
           <ArrowLeft size={16} />
-          All universities
+          {t.lists.allUniversities}
         </Link>
         <div className="flex items-center gap-4">
           <button
             type="button"
-            aria-label="View logo"
+            aria-label={t.lists.viewLogo}
             disabled={!university.logo_url}
             onClick={() => setLightboxSrc(university.logo_url)}
             className="relative h-18 w-18 shrink-0 overflow-hidden bg-brand/10 text-brand flex items-center justify-center enabled:cursor-pointer"
@@ -61,14 +63,14 @@ export default function UniversityShopsClient({
           </button>
           <div className="min-w-0">
             <h1 className="text-2xl md:text-3xl font-bold leading-tight text-balance">{university.university_name}</h1>
-            <p className="text-sm text-muted">{shops.length} {shops.length === 1 ? "shop" : "shops"}</p>
+            <p className="text-sm text-muted">{t.lists.shopCount(shops.length)}</p>
           </div>
         </div>
         {university.description && <p className="text-sm max-w-prose">{university.description}</p>}
       </header>
 
       {shops.length === 0 ? (
-        <EmptyState title="No shops here yet" text="Shops appear here after they join this university." />
+        <EmptyState title={t.lists.noShopsHere} text={t.lists.noShopsHereText} />
       ) : (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {shops.map((shop) => {
@@ -84,7 +86,7 @@ export default function UniversityShopsClient({
                       {shop.shop_name}
                     </Link>
                     <p className="truncate text-xs text-muted">{shop.shop_location}</p>
-                    <p className="text-xs text-muted">{shop.followers_count} {shop.followers_count === 1 ? "follower" : "followers"}</p>
+                    <p className="text-xs text-muted">{t.lists.followers(shop.followers_count)}</p>
                   </div>
                   <FollowShopButton shopUid={shop.shop_uid} initialIsFollowing={shop.is_following} canFollow={Boolean(currentUid)} className="shrink-0" />
                 </div>
@@ -95,11 +97,11 @@ export default function UniversityShopsClient({
                       <button
                         key={image}
                         type="button"
-                        aria-label={`View photo ${index + 1}`}
+                        aria-label={t.lists.viewPhoto(index + 1)}
                         onClick={() => setLightboxSrc(image)}
                         className="relative aspect-square overflow-hidden bg-[#eeecea] cursor-pointer"
                       >
-                        <ProductPhoto src={image} alt={`Photo ${index + 1}`} sizes="96px" iconSize={18} />
+                        <ProductPhoto src={image} alt={t.product.photo(index + 1)} sizes="96px" iconSize={18} />
                       </button>
                     ))}
                   </div>

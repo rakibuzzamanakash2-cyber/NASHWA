@@ -9,6 +9,7 @@ import { getDeliveryCharge } from "@/lib/orderRules";
 import { taka } from "@/lib/taka";
 import { useToastStore } from "@/zustand/toastStore";
 import type { OrderFormData } from "./types";
+import { useT } from "@/i18n/client";
 
 interface OrderFormCardProps {
   messageUid: string;
@@ -24,6 +25,7 @@ const JSON_HEADERS = { "Content-Type": "application/json", "X-Requested-With": "
 // then the same card shows how the order is going.
 export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopName }: OrderFormCardProps) {
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [delivery, setDelivery] = useState<DeliveryType>("on_campus");
@@ -56,10 +58,10 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopN
     try {
       const res = await fetch(url, { method, headers: JSON_HEADERS, body: JSON.stringify(body) });
       const data = await res.json();
-      addToast(res.ok && data.success ? done : data.error || "Something went wrong. Try again.", res.ok && data.success ? "success" : "error");
+      addToast(res.ok && data.success ? done : data.error || t.chat.failed, res.ok && data.success ? "success" : "error");
       return res.ok;
     } catch {
-      addToast("No connection. Try again.", "error");
+      addToast(t.chat.noConnection, "error");
       return false;
     } finally {
       setSending(false);
@@ -81,19 +83,19 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopN
         note: details.note || null,
         deliveryType: delivery,
       },
-      "Order placed. The shop will confirm it soon.",
+      t.product.orderPlaced,
     );
     if (ok) setIsOpen(false);
   };
 
   const changeStatus = (status: "confirmed" | "completed" | "cancelled") => {
     const question = {
-      confirmed: "Confirm this order? The customer will be told.",
-      completed: "Mark this order as delivered? You can't change it after this.",
-      cancelled: "Cancel this order? You can't undo it.",
+      confirmed: t.chat.confirmQ,
+      completed: t.chat.deliveredQ,
+      cancelled: t.chat.cancelQ,
     }[status];
     if (!confirm(question)) return;
-    request(`/api/orders/${form.order_uid}`, "PATCH", { status, messageUid }, status === "completed" ? "Order marked as delivered" : `Order ${status}`);
+    request(`/api/orders/${form.order_uid}`, "PATCH", { status, messageUid }, { completed: t.chat.markedDelivered, confirmed: t.chat.markedConfirmed, cancelled: t.chat.markedCancelled }[status]);
   };
 
   const canChange = form.status === "submitted" || form.status === "confirmed";
@@ -102,7 +104,7 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopN
     <div className="card w-80 max-w-full overflow-hidden text-sm">
       <div className="border-b border-line px-4 py-3">
         {isWaiting ? (
-          <p className="font-semibold text-amber-800">{asShop ? "Waiting for the customer" : "The shop made this order for you"}</p>
+          <p className="font-semibold text-amber-800">{asShop ? t.chat.waitingCustomer : t.chat.madeForYou}</p>
         ) : (
           <OrderProgress status={form.status === "submitted" ? "pending" : form.status} compact />
         )}
@@ -119,7 +121,7 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopN
         {!isWaiting && (
           <>
             <div className="flex justify-between gap-3 border-t border-line pt-2.5">
-              <span>Total with delivery</span>
+              <span>{t.chat.totalWithDelivery}</span>
               <span className="font-bold">{taka(form.total_amount)}</span>
             </div>
             <p className="wrap-anywhere">
@@ -129,26 +131,26 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopN
           </>
         )}
 
-        {isWaiting && asShop && <p className="text-xs text-muted">They add their address, then you confirm the order.</p>}
-        {isWaiting && !asShop && <button type="button" onClick={openForm} className={btnPrimary}>Add address and order</button>}
+        {isWaiting && asShop && <p className="text-xs text-muted">{t.chat.theyAddAddress}</p>}
+        {isWaiting && !asShop && <button type="button" onClick={openForm} className={btnPrimary}>{t.chat.addAddress}</button>}
 
         {asShop && canChange && (
           <div className="flex gap-2">
-            <button type="button" disabled={sending} onClick={() => changeStatus("cancelled")} className={`${btnDanger} !px-3`}>Cancel</button>
+            <button type="button" disabled={sending} onClick={() => changeStatus("cancelled")} className={`${btnDanger} !px-3`}>{t.common.cancel}</button>
             <button type="button" disabled={sending} onClick={() => changeStatus(form.status === "submitted" ? "confirmed" : "completed")} className={`${btnPrimary} flex-1 !px-3`}>
-              {form.status === "submitted" ? "Confirm order" : "Mark as delivered"}
+              {form.status === "submitted" ? t.chat.confirmOrder : t.chat.markDelivered}
             </button>
           </div>
         )}
         {!asShop && form.status === "completed" && (
-          <Link href="/profile?tab=orders" className="font-semibold text-brand hover:underline">Write a review</Link>
+          <Link href="/profile?tab=orders" className="font-semibold text-brand hover:underline">{t.chat.writeReview}</Link>
         )}
       </div>
 
       {isOpen && (
         <OrderWindow
           title={form.product_title}
-          shopName={shopName || "this shop"}
+          shopName={shopName || t.chat.thisShop}
           options=""
           unitPrice={form.unit_price}
           quantity={form.quantity}

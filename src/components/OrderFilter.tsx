@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+
 export type OrderStatusFilter = "all" | "pending" | "confirmed" | "completed" | "cancelled";
 
 interface OrderFilterProps {
@@ -11,12 +13,13 @@ interface OrderFilterProps {
 }
 
 export default function OrderFilter({ orders, value, onChange, pendingLabel, confirmedLabel }: OrderFilterProps) {
+  const t = useT();
   const options: { id: OrderStatusFilter; label: string }[] = [
-    { id: "all", label: "All" },
+    { id: "all", label: t.orderFilter.all },
     { id: "pending", label: pendingLabel },
     { id: "confirmed", label: confirmedLabel },
-    { id: "completed", label: "Delivered" },
-    { id: "cancelled", label: "Cancelled" },
+    { id: "completed", label: t.status.delivered },
+    { id: "cancelled", label: t.status.cancelled },
   ];
 
   return (

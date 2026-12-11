@@ -1,4 +1,7 @@
-import { dayLabel, timeLabel } from "./types";
+"use client";
+
+import { dayLabel, isToday, timeLabel } from "./types";
+import { useLang } from "@/i18n/client";
 import { PlainPhoto } from "@/components/Photo";
 
 interface AvatarProps {
@@ -27,7 +30,8 @@ interface ThreadRowProps {
 
 // One person in the list of conversations
 export default function ThreadRow({ name, avatar, text, time, unread = 0, isActive, onClick }: ThreadRowProps) {
-  const day = time ? dayLabel(time) : "";
+  const lang = useLang();
+  const day = time ? dayLabel(time, lang) : "";
   return (
     <button
       type="button"
@@ -39,7 +43,7 @@ export default function ThreadRow({ name, avatar, text, time, unread = 0, isActi
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate text-sm font-semibold">{name}</span>
-          {time && <span className="shrink-0 text-xs text-muted">{day === "Today" ? timeLabel(time) : day}</span>}
+          {time && <span className="shrink-0 text-xs text-muted">{isToday(time) ? timeLabel(time, lang) : day}</span>}
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "text-muted"}`}>{text}</span>

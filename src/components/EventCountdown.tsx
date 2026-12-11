@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n/client";
 
 interface EventCountdownProps {
   endsAt: string | Date;
 }
 
 export default function EventCountdown({ endsAt }: EventCountdownProps) {
+  const t = useT();
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -44,18 +46,18 @@ export default function EventCountdown({ endsAt }: EventCountdownProps) {
   if (timeLeft.expired) {
     return (
       <span className="text-2xs font-bold text-brand">
-        This event has ended
+        {t.event.ended}
       </span>
     );
   }
 
   return (
     <div className="flex items-center gap-1.5 tabular-nums text-xs font-semibold text-brand">
-      <span>Ends in</span>
-      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.days}d</span>
-      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.hours}h</span>
-      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.minutes}m</span>
-      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{timeLeft.seconds}s</span>
+      <span>{t.event.endsIn}</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{t.event.days(timeLeft.days)}</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{t.event.hours(timeLeft.hours)}</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{t.event.minutes(timeLeft.minutes)}</span>
+      <span className="bg-brand/10 px-1.5 py-0.5 rounded text-brand">{t.event.seconds(timeLeft.seconds)}</span>
     </div>
   );
 }

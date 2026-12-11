@@ -6,12 +6,14 @@ import { useToastStore } from "@/zustand/toastStore";
 import Logo from "@/app/(nashwa)/navbar/Logo";
 import Link from "next/link";
 import { Mail } from "@mynaui/icons-react";
+import { useT } from "@/i18n/client";
 
 interface ForgotPassFormProps {
   email: string;
 }
 
 const ForgotPass = ({ email }: ForgotPassFormProps) => {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
 
@@ -36,7 +38,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
       }
       return { error: result.message };
     } catch {
-      return { error: "Network error! Please try again" };
+      return { error: t.common.networkError };
     }
   };
 
@@ -59,7 +61,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
       <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">
-          We will email you a 6-digit code to reset your password.
+          {t.auth.forgotIntro}
         </p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
@@ -75,7 +77,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
             href="/email"
             className="text-brand hover:underline w-fit"
           >
-            change
+            {t.auth.change}
           </Link>
         </div>
 
@@ -85,17 +87,17 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
             disabled={isPending}
             className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-1 rounded-lg"
           >
-            {isPending ? "Sending code..." : "Send me a code"}
+            {isPending ? t.auth.sendingCode : t.auth.sendCode}
           </button>
         </form>
 
         <div className="flex flex-col leading-none gap-1 w-fit">
-          <p className="text-sm">Remember your password?</p>
+          <p className="text-sm">{t.auth.remember}</p>
           <Link
             href="/password"
             className="text-xs text-brand hover:underline"
           >
-            Log in with your password
+            {t.auth.withPassword}
           </Link>
         </div>
       </div>
@@ -103,4 +105,4 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
   );
 }
 
-export default ForgotPass
+export default ForgotPass

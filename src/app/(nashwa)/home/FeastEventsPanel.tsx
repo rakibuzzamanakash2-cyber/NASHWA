@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Photo from "@/components/Photo";
+import { getLang, getT } from "@/i18n/server";
+import { dateLocale } from "@/i18n/types";
 
 interface Event {
   event_uid: string;
@@ -11,29 +13,31 @@ interface Event {
   ends_at: string;
 }
 
-export default function FeastEventsPanel({ events }: { events: Event[] }) {
+export default async function FeastEventsPanel({ events }: { events: Event[] }) {
+  const t = await getT();
+  const locale = dateLocale(await getLang());
   return (
     <div className="card flex flex-col min-h-0 max-h-1/2 overflow-hidden">
       <div className="px-3.5 py-3 border-b border-line flex justify-between items-center text-sm leading-none">
-        <h2 className="font-semibold">Feasts &amp; events</h2>
-        <Link href="/feasts-events" className="text-brand hover:underline">See all</Link>
+        <h2 className="font-semibold">{t.panel.events}</h2>
+        <Link href="/feasts-events" className="text-brand hover:underline">{t.panel.seeAll}</Link>
       </div>
 
       {/* Events List */}
       <div className="flex flex-col overflow-y-auto custom-scrollbar divide-y divide-line">
         {events.length === 0 ? (
           <div className="px-4 py-6 text-center">
-            <p className="text-sm font-semibold">No events coming up</p>
-            <p className="mt-1 text-xs text-muted">Pitha feasts and food stalls by student shops show here.</p>
+            <p className="text-sm font-semibold">{t.panel.noEvents}</p>
+            <p className="mt-1 text-xs text-muted">{t.panel.noEventsText}</p>
             <Link href="/feasts-events" className="mt-2 inline-block text-xs font-semibold text-brand hover:underline">
-              Host an event
+              {t.panel.hostEvent}
             </Link>
           </div>
         ) : (
           events.map((event) => {
             const start = new Date(event.start_at);
-            const day = start.toLocaleDateString("en-BD", { day: "numeric", timeZone: "Asia/Dhaka" });
-            const month = start.toLocaleDateString("en-BD", { month: "short", timeZone: "Asia/Dhaka" });
+            const day = start.toLocaleDateString(locale, { day: "numeric", timeZone: "Asia/Dhaka" });
+            const month = start.toLocaleDateString(locale, { month: "short", timeZone: "Asia/Dhaka" });
             return (
               <div
                 key={event.event_uid}

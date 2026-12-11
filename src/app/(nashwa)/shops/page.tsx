@@ -5,6 +5,7 @@ import FollowShopButton from "@/components/FollowShopButton";
 import { Search } from "@mynaui/icons-react";
 import Photo from "@/components/Photo";
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function ShopsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const t = await getT();
   const { user } = await authMe();
   const { q = "" } = await searchParams;
 
@@ -97,8 +99,8 @@ export default async function ShopsPage({
 
   return (
     <PageShell
-      title="Campus shops"
-      text="Shops run by students. Follow the ones you like to see their new products first."
+      title={t.lists.shopsTitle}
+      text={t.lists.shopsText}
       action={
         <form className="w-full sm:w-72" action="/shops" method="get">
           <label className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 focus-within:border-brand">
@@ -106,8 +108,8 @@ export default async function ShopsPage({
             <input
               name="q"
               defaultValue={q}
-              aria-label="Search shops"
-              placeholder="Shop, owner or university"
+              aria-label={t.lists.searchShops}
+              placeholder={t.lists.searchShopsPlaceholder}
               className="w-full bg-transparent outline-none text-sm"
             />
           </label>
@@ -116,31 +118,32 @@ export default async function ShopsPage({
     >
       {followedShops.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Shops you follow</h2>
+          <h2 className="text-lg font-bold">{t.lists.shopsYouFollow}</h2>
           <ShopGrid shops={followedShops} canFollow={canFollow} />
         </section>
       )}
 
       {suggestedShops.length > 0 && (
         <section className="flex flex-col gap-3">
-          {followedShops.length > 0 && <h2 className="text-lg font-bold">More shops</h2>}
+          {followedShops.length > 0 && <h2 className="text-lg font-bold">{t.lists.moreShops}</h2>}
           <ShopGrid shops={suggestedShops} canFollow={canFollow} />
         </section>
       )}
 
       {shops.length === 0 && (
         <EmptyState
-          title={q ? `No shop matches “${q}”` : "No shops yet"}
-          text={q ? "Check the spelling or try a shorter word." : "New shops appear here after an admin approves them."}
+          title={q ? t.lists.noShopMatch(q) : t.lists.noShops}
+          text={q ? t.lists.noShopMatchText : t.lists.noShopsText}
         >
-          {q && <Link href="/shops" className="text-sm font-semibold text-brand hover:underline">See all shops</Link>}
+          {q && <Link href="/shops" className="text-sm font-semibold text-brand hover:underline">{t.lists.seeAllShops}</Link>}
         </EmptyState>
       )}
     </PageShell>
   );
 }
 
-function ShopGrid({ shops, canFollow }: { shops: ShopRow[]; canFollow: boolean }) {
+async function ShopGrid({ shops, canFollow }: { shops: ShopRow[]; canFollow: boolean }) {
+  const t = await getT();
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {shops.map((shop) => (
@@ -161,8 +164,7 @@ function ShopGrid({ shops, canFollow }: { shops: ShopRow[]; canFollow: boolean }
             </div>
             <p className="mt-1.5 line-clamp-2 text-xs">{shop.shop_description}</p>
             <p className="mt-1.5 text-2xs text-muted">
-              {shop.product_count} {shop.product_count === 1 ? "product" : "products"}, {shop.follower_count}{" "}
-              {shop.follower_count === 1 ? "follower" : "followers"}
+              {t.lists.shopCounts(shop.product_count, shop.follower_count)}
             </p>
           </div>
         </article>

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/i18n/client";
 
 interface StatusPageProps {
   title: string;
@@ -7,6 +10,7 @@ interface StatusPageProps {
 }
 
 export default function StatusPage({ title, text, children }: StatusPageProps) {
+  const t = useT();
   return (
     <div className="flex-1 w-full min-h-[60vh] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white border border-line rounded-2xl p-8 text-center flex flex-col items-center gap-3">
@@ -18,7 +22,7 @@ export default function StatusPage({ title, text, children }: StatusPageProps) {
             href="/"
             className="px-5 py-2.5 bg-brand border border-brand text-white text-xs font-bold hover:bg-white hover:text-brand transition-colors rounded-lg"
           >
-            Go to home
+            {t.status.goHome}
           </Link>
         </div>
       </div>

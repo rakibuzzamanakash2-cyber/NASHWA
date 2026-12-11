@@ -6,6 +6,8 @@ import Photo from "@/components/Photo";
 import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
 import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
+import { useLang, useT } from "@/i18n/client";
+import { dateLocale } from "@/i18n/types";
 import Lightbox from "@/components/Lightbox";
 
 interface ShopResult {
@@ -60,6 +62,8 @@ export default function SearchResultsClient() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
+  const lang = useLang();
 
   const [activeTab, setActiveTab] = useState<"all" | "shops" | "products" | "events" | "communities">("all");
   // The search the shown results belong to. While it differs from the
@@ -83,18 +87,18 @@ export default function SearchResultsClient() {
         });
       })
       .catch(() => {
-        addToast("Failed to fetch search results", "error");
+        addToast(t.results.failed, "error");
       })
       .finally(() => {
         setLoadedQuery(query);
       });
-  }, [query, addToast]);
+  }, [query, addToast, t]);
 
   if (!query) {
     return (
       <div className="bg-white rounded-2xl border border-line p-12 text-center">
-        <p className="text-sm font-semibold text-[#1a1a1a]">Search Nashwa</p>
-        <p className="text-xs text-muted mt-1">Use the search bar above to find products, shops, events and universities.</p>
+        <p className="text-sm font-semibold text-[#1a1a1a]">{t.results.title}</p>
+        <p className="text-xs text-muted mt-1">{t.results.text}</p>
       </div>
     );
   }
@@ -120,9 +124,9 @@ export default function SearchResultsClient() {
       {/* Search Header */}
       <div>
         <h1 className="text-2xl md:text-3xl font-bold leading-tight wrap-break-word">
-          Results for &ldquo;{query}&rdquo;
+          {t.results.for(query)}
         </h1>
-        <p className="text-xs text-muted mt-1">{totalResults} {totalResults === 1 ? "result" : "results"}</p>
+        <p className="text-xs text-muted mt-1">{t.results.count(totalResults)}</p>
       </div>
 
       {/* Tabs */}
@@ -149,7 +153,7 @@ export default function SearchResultsClient() {
                   : "border-transparent text-muted hover:text-[#555]"
               }`}
             >
-              {tab === "communities" ? "universities" : tab} ({count})
+              {{ all: t.results.all, shops: t.results.shops, products: t.results.products, events: t.results.events, communities: t.results.universities }[tab]} ({count})
             </button>
           );
         })}
@@ -158,15 +162,15 @@ export default function SearchResultsClient() {
       {/* Results Container */}
       {totalResults === 0 ? (
         <div className="bg-white rounded-2xl border border-line p-12 text-center">
-          <p className="text-sm font-semibold text-[#1a1a1a]">No results found</p>
-          <p className="text-xs text-muted mt-1">Check the spelling or try a shorter word.</p>
+          <p className="text-sm font-semibold text-[#1a1a1a]">{t.results.none}</p>
+          <p className="text-xs text-muted mt-1">{t.results.noneText}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           {/* 1. SHOPS */}
           {(activeTab === "all" || activeTab === "shops") && data.shops.length > 0 && (
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">Shops</h2>
+              <h2 className="text-lg font-bold">{t.results.shops}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {data.shops.map((shop) => (
                   <div key={shop.shop_uid} className="bg-white border border-line p-4 rounded-2xl flex items-center gap-3 hover:border-brand/30 transition-all">
@@ -192,7 +196,7 @@ export default function SearchResultsClient() {
                           </svg>
                           {Number(shop.avg_rating) ? Number(shop.avg_rating).toFixed(1) : "New"}
                         </span>
-                        <span>{shop.follower_count} followers</span>
+                        <span>{t.lists.followers(shop.follower_count)}</span>
                       </div>
                     </div>
                   </div>
@@ -204,7 +208,7 @@ export default function SearchResultsClient() {
           {/* 2. PRODUCTS */}
           {(activeTab === "all" || activeTab === "products") && data.products.length > 0 && (
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">Products</h2>
+              <h2 className="text-lg font-bold">{t.results.products}</h2>
               <div className={PRODUCT_GRID}>
                 {data.products.map((product) => (
                   <ProductTile key={product.product_uid} product={product} />
@@ -216,7 +220,7 @@ export default function SearchResultsClient() {
           {/* 3. EVENTS */}
           {(activeTab === "all" || activeTab === "events") && data.events.length > 0 && (
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">Events</h2>
+              <h2 className="text-lg font-bold">{t.results.events}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {data.events.map((event) => (
                   <div key={event.event_uid} className="bg-white border border-line p-4 rounded-2xl flex gap-3 hover:border-brand/30 transition-all">
@@ -239,7 +243,7 @@ export default function SearchResultsClient() {
                         )}
                       </div>
                       <div className="mt-1 text-2xs text-brand font-semibold">
-                        Ends: {new Date(event.ends_at).toLocaleDateString()}
+                        {t.results.ends(new Date(event.ends_at).toLocaleDateString(dateLocale(lang)))}
                       </div>
                     </div>
                   </div>
@@ -251,7 +255,7 @@ export default function SearchResultsClient() {
           {/* 4. COMMUNITIES */}
           {(activeTab === "all" || activeTab === "communities") && data.communities.length > 0 && (
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">Universities</h2>
+              <h2 className="text-lg font-bold">{t.results.universities}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {data.communities.map((c) => (
                   <div key={c.university_uid} className="bg-white border border-line p-4 rounded-2xl flex items-center gap-3 hover:border-brand/30 transition-all">
@@ -283,7 +287,7 @@ export default function SearchResultsClient() {
       {lightboxSrc && (
         <Lightbox
           src={lightboxSrc}
-          alt="Search Result Preview"
+          alt={t.results.preview}
           onClose={() => setLightboxSrc(null)}
         />
       )}

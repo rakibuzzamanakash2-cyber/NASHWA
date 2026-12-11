@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/PageShell";
 import ProductCard from "../home/ProductCard";
 import type { FeedProduct } from "../home/HomeFeedClient";
+import { useT } from "@/i18n/client";
 
 interface Props {
   initialProducts: FeedProduct[];
@@ -19,6 +20,7 @@ export default function SavedPostsClient({
   initialFollowedShops,
   initialReactedProducts,
 }: Props) {
+  const t = useT();
   const [products] = useState<FeedProduct[]>(initialProducts);
   const [followedShops, setFollowedShops] = useState<Set<string>>(new Set(initialFollowedShops));
   const [reactedProducts, setReactedProducts] = useState<Set<string>>(new Set(initialReactedProducts));
@@ -29,9 +31,9 @@ export default function SavedPostsClient({
   return (
     <div className="flex flex-col gap-4 w-full">
       {products.length === 0 ? (
-        <EmptyState title="Nothing saved yet" text="Tap the bookmark on a product to keep it here.">
+        <EmptyState title={t.lists.nothingSaved} text={t.lists.nothingSavedText}>
           <Link href="/" className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark">
-            Find products
+            {t.lists.findProducts}
           </Link>
         </EmptyState>
       ) : (

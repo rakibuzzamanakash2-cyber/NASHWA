@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 import { UserPlus } from "@mynaui/icons-react";
 
 type FollowShopButtonProps = {
@@ -22,6 +23,7 @@ export default function FollowShopButton({
 }: FollowShopButtonProps) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [isPending, startTransition] = useTransition();
 
@@ -32,7 +34,7 @@ export default function FollowShopButton({
 
   const handleClick = () => {
     if (!canFollow) {
-      addToast("Please log in to follow shops.", "error");
+      addToast(t.follow.logIn, "error");
       router.push("/email");
       return;
     }
@@ -50,20 +52,20 @@ export default function FollowShopButton({
         const result = await response.json();
 
         if (!response.ok) {
-          addToast(result.error || "Failed to update follow status.", "error");
+          addToast(result.error || t.follow.failed, "error");
           return;
         }
 
         setIsFollowing(result.following);
         addToast(
           result.following
-            ? "You are now following this shop!"
-            : "You stopped following this shop.",
+            ? t.follow.now
+            : t.follow.stopped,
           "success"
         );
         router.refresh();
       } catch {
-        addToast("Network error. Please try again.", "error");
+        addToast(t.common.networkError, "error");
       }
     });
   };
@@ -76,7 +78,7 @@ export default function FollowShopButton({
       className={`text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-1.5 ${baseClass} ${className}`}
     >
       <UserPlus size={14} />
-      <span>{isPending ? "Updating..." : isFollowing ? "Following" : "Follow"}</span>
+      <span>{isPending ? t.follow.updating : isFollowing ? t.card.following : t.card.follow}</span>
     </button>
   );
 }

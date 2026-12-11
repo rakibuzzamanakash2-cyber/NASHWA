@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from "react";
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 
 interface LightboxProps {
   // Single image mode
@@ -25,6 +26,7 @@ export default function Lightbox({
   onClose,
   onNavigate,
 }: LightboxProps) {
+  const t = useT();
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -108,7 +110,7 @@ export default function Lightbox({
           alignItems: "center", justifyContent: "center",
           backdropFilter: "blur(8px)",
         }}
-        aria-label="Close"
+        aria-label={t.common.close}
       >
         ×
       </button>
@@ -125,7 +127,7 @@ export default function Lightbox({
             display: "flex", alignItems: "center", justifyContent: "center",
             backdropFilter: "blur(8px)",
           }}
-          aria-label="Previous"
+          aria-label={t.photos.previous}
         >
           ‹
         </button>
@@ -141,7 +143,7 @@ export default function Lightbox({
             display: "flex", alignItems: "center", justifyContent: "center",
             backdropFilter: "blur(8px)",
           }}
-          aria-label="Next"
+          aria-label={t.photos.next}
         >
           ›
         </button>
@@ -161,7 +163,7 @@ export default function Lightbox({
       >
         <Image
           src={images[current]}
-          alt={`Image ${current + 1}`}
+          alt={t.photos.image(current + 1)}
           width={1200}
           height={900}
           style={{
@@ -194,7 +196,7 @@ export default function Lightbox({
                 background: i === current ? "#fff" : "rgba(255,255,255,0.4)",
                 transition: "all 0.2s ease",
               }}
-              aria-label={`Go to image ${i + 1}`}
+              aria-label={t.photos.goTo(i + 1)}
             />
           ))}
         </div>

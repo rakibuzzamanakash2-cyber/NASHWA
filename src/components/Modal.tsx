@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "@mynaui/icons-react";
+import { useT } from "@/i18n/client";
 
 interface ModalProps {
   title: string;
@@ -16,6 +17,7 @@ const WIDTH = { sm: "md:max-w-md", md: "md:max-w-lg", lg: "md:max-w-3xl" };
 
 // A window over the page. On phones it opens from the bottom and uses the full width.
 export default function Modal({ title, text, onClose, children, footer, size = "md" }: ModalProps) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
 
@@ -55,7 +57,7 @@ export default function Modal({ title, text, onClose, children, footer, size = "
             <h2 className="text-lg font-bold leading-tight">{title}</h2>
             {text && <p className="text-sm text-muted">{text}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mt-1 -mr-2 p-2 cursor-pointer hover:text-brand">
+          <button type="button" onClick={onClose} aria-label={t.a11y.close} className="-mt-1 -mr-2 p-2 cursor-pointer hover:text-brand">
             <X size={22} />
           </button>
         </header>

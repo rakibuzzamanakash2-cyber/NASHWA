@@ -5,6 +5,7 @@ import FilterBar, { FilterState } from "./FilterBar";
 import { EmptyState } from "@/components/PageShell";
 import ProductCard from "./ProductCard";
 import SiteFooter from "@/components/SiteFooter";
+import { useT } from "@/i18n/client";
 
 export type FeedProduct = {
   product_uid: string;
@@ -56,6 +57,7 @@ export default function HomeFeedClient({
   initialReactedProducts,
   intro,
 }: Props) {
+  const t = useT();
   const [products, setProducts] = useState<FeedProduct[]>(initialProducts);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -143,8 +145,8 @@ export default function HomeFeedClient({
           </div>
         ) : products.length === 0 ? (
           <EmptyState
-            title={activeFilters?.tab === "following" ? "Nothing from shops you follow yet" : "No products found"}
-            text={activeFilters?.tab === "following" ? "Follow a shop and its products will show here." : "Change the filters, or check again later."}
+            title={activeFilters?.tab === "following" ? t.feed.emptyFollowingTitle : t.feed.emptyTitle}
+            text={activeFilters?.tab === "following" ? t.feed.emptyFollowingText : t.feed.emptyText}
           />
         ) : (
           <div className="flex flex-col gap-2.5">
@@ -187,7 +189,7 @@ export default function HomeFeedClient({
                 disabled={loadingMore}
                 className="bg-white border border-line rounded-xl py-3 text-xs font-bold text-brand hover:border-brand disabled:opacity-50 cursor-pointer"
               >
-                {loadingMore ? "Loading..." : "Show more products"}
+                {loadingMore ? t.common.loading : t.feed.showMore}
               </button>
             )}
           </div>

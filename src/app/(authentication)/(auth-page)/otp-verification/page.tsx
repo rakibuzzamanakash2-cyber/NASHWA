@@ -7,8 +7,10 @@ import Logo from "@/app/(nashwa)/navbar/Logo";
 import OTPForm from "./OTPForm";
 
 import React from "react";
+import { getT } from "@/i18n/server";
 
 const OTP = async () => {
+  const t = await getT();
   const cookieStore = await cookies();
   const token = cookieStore.get("auth-intent-token")?.value;
 
@@ -25,9 +27,9 @@ const OTP = async () => {
 
   let headerText;
   if (isVerifyAccount) {
-    headerText = "We emailed you a 6-digit code. Enter it to verify your account.";
+    headerText = t.auth.codeVerify;
   } else if (isPasswordReset) {
-    headerText = "We emailed you a 6-digit code. Enter it to reset your password.";
+    headerText = t.auth.codeReset;
   }
 
   return (
@@ -49,7 +51,7 @@ const OTP = async () => {
             href="/email"
             className="text-brand hover:underline w-fit"
           >
-            change
+            {t.auth.change}
           </Link>
         </div>
 

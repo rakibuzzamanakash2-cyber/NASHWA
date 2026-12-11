@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import google from "@/image/google.png";
 import { Mail } from "@mynaui/icons-react";
@@ -8,8 +7,11 @@ import { useToastStore } from "@/zustand/toastStore";
 import { emailCheck } from "@/app/(authentication)/lib/inputValidation";
 import { useActionState, useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useT } from "@/i18n/client";
+import TermsNote from "@/app/(authentication)/lib/TermsNote";
 
 const EmailForm = () => {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -20,15 +22,15 @@ const EmailForm = () => {
     if (!error) return;
 
     const errorMap: Record<string, string> = {
-      invalid_session: "Your session expired. Please try again.",
-      auth_failed: "Could not verify Google account. Please try again.",
+      invalid_session: t.auth.sessionExpired,
+      auth_failed: t.auth.googleFailed,
     };
 
-    const message = errorMap[error] || "An unexpected error occurred.";
+    const message = errorMap[error] || t.auth.unexpected;
     addToast(message, "error");
 
     router.replace(pathname);
-  }, [searchParams, addToast, router, pathname]);
+  }, [searchParams, addToast, router, pathname, t]);
 
   const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const email = (formData.get("email") as string).trim();
@@ -73,7 +75,7 @@ const EmailForm = () => {
       }
     } catch {
       return {
-        error: "Network error! Please try again",
+        error: t.common.networkError,
         values: safeValues,
       };
     }
@@ -106,29 +108,14 @@ const EmailForm = () => {
         <input
           type="email"
           name="email"
-          placeholder="Enter email"
+          placeholder={t.auth.enterEmail}
           defaultValue={state?.values?.email || ""}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
       </div>
 
-      <p className="text-xs text-muted text-center">
-        By continuing, you agree to Nashwa&apos;s
-        <Link
-          href="/terms-conditions"
-          className="text-brand hover:underline ml-0.75 mr-0.75"
-        >
-          Terms & Conditions
-        </Link>
-        and
-        <Link
-          href="/privacy-policy"
-          className="text-brand hover:underline ml-0.75"
-        >
-          Privacy Policy
-        </Link>
-      </p>
+      <TermsNote />
 
       <button
         type="submit"
@@ -136,11 +123,11 @@ const EmailForm = () => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Checking email..." : "Continue"}
+          {isPending ? t.auth.checkingEmail : t.auth.continue}
         </p>
       </button>
       <div className="text-xs flex justify-center items-center leading-none text-muted">
-        OR
+        {t.auth.or}
       </div>
 
       <button
@@ -154,7 +141,7 @@ const EmailForm = () => {
         className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted disabled:border-transparent cursor-pointer rounded-lg"
       >
         <Image src={google} alt="google-logo" className="w-5 h-5" />
-        <p className="leading-none">Continue with Google</p>
+        <p className="leading-none">{t.auth.google}</p>
       </button>
     </form>
   );

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "@mynaui/icons-react";
 import { PlainPhoto } from "@/components/Photo";
+import { useT } from "@/i18n/client";
 
 // One line in the quick results list
 interface QuickResult {
@@ -23,6 +24,7 @@ interface SearchResponse {
 }
 
 export default function SearchBar() {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<QuickResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -83,11 +85,11 @@ export default function SearchBar() {
   };
 
   const typeLabel: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    product:    { label: "Product",    color: "text-brand", bg: "bg-brand/10",    border: "border-brand/20" },
-    shop:       { label: "Shop",       color: "text-purple-600", bg: "bg-purple-50",       border: "border-purple-100" },
-    university: { label: "University", color: "text-cyan-600", bg: "bg-cyan-50",       border: "border-cyan-100" },
-    event:      { label: "Event",      color: "text-amber-600", bg: "bg-amber-50",      border: "border-amber-100" },
-    category:   { label: "Category",  color: "text-green-600", bg: "bg-green-50",      border: "border-green-100" },
+    product:    { label: t.search.product,    color: "text-brand", bg: "bg-brand/10",    border: "border-brand/20" },
+    shop:       { label: t.search.shop,       color: "text-purple-600", bg: "bg-purple-50",       border: "border-purple-100" },
+    university: { label: t.search.university, color: "text-cyan-600", bg: "bg-cyan-50",       border: "border-cyan-100" },
+    event:      { label: t.search.event,      color: "text-amber-600", bg: "bg-amber-50",      border: "border-amber-100" },
+    category:   { label: t.search.category,  color: "text-green-600", bg: "bg-green-50",      border: "border-green-100" },
   };
 
   return (
@@ -100,7 +102,7 @@ export default function SearchBar() {
           value={query}
           onChange={(e) => handleChange(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
-          placeholder="What are you looking for?"
+          placeholder={t.search.placeholder}
           required
         className="w-full px-2 py-1.5 outline-none placeholder:text-xs placeholder:text-[#787878] bg-transparent"
      />
@@ -111,6 +113,7 @@ export default function SearchBar() {
 
         <button
           type="submit"
+          aria-label={t.search.searchButton}
           className="p-1 rounded-full cursor-pointer text-brand hover:bg-brand hover:text-white transition-colors duration-300 flex items-center justify-center shrink-0"
         >
           <Search stroke={2} size={16} />
@@ -157,7 +160,7 @@ export default function SearchBar() {
             className="flex items-center gap-2 w-full px-3 py-2.5 bg-[#fdf0ef] border-t border-line text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-all cursor-pointer"
           >
             <Search size={14} />
-            <span>View all results for &ldquo;{query}&rdquo;</span>
+            <span>{t.search.viewAll(query)}</span>
           </button>
         </div>
       )}

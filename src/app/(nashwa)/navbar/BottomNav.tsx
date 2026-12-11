@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building, Calendar, Grid, Home, Store } from "@mynaui/icons-react";
+import { useT } from "@/i18n/client";
 
 const TABS = [
-  { href: "/", label: "Home", Icon: Home },
-  { href: "/shops", label: "Shops", Icon: Store },
-  { href: "/category", label: "Category", Icon: Grid },
-  { href: "/feasts-events", label: "Events", Icon: Calendar },
-  { href: "/university", label: "University", Icon: Building },
+  { href: "/", label: "home", Icon: Home },
+  { href: "/shops", label: "shops", Icon: Store },
+  { href: "/category", label: "category", Icon: Grid },
+  { href: "/feasts-events", label: "events", Icon: Calendar },
+  { href: "/university", label: "university", Icon: Building },
 ];
 
 // Page links for phones. Wider screens show them in the top bar instead.
 export default function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav className="md:hidden shrink-0 flex bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
@@ -30,7 +32,7 @@ export default function BottomNav() {
             }`}
           >
             <Icon size={20} stroke={1.5} />
-            {label}
+            {t.nav[label as "home"]}
           </Link>
         );
       })}

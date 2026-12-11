@@ -5,6 +5,8 @@ import { taka } from "@/lib/taka";
 import { useState } from "react";
 import { Filter } from "@mynaui/icons-react";
 import { CATEGORIES } from "@/lib/categories";
+import { useT } from "@/i18n/client";
+import { categoryName } from "@/i18n/category";
 
 export interface FilterState {
   tab: "explore" | "preorder" | "following";
@@ -32,6 +34,7 @@ function SearchableDropdown({
   options: { value: string; label: string }[];
   onChange: (val: string[]) => void;
 }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -72,7 +75,7 @@ function SearchableDropdown({
             <div className="p-2 border-b border-[#f4ecea]">
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t.filter.search}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full text-xs border border-line px-2.5 py-1.5 outline-none focus:border-brand bg-[#fafafa] rounded-lg text-[#1a1a1a]"
@@ -87,7 +90,7 @@ function SearchableDropdown({
                 }}
                 className="w-full text-left text-xs px-3 py-2 hover:bg-brand/5 hover:text-brand transition-colors font-semibold"
               >
-                Clear All
+                {t.filter.clearAll}
               </button>
               {filtered.map((opt) => {
                 const isSelected = value.includes(opt.value);
@@ -120,7 +123,7 @@ function SearchableDropdown({
                 );
               })}
               {filtered.length === 0 && (
-                <p className="text-2xs text-center text-muted py-3">No results found</p>
+                <p className="text-2xs text-center text-muted py-3">{t.filter.noResults}</p>
               )}
             </div>
           </div>
@@ -131,6 +134,7 @@ function SearchableDropdown({
 }
 
 export default function FilterBar({ onFilterChange, communities }: FilterBarProps) {
+  const t = useT();
   const [filters, setFilters] = useState<FilterState>({
     tab: "explore",
     minPrice: 0,
@@ -153,12 +157,12 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
     filters.maxPrice < 10000;
 
   const tabs: Array<{ id: FilterState["tab"]; label: string }> = [
-    { id: "explore", label: "Explore" },
-    { id: "preorder", label: "Pre-orders" },
-    { id: "following", label: "Following" },
+    { id: "explore", label: t.filter.explore },
+    { id: "preorder", label: t.filter.preorders },
+    { id: "following", label: t.filter.following },
   ];
 
-  const categoryOptions = CATEGORIES.map((cat) => ({ value: cat, label: cat }));
+  const categoryOptions = CATEGORIES.map((cat) => ({ value: cat, label: categoryName(t, cat) }));
   const universityOptions = communities.map((c) => ({
     value: c.university_uid,
     label: c.university_name,
@@ -169,16 +173,16 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
       {/* Tab Row */}
       <div className="px-2 py-1.5 flex justify-between items-center text-sm leading-none">
         <div className="flex gap-1 leading-none">
-          {tabs.map((t) => (
+          {tabs.map((tab) => (
             <button
-              key={t.id}
-              onClick={() => update({ tab: t.id })}
-              aria-pressed={filters.tab === t.id}
+              key={tab.id}
+              onClick={() => update({ tab: tab.id })}
+              aria-pressed={filters.tab === tab.id}
               className={`px-3 py-2 cursor-pointer transition-colors font-semibold ${
-                filters.tab === t.id ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
+                filters.tab === tab.id ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
               }`}
             >
-              {t.label}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -189,7 +193,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
               onClick={() => update({ minPrice: 0, maxPrice: 10000, category: [], communityId: [] })}
               className="text-brand bg-transparent font-semibold cursor-pointer hover:underline"
             >
-              Clear
+              {t.filter.clear}
             </button>
           )}
           <button
@@ -199,7 +203,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
             }`}
           >
             <Filter size={16} />
-            Filter
+            {t.filter.filter}
           </button>
         </div>
       </div>
@@ -210,8 +214,8 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
           {/* Custom Searchable Dropdowns (stacked vertically / column-wise) */}
           <div className="flex flex-col gap-4 w-full">
             <SearchableDropdown
-              label="Category"
-              placeholder="Select category"
+              label={t.filter.category}
+              placeholder={t.filter.selectCategory}
               value={filters.category}
               options={categoryOptions}
               onChange={(val) => update({ category: val })}
@@ -219,8 +223,8 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
 
             {communities.length > 0 && (
               <SearchableDropdown
-                label="University"
-                placeholder="Select university"
+                label={t.filter.university}
+                placeholder={t.filter.selectUniversity}
                 value={filters.communityId}
                 options={universityOptions}
                 onChange={(val) => update({ communityId: val })}
@@ -231,9 +235,9 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
           {/* Single Price Slider (Dual Thumbs) */}
           <div className="flex flex-col gap-1 w-full max-w-xl">
             <div className="flex justify-between items-center">
-              <span className="text-2xs font-bold text-muted">Price</span>
+              <span className="text-2xs font-bold text-muted">{t.filter.price}</span>
               <span className="text-xs font-semibold text-brand bg-brand/5 px-2 py-0.5 border border-brand/10 rounded-lg">
-                {taka(filters.minPrice)} to {taka(filters.maxPrice)}{filters.maxPrice >= 10000 && "+"}
+                {t.filter.priceRange(taka(filters.minPrice), taka(filters.maxPrice))}{filters.maxPrice >= 10000 && "+"}
               </span>
             </div>
 
@@ -290,7 +294,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
                   key={`cat-${cat}`}
                   className="inline-flex items-center gap-1 bg-brand/5 border border-brand/20 text-brand text-2xs font-semibold px-2.5 py-1 rounded-lg"
                 >
-                  <span>{cat}</span>
+                  <span>{categoryName(t, cat)}</span>
                   <button
                     type="button"
                     onClick={() => update({ category: filters.category.filter(c => c !== cat) })}

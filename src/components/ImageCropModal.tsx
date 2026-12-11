@@ -8,6 +8,7 @@ import { Redo } from "@mynaui/icons-react";
 import Modal from "@/components/Modal";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 interface ImageCropModalProps {
   src: string;
@@ -48,6 +49,7 @@ async function cropPhoto(src: string, area: Area, rotation: number, aspect: numb
 
 export default function ImageCropModal({ src, title, aspect = 1, round = false, onCropped, onClose }: ImageCropModalProps) {
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -62,7 +64,7 @@ export default function ImageCropModal({ src, title, aspect = 1, round = false, 
       onCropped(photo);
       onClose();
     } catch (err) {
-      addToast(err instanceof Error ? err.message : "Couldn't crop the photo.", "error");
+      addToast(err instanceof Error ? t.photos.cropFailed : t.photos.cropFailed, "error");
       setWorking(false);
     }
   };
@@ -74,8 +76,8 @@ export default function ImageCropModal({ src, title, aspect = 1, round = false, 
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
-          <button type="button" onClick={handleDone} disabled={working || !area} className={btnPrimary}>{working ? "Cropping..." : "Use photo"}</button>
+          <button type="button" onClick={onClose} className={btnPlain}>{t.common.cancel}</button>
+          <button type="button" onClick={handleDone} disabled={working || !area} className={btnPrimary}>{working ? t.photos.cropping : t.photos.use}</button>
         </>
       }
     >
@@ -96,11 +98,11 @@ export default function ImageCropModal({ src, title, aspect = 1, round = false, 
         </div>
         <div className="flex items-center gap-4">
           <label className="flex flex-1 items-center gap-3 text-sm font-semibold">
-            Zoom
+            {t.photos.zoom}
             <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-brand" />
           </label>
           <button type="button" onClick={() => setRotation((rotation + 90) % 360)} className={btnPlain}>
-            <Redo size={17} /> Turn
+            <Redo size={17} /> {t.photos.turn}
           </button>
         </div>
       </div>

@@ -5,6 +5,9 @@ import type { ComponentProps } from "react";
 
 import { taka } from "@/lib/taka";
 import { useState, useEffect } from "react";
+import { useLang, useT } from "@/i18n/client";
+import { categoryName } from "@/i18n/category";
+import { dateLocale } from "@/i18n/types";
 import Photo from "@/components/Photo";
 import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
@@ -103,6 +106,8 @@ export default function ProductDetailsClient({
 }: ProductDetailsClientProps) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
+  const lang = useLang();
   const [activeImg, setActiveImg] = useState(0);
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [isSaved, setIsSaved] = useState(false);
@@ -252,7 +257,7 @@ export default function ProductDetailsClient({
 
   const handleLike = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to like products", "error");
+      addToast(t.product.signInLike, "error");
       return;
     }
     const prevCount = likeCount;
@@ -277,7 +282,7 @@ export default function ProductDetailsClient({
 
   const handleSave = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to save products", "error");
+      addToast(t.product.signInSave, "error");
       return;
     }
     setIsSaved((v) => !v);
@@ -287,7 +292,7 @@ export default function ProductDetailsClient({
         headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       });
       if (!res.ok) throw new Error("Save failed");
-      addToast(isSaved ? "Removed from saved" : "Saved", "success");
+      addToast(isSaved ? t.card.unsaved : t.card.saved, "success");
       window.dispatchEvent(new Event("saved-posts:updated"));
     } catch {
       setIsSaved((v) => !v);
@@ -297,13 +302,13 @@ export default function ProductDetailsClient({
   const handleShare = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url).then(() => {
-      addToast("Link copied", "success");
+      addToast(t.card.linkCopied, "success");
     });
   };
 
   const handleFollow = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to follow shops", "error");
+      addToast(t.card.signInFollow, "error");
       return;
     }
     setIsFollowing((v) => !v);
@@ -314,7 +319,7 @@ export default function ProductDetailsClient({
       });
       if (!res.ok) throw new Error("Follow failed");
     } catch {
-      addToast("Could not update. Try again.", "error");
+      addToast(t.card.updateFailed, "error");
       setIsFollowing((v) => !v);
     }
   };
@@ -324,7 +329,7 @@ export default function ProductDetailsClient({
     if (submittingOrder) return;
 
     if (!customerName || !customerPhone || !customerEmail || !deliveryAddress) {
-      addToast("Please fill in all required shipping details", "error");
+      addToast(t.product.fillDetails, "error");
       return;
     }
 
@@ -363,14 +368,14 @@ export default function ProductDetailsClient({
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Order placed. The shop will confirm it soon.", "success");
+        addToast(t.product.orderPlaced, "success");
         setIsPurchaseModalOpen(false);
         router.push("/profile?tab=orders");
       } else {
-        addToast(data.error || "Failed to place order request.", "error");
+        addToast(data.error || t.product.orderFailed, "error");
       }
     } catch {
-      addToast("Network error. Failed to place order.", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setSubmittingOrder(false);
     }
@@ -382,29 +387,29 @@ export default function ProductDetailsClient({
   const rating = Number(product.avg_rating) || 0;
   const charges = { on_campus: getDeliveryCharge(product, "on_campus"), standard: getDeliveryCharge(product, "standard") };
   const specs = [
-    ...(product.category ? [{ name: "Category", value: product.category }] : []),
+    ...(product.category ? [{ name: t.product.category, value: categoryName(t, product.category) }] : []),
     ...parsedProductDetails.filter((detail) => detail?.name && detail?.value),
   ];
 
   const buyButton = (look: string) =>
     isOwner ? (
-      <Link href="/shop/dashboard?tab=posts" className={`${btnPlain} ${look}`}>Edit in your shop</Link>
+      <Link href="/shop/dashboard?tab=posts" className={`${btnPlain} ${look}`}>{t.product.editInShop}</Link>
     ) : currentUserId ? (
-      <button type="button" onClick={() => setIsPurchaseModalOpen(true)} className={`${btnPrimary} ${look}`}>Buy now</button>
+      <button type="button" onClick={() => setIsPurchaseModalOpen(true)} className={`${btnPrimary} ${look}`}>{t.product.buyNow}</button>
     ) : (
-      <Link href="/email" className={`${btnPrimary} ${look}`}>Sign in to buy</Link>
+      <Link href="/email" className={`${btnPrimary} ${look}`}>{t.product.signInToBuy}</Link>
     );
 
   const iconAction = "inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold leading-none cursor-pointer hover:text-brand transition-colors";
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-        <Link href="/" className="hover:text-brand">Home</Link>
+      <nav aria-label={t.a11y.breadcrumb} className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+        <Link href="/" className="hover:text-brand">{t.product.breadcrumbHome}</Link>
         {product.category && (
           <>
             <span aria-hidden="true">/</span>
-            <Link href={`/category?name=${encodeURIComponent(product.category)}`} className="truncate hover:text-brand">{product.category}</Link>
+            <Link href={`/category?name=${encodeURIComponent(product.category)}`} className="truncate hover:text-brand">{categoryName(t, product.category)}</Link>
           </>
         )}
       </nav>
@@ -415,13 +420,13 @@ export default function ProductDetailsClient({
           <button
             type="button"
             disabled={!images[activeImg]}
-            aria-label="View photo in full size"
+            aria-label={t.product.viewFull}
             onClick={() => setLightboxSrc(images[activeImg])}
             className="relative block aspect-square w-full overflow-hidden bg-[#eeecea] enabled:cursor-zoom-in"
           >
             <ProductPhoto src={images[activeImg]} alt={product.title} priority sizes="(max-width: 768px) 100vw, 480px" iconSize={48} />
             {product.product_type === "preorder" && (
-              <span className="absolute top-3 left-3 rounded-full bg-amber-100 px-3 py-1.5 text-sm font-semibold leading-none text-amber-800">Pre-order</span>
+              <span className="absolute top-3 left-3 rounded-full bg-amber-100 px-3 py-1.5 text-sm font-semibold leading-none text-amber-800">{t.card.preorder}</span>
             )}
           </button>
           {images.length > 1 && (
@@ -430,12 +435,12 @@ export default function ProductDetailsClient({
                 <button
                   key={img}
                   type="button"
-                  aria-label={`Photo ${index + 1}`}
+                  aria-label={t.product.photo(index + 1)}
                   aria-pressed={activeImg === index}
                   onClick={() => setActiveImg(index)}
                   className={`relative h-16 w-16 shrink-0 overflow-hidden border-2 cursor-pointer ${activeImg === index ? "border-brand" : "border-transparent hover:border-line"}`}
                 >
-                  <ProductPhoto src={img} alt={`Photo ${index + 1}`} sizes="64px" iconSize={20} />
+                  <ProductPhoto src={img} alt={t.product.photo(index + 1)} sizes="64px" iconSize={20} />
                 </button>
               ))}
             </div>
@@ -449,7 +454,7 @@ export default function ProductDetailsClient({
             <p className="mt-1.5 flex flex-wrap items-center gap-x-4 text-sm text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Star size={15} fill={rating ? "currentColor" : "none"} className="text-amber-500" />
-                {rating && loadingReviews ? rating.toFixed(1) : rating ? `${rating.toFixed(1)} from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}` : "No reviews yet"}
+                {rating && loadingReviews ? rating.toFixed(1) : rating ? t.product.ratingFrom(rating.toFixed(1), reviews.length) : t.product.noReviewsYet}
               </span>
               {product.sold_count > 0 && <span>{product.sold_count} sold</span>}
             </p>
@@ -460,7 +465,7 @@ export default function ProductDetailsClient({
             {discount > 0 && originalPrice && (
               <>
                 <span className="text-lg text-muted line-through">{taka(originalPrice)}</span>
-                <span className="text-base font-semibold text-emerald-700">{discount.toFixed(0)}% off</span>
+                <span className="text-base font-semibold text-emerald-700">{t.product.percentOff(discount.toFixed(0))}</span>
               </>
             )}
           </p>
@@ -490,25 +495,25 @@ export default function ProductDetailsClient({
           <div className="hidden md:block">{buyButton("w-full py-3.5 text-base")}</div>
 
           <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-4 text-sm">
-            <dt className="text-muted">Delivery on campus</dt>
-            <dd className="text-right font-semibold">{charges.on_campus ? taka(charges.on_campus) : "Free"}</dd>
-            <dt className="text-muted">Home delivery</dt>
-            <dd className="text-right font-semibold">{charges.standard ? taka(charges.standard) : "Free"}</dd>
-            <dt className="text-muted">Payment</dt>
-            <dd className="text-right font-semibold">Cash on delivery</dd>
+            <dt className="text-muted">{t.product.deliveryOnCampus}</dt>
+            <dd className="text-right font-semibold">{charges.on_campus ? taka(charges.on_campus) : t.product.free}</dd>
+            <dt className="text-muted">{t.product.homeDelivery}</dt>
+            <dd className="text-right font-semibold">{charges.standard ? taka(charges.standard) : t.product.free}</dd>
+            <dt className="text-muted">{t.product.payment}</dt>
+            <dd className="text-right font-semibold">{t.product.cod}</dd>
           </dl>
 
           <div className="-mx-3 flex flex-wrap border-t border-line pt-2">
             <button type="button" onClick={handleLike} disabled={loadingLikes} aria-pressed={hasLiked} className={iconAction}>
               <Heart size={19} fill={hasLiked ? "currentColor" : "none"} className={hasLiked ? "text-brand" : ""} />
-              {likeCount} {likeCount === 1 ? "like" : "likes"}
+              {t.product.likes(likeCount)}
             </button>
             <button type="button" onClick={handleSave} aria-pressed={isSaved} className={iconAction}>
               <Bookmark size={19} fill={isSaved ? "currentColor" : "none"} className={isSaved ? "text-brand" : ""} />
-              {isSaved ? "Saved" : "Save"}
+              {isSaved ? t.card.savedBtn : t.card.saveBtn}
             </button>
             <button type="button" onClick={handleShare} className={iconAction}>
-              <Share size={19} /> Share
+              <Share size={19} /> {t.card.share}
             </button>
           </div>
         </div>
@@ -518,7 +523,7 @@ export default function ProductDetailsClient({
         <div className="flex min-w-0 flex-col gap-4 md:gap-6">
           {(product.description || specs.length > 0) && (
             <section className="card flex flex-col gap-4 p-4 md:p-6">
-              <h2 className="text-lg font-bold leading-tight">About this product</h2>
+              <h2 className="text-lg font-bold leading-tight">{t.product.about}</h2>
               {product.description && <p className="max-w-prose whitespace-pre-wrap text-sm wrap-break-word">{product.description}</p>}
               {specs.length > 0 && (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 text-sm">
@@ -534,11 +539,11 @@ export default function ProductDetailsClient({
           )}
 
           <section className="card flex flex-col gap-4 p-4 md:p-6">
-            <h2 className="text-lg font-bold leading-tight">Reviews</h2>
+            <h2 className="text-lg font-bold leading-tight">{t.product.reviews}</h2>
             {loadingReviews ? (
               <div className="skeleton h-16" />
             ) : reviews.length === 0 ? (
-              <p className="text-sm text-muted">No reviews yet. People who buy this can leave one after delivery.</p>
+              <p className="text-sm text-muted">{t.product.noReviewsText}</p>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-line pb-4">
@@ -571,7 +576,7 @@ export default function ProductDetailsClient({
                         <p className="font-semibold leading-tight">{review.username}</p>
                         <p className="flex items-center gap-2 text-xs text-muted">
                           <Stars rating={review.rating} />
-                          {new Date(review.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                          {new Date(review.created_at).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric" })}
                         </p>
                         {review.review_text && <p className="mt-1 whitespace-pre-wrap wrap-break-word">{review.review_text}</p>}
                       </div>
@@ -583,7 +588,7 @@ export default function ProductDetailsClient({
           </section>
 
           <section className="card flex flex-col gap-4 p-4 md:p-6">
-            <h2 className="text-lg font-bold leading-tight">Questions and comments</h2>
+            <h2 className="text-lg font-bold leading-tight">{t.product.questions}</h2>
             <ProductCommentThread
               productUid={product.product_uid}
               shopUid={product.shop_uid}
@@ -606,7 +611,7 @@ export default function ProductDetailsClient({
           </Link>
           {!isOwner && (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={handleFollow} aria-pressed={isFollowing} className={btnPlain}>{isFollowing ? "Following" : "Follow"}</button>
+              <button type="button" onClick={handleFollow} aria-pressed={isFollowing} className={btnPlain}>{isFollowing ? t.card.following : t.card.follow}</button>
               <ContactSellerWidget
                 shopUid={product.shop_uid}
                 shopName={product.shop_name}
@@ -622,8 +627,8 @@ export default function ProductDetailsClient({
       {moreProducts.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-bold leading-tight">More from {product.shop_name}</h2>
-            <Link href={`/shop/${product.shop_uid}`} className="shrink-0 text-sm text-brand hover:underline">See all</Link>
+            <h2 className="text-lg font-bold leading-tight">{t.product.moreFrom(product.shop_name)}</h2>
+            <Link href={`/shop/${product.shop_uid}`} className="shrink-0 text-sm text-brand hover:underline">{t.panel.seeAll}</Link>
           </div>
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
             {moreProducts.map((item) => <ProductTile key={item.product_uid} product={{ ...item, shop_name: product.shop_name }} />)}

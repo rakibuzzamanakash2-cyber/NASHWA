@@ -4,6 +4,8 @@
 import { taka } from "@/lib/taka";
 import { useState, useEffect } from "react";
 import Photo from "@/components/Photo";
+import { useT } from "@/i18n/client";
+import { categoryName } from "@/i18n/category";
 import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
@@ -45,6 +47,7 @@ export default function ProductCard({
   onReactChange,
   hideFollowButton = false,
 }: Props) {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [showComments, setShowComments] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -81,7 +84,7 @@ export default function ProductCard({
 
   const handleReact = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to like posts", "error");
+      addToast(t.card.signInLike, "error");
       return;
     }
     const prev = hasReacted;
@@ -107,7 +110,7 @@ export default function ProductCard({
 
   const handleSave = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to save posts", "error");
+      addToast(t.card.signInSave, "error");
       return;
     }
     const prev = isSaved;
@@ -118,10 +121,10 @@ export default function ProductCard({
         headers: { "X-Requested-With": "XMLHttpRequest" },
       });
       if (!res.ok) throw new Error("Save failed");
-      addToast(!prev ? "Saved!" : "Removed from saved", "success");
+      addToast(!prev ? t.card.saved : t.card.unsaved, "success");
       window.dispatchEvent(new Event("saved-posts:updated"));
     } catch {
-      addToast("Could not save. Try again.", "error");
+      addToast(t.card.saveFailed, "error");
       onSaveChange(product.product_uid, prev);
     }
   };
@@ -130,7 +133,7 @@ export default function ProductCard({
     const url = `${window.location.origin}/product/${product.product_uid}`;
     navigator.clipboard
       .writeText(url)
-      .then(() => addToast("Link copied!", "success"))
+      .then(() => addToast(t.card.linkCopied, "success"))
       .catch(() => {});
     fetch(`/api/products/${product.product_uid}/share`, {
       method: "POST",
@@ -140,7 +143,7 @@ export default function ProductCard({
 
   const handleFollow = async () => {
     if (!currentUserId) {
-      addToast("Please sign in to follow shops", "error");
+      addToast(t.card.signInFollow, "error");
       return;
     }
     const prev = isFollowing;
@@ -152,11 +155,11 @@ export default function ProductCard({
       });
       if (!res.ok) throw new Error("Follow failed");
       addToast(
-        !prev ? `Following ${product.shop_name}` : `Unfollowed ${product.shop_name}`,
+        !prev ? t.card.nowFollowing(product.shop_name) : t.card.unfollowed(product.shop_name),
         "success"
       );
     } catch {
-      addToast("Could not update. Try again.", "error");
+      addToast(t.card.updateFailed, "error");
       onFollowChange(product.shop_uid, prev);
     }
   };
@@ -177,15 +180,15 @@ export default function ProductCard({
         }),
       });
       if (r.ok) {
-        addToast("Report sent. Thank you!", "success");
+        addToast(t.card.reportSent, "success");
         setShowReport(false);
         setReportText("");
       } else {
         const d = await r.json();
-        addToast(d.message || "Failed to report", "error");
+        addToast(d.message || t.card.reportFailed, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.common.networkError, "error");
     } finally {
       setReportLoading(false);
     }
@@ -233,13 +236,13 @@ export default function ProductCard({
               }`}
             >
               <UserPlus size={14} />
-              {isFollowing ? "Following" : "Follow"}
+              {isFollowing ? t.card.following : t.card.follow}
             </button>
           )}
           <button
             onClick={() => setShowReport(true)}
-            aria-label="Report this product"
-            title="Report this product"
+            aria-label={t.card.report}
+            title={t.card.report}
             className="flex justify-center items-center gap-1 p-1.5 leading-none rounded-full border border-line text-muted hover:border-brand hover:text-brand transition cursor-pointer"
           >
             <DotsVertical size={18} stroke={2.5} />
@@ -262,7 +265,7 @@ export default function ProductCard({
             onClick={() => setShowMore(!showMore)}
             className="text-2xs font-bold text-brand hover:underline mt-1 cursor-pointer"
           >
-            {showMore ? "See less" : "See more"}
+            {showMore ? t.card.seeLess : t.card.seeMore}
           </button>
         )}
       </div>
@@ -275,12 +278,12 @@ export default function ProductCard({
             <div className="w-full h-56 sm:h-44 bg-[#eeecea] rounded-lg overflow-hidden relative">
               {isPreorder && (
                 <span className="absolute top-2 left-2 z-10 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-2xs font-semibold leading-none">
-                  Pre-order
+                  {t.card.preorder}
                 </span>
               )}
               {images.length > 1 && (
                 <span className="absolute bottom-2 right-2 z-10 px-2 py-1 rounded-full bg-black/60 text-white text-2xs font-semibold leading-none">
-                  {images.length} photos
+                  {t.card.photos(images.length)}
                 </span>
               )}
               <ProductPhoto
@@ -305,7 +308,7 @@ export default function ProductCard({
                 <>
                   <span className="text-sm text-muted line-through">{taka(originalPrice)}</span>
                   <span className="text-sm font-semibold text-emerald-700">
-                    {Number(product.discount_percent).toFixed(0)}% off
+                    {t.card.off(Number(product.discount_percent).toFixed(0))}
                   </span>
                 </>
               )}
@@ -313,10 +316,10 @@ export default function ProductCard({
             <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
               <span className="inline-flex items-center gap-1">
                 <Star size={13} fill={Number(product.avg_rating) ? "#b3504a" : "none"} className="text-brand" />
-                {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "No reviews"}
+                {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : t.common.noReviews}
               </span>
-              {product.sold_count > 0 && <span>{product.sold_count} sold</span>}
-              {product.category && <span>{product.category}</span>}
+              {product.sold_count > 0 && <span>{t.card.sold(product.sold_count)}</span>}
+              {product.category && <span>{categoryName(t, product.category)}</span>}
             </p>
           </div>
         </div>
@@ -329,7 +332,7 @@ export default function ProductCard({
           className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             hasReacted ? "text-brand" : ""
           }`}
-          aria-label={hasReacted ? "Unlike" : "Like"}
+          aria-label={hasReacted ? t.card.unlike : t.card.like}
           aria-pressed={hasReacted}
         >
           <Heart size={19} fill={hasReacted ? "#b3504a" : "none"} />
@@ -340,7 +343,7 @@ export default function ProductCard({
           className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             showComments ? "text-brand" : ""
           }`}
-          aria-label="Comments"
+          aria-label={t.card.comments}
           aria-expanded={showComments}
         >
           <Message size={19} />
@@ -349,8 +352,8 @@ export default function ProductCard({
         <button
           onClick={handleShare}
           className="ml-auto flex items-center rounded-lg p-2 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer"
-          title="Share"
-          aria-label="Share"
+          title={t.card.share}
+          aria-label={t.card.share}
         >
           <Share size={19} />
         </button>
@@ -359,8 +362,8 @@ export default function ProductCard({
           className={`flex items-center rounded-lg p-2 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             isSaved ? "text-brand" : ""
           }`}
-          title={isSaved ? "Saved" : "Save"}
-          aria-label={isSaved ? "Saved" : "Save"}
+          title={isSaved ? t.card.savedBtn : t.card.saveBtn}
+          aria-label={isSaved ? t.card.savedBtn : t.card.saveBtn}
           aria-pressed={isSaved}
         >
           <Bookmark size={19} fill={isSaved ? "#b3504a" : "none"} />
@@ -388,7 +391,7 @@ export default function ProductCard({
         >
           <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden flex flex-col">
             <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#1a1a1a]">Report this product</h3>
+              <h3 className="text-sm font-bold text-[#1a1a1a]">{t.card.report}</h3>
               <button
                 onClick={() => setShowReport(false)}
                 className="text-xl text-muted hover:text-gray-600 cursor-pointer outline-none"
@@ -397,8 +400,8 @@ export default function ProductCard({
               </button>
             </div>
             <div className="p-5 flex flex-col gap-3">
-              <p className="text-xs text-muted">What is wrong with it?</p>
-              {["Spam or misleading", "Inappropriate content", "Fake product", "Counterfeit goods", "Other"].map((reason) => (
+              <p className="text-xs text-muted">{t.card.reportQuestion}</p>
+              {[t.card.reasonSpam, t.card.reasonInappropriate, t.card.reasonFake, t.card.reasonCounterfeit, t.categories.Other].map((reason) => (
                 <button
                   key={reason}
                   onClick={() => setReportText(reason)}
@@ -414,7 +417,7 @@ export default function ProductCard({
               <textarea
                 value={reportText}
                 onChange={(e) => setReportText(e.target.value)}
-                placeholder="Describe the issue..."
+                placeholder={t.card.describe}
                 rows={3}
                 className="w-full px-3 py-2 text-xs border border-line rounded focus:border-brand outline-none resize-none bg-white text-[#1a1a1a]"
               />
@@ -423,14 +426,14 @@ export default function ProductCard({
                   onClick={() => setShowReport(false)}
                   className="px-3 py-1.5 text-xs font-semibold text-gray-600 border border-line rounded hover:bg-gray-50 cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   onClick={handleReport}
                   disabled={!reportText.trim() || reportLoading}
                   className="px-3 py-1.5 text-xs font-semibold text-white bg-brand rounded hover:bg-brand-dark transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {reportLoading ? "Sending..." : "Send report"}
+                  {reportLoading ? t.common.loading : t.card.sendReport}
                 </button>
               </div>
             </div>

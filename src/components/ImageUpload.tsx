@@ -5,6 +5,7 @@ import { Image as ImageIcon } from "@mynaui/icons-react";
 import ImageCropModal from "@/components/ImageCropModal";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 interface ImageUploadProps {
   label: string;
@@ -18,6 +19,7 @@ interface ImageUploadProps {
 // Choose a photo, crop it, and it uploads by itself.
 export default function ImageUpload({ label, folder, value, onUploaded, aspect = 1, round = false }: ImageUploadProps) {
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -25,7 +27,7 @@ export default function ImageUpload({ label, folder, value, onUploaded, aspect =
   const choose = (file?: File) => {
     if (inputRef.current) inputRef.current.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) return addToast("Choose an image file.", "error");
+    if (!file.type.startsWith("image/")) return addToast(t.photos.chooseImage, "error");
     const reader = new FileReader();
     reader.onload = () => setCropSrc(reader.result as string);
     reader.readAsDataURL(file);
@@ -36,7 +38,7 @@ export default function ImageUpload({ label, folder, value, onUploaded, aspect =
     try {
       onUploaded(await uploadImageToCloudinary(photo, folder));
     } catch (err) {
-      addToast(err instanceof Error ? err.message : "The photo was not uploaded. Try again.", "error");
+      addToast(err instanceof Error ? err.message : t.photos.notUploaded, "error");
     } finally {
       setUploading(false);
     }
@@ -63,20 +65,20 @@ export default function ImageUpload({ label, folder, value, onUploaded, aspect =
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={value} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <span className="absolute bottom-2 rounded-lg bg-white px-3 py-1.5 leading-none text-[#1a1a1a]">Change</span>
+            <span className="absolute bottom-2 rounded-lg bg-white px-3 py-1.5 leading-none text-[#1a1a1a]">{t.photos.changeShort}</span>
           </>
         ) : (
           <>
             <ImageIcon size={24} stroke={1.5} />
-            Add photo
+            {t.photos.add}
           </>
         )}
         {uploading && (
-          <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-[#1a1a1a]" role="status">Uploading...</span>
+          <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-[#1a1a1a]" role="status">{t.photos.uploading}</span>
         )}
       </button>
       <input ref={inputRef} type="file" accept="image/*" aria-label={label} className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
-      {cropSrc && <ImageCropModal src={cropSrc} aspect={aspect} round={round} title="Crop photo" onClose={() => setCropSrc(null)} onCropped={upload} />}
+      {cropSrc && <ImageCropModal src={cropSrc} aspect={aspect} round={round} title={t.photos.crop} onClose={() => setCropSrc(null)} onCropped={upload} />}
     </div>
   );
 }

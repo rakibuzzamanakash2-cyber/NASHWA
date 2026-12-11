@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Store } from "@mynaui/icons-react";
 import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
+import { useT } from "@/i18n/client";
 
 interface ShopListItemProps {
   shop: {
@@ -17,12 +18,13 @@ interface ShopListItemProps {
 const ShopListItem = ({ shop }: ShopListItemProps) => {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
+  const t = useT();
   const { user, setActiveShop } = useAuthStore();
   const [, startTransition] = useTransition();
 
   const handleShopClick = () => {
     if (shop.status === "pending") {
-      addToast("Your shop is currently pending admin approval.", "error");
+      addToast(t.profile.shopPending, "error");
       return;
     }
 
@@ -45,10 +47,10 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
           setActiveShop(selectedShop);
           router.push(result.redirect);
         } else {
-          addToast(result.message || "Failed to switch shop", "error");
+          addToast(result.message || t.profile.switchFailed, "error");
         }
       } catch {
-        addToast("Network error! Please try again.", "error");
+        addToast(t.common.networkError, "error");
       }
     });
   };
@@ -64,7 +66,7 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
           <p className="leading-none text-sm">
             {shop.shop_name}
           </p>
-          <p className="text-amber-600">Pending Approval</p>
+          <p className="text-amber-600">{t.profile.pendingApproval}</p>
         </div>
       </button>
     );
@@ -80,7 +82,7 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
           <p className="leading-none text-sm">
             {shop.shop_name}
           </p>
-          <p className="text-emerald-600">Approved</p>
+          <p className="text-emerald-600">{t.profile.approved}</p>
         </div>
       </button>
     );
