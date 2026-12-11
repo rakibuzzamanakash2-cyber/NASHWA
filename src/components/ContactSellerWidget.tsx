@@ -55,7 +55,7 @@ export default function ContactSellerWidget({ shopUid, shopName, shopOwnerUid, s
               <X size={22} />
             </button>
           </header>
-          <Conversation shopUid={shopUid} customerUid={currentUser.uid} asShop={false} emptyText={`Ask ${shopName} about a product, a price or delivery.`} />
+          <Conversation shopUid={shopUid} customerUid={currentUser.uid} asShop={false} shopName={shopName} emptyText={`Ask ${shopName} about a product, a price or delivery.`} />
         </div>
       )}
     </>

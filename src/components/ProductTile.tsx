@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Image as ImageIcon } from "@mynaui/icons-react";
+import ProductPhoto from "@/components/ProductPhoto";
 import { taka } from "@/lib/taka";
 
 interface ProductTileProps {
@@ -17,13 +16,7 @@ export default function ProductTile({ product }: ProductTileProps) {
   return (
     <Link href={`/product/${product.product_uid}`} className="card group overflow-hidden flex flex-col hover:border-brand transition-colors">
       <div className="relative aspect-square bg-[#eeecea]">
-        {product.image_url ? (
-          <Image src={product.image_url} alt={product.title} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
-        ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-[#b9b4b0]">
-            <ImageIcon size={32} stroke={1.25} aria-label="No photo" />
-          </span>
-        )}
+        <ProductPhoto src={product.image_url} alt={product.title} sizes="(max-width: 768px) 50vw, 25vw" />
       </div>
       <div className="px-3 py-2.5 flex flex-col">
         <p className="text-base font-bold leading-tight">{taka(product.price)}</p>

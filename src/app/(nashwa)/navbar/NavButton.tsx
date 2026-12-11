@@ -64,6 +64,15 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
   const { userUnreadCount, setUserUnreadCount, unreadMessagesCount, setUnreadMessagesCount } = useNotificationStore();
   const [isNewNotif, setIsNewNotif] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
+  // If the profile photo can't be loaded, show the first letter instead
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photoRef = useRef<HTMLImageElement>(null);
+
+  // The photo can fail before the page is ready, so check it once here too
+  useEffect(() => {
+    const img = photoRef.current;
+    if (img?.complete && img.naturalWidth === 0) setPhotoFailed(true);
+  }, [currentUser?.profile_photo_url]);
   const dropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -185,10 +194,12 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
             onClick={() => setDropOpen(!dropOpen)}
             className={ITEM}
           >
-            {currentUser.profile_photo_url ? (
+            {currentUser.profile_photo_url && !photoFailed ? (
               <img
                 src={currentUser.profile_photo_url}
                 alt={currentUser.username}
+                ref={photoRef}
+                onError={() => setPhotoFailed(true)}
                 className="w-5.5 h-5.5 rounded-full object-cover border border-line"
               />
             ) : (
