@@ -30,7 +30,13 @@ export type SalesSummary = {
   previous: { sales: number; orders: number };
 };
 
-export type TopProduct = { productUid: string | null; title: string; quantity: number; sales: number };
+export type TopProduct = {
+  productUid: string | null;
+  title: string;
+  quantity: number;
+  sales: number;
+  shopName?: string; // only in the site-wide report
+};
 
 export type SalesReport = {
   range: ReportRange;
@@ -38,6 +44,23 @@ export type SalesReport = {
   summary: SalesSummary;
   topProducts: TopProduct[];
 };
+
+// What only the admin's whole-site report has
+export type PlatformExtras = {
+  shops: { shopUid: string; shopName: string; blocked: boolean; sales: number; orders: number; fee: number; owes: number }[];
+  universities: { universityUid: string | null; name: string | null; sales: number; orders: number; shops: number }[];
+  categories: { category: string; sales: number; quantity: number }[];
+  money: {
+    collected: number; // fee payments approved in the period
+    owed: number; // all shops' unpaid fees right now
+    shopsOwing: number;
+    activeShops: number; // shops with a delivered order in the period
+    newShops: number;
+    newPeople: number;
+  };
+};
+
+export type PlatformReport = SalesReport & { platform: PlatformExtras };
 
 // Change against the period before, as a whole percent. Null when there is
 // nothing to compare with (the period before had no sales).

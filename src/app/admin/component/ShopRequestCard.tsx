@@ -64,6 +64,7 @@ export default function ShopRequestCard({ request, isApproved }: { request: Shop
           </p>
         </div>
         {isApproved && <Link href={`/shop/${request.shop_uid}`} target="_blank" className={btnPlain}>{t.admin.seeShop}</Link>}
+        {isApproved && <Link href={`/admin/sales/${request.shop_uid}`} className={btnPlain}>{t.adminSales.salesReport}</Link>}
       </header>
 
       <div className="flex flex-col gap-4 px-4 py-4 text-sm md:px-5">
