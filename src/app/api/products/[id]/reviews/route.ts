@@ -46,6 +46,19 @@ export async function POST(
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json({ error: "Invalid rating" }, { status: 400 });
     }
+    if (reviewText != null && (typeof reviewText !== "string" || reviewText.trim().length > 1000)) {
+      return NextResponse.json({ error: "A review can be at most 1000 characters" }, { status: 400 });
+    }
+
+    // A shop owner can't review their own products
+    const ownProduct = await pool.query(
+      `SELECT 1 FROM product p JOIN shop s ON s.shop_uid = p.shop_uid
+       WHERE p.product_uid = $1 AND s.owner_uid = $2`,
+      [productUid, user.uid]
+    );
+    if ((ownProduct.rowCount ?? 0) > 0) {
+      return NextResponse.json({ error: "You can't review your own product." }, { status: 403 });
+    }
 
     const bought = await pool.query(
       `SELECT 1 FROM order_request o
@@ -70,7 +83,7 @@ export async function POST(
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (product_uid, user_uid) 
          DO UPDATE SET rating = EXCLUDED.rating, review_text = EXCLUDED.review_text`,
-        [reviewUid, productUid, user.uid, rating, reviewText || null]
+        [reviewUid, productUid, user.uid, rating, reviewText?.trim() || null]
       );
 
       // 2. Update product avg_rating

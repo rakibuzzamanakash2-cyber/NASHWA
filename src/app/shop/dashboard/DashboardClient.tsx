@@ -814,10 +814,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               <input required value={infoLocation} onChange={(e) => setInfoLocation(e.target.value)} className={FIELD} />
             </Field>
             <Field label="Instagram (optional)">
-              <input type="url" value={infoInstagram} onChange={(e) => setInfoInstagram(e.target.value)} placeholder="https://instagram.com/yourshop" className={FIELD} />
+              <input type="text" inputMode="url" autoComplete="url" value={infoInstagram} onChange={(e) => setInfoInstagram(e.target.value)} placeholder="https://instagram.com/yourshop" className={FIELD} />
             </Field>
             <Field label="Facebook (optional)">
-              <input type="url" value={infoFacebook} onChange={(e) => setInfoFacebook(e.target.value)} placeholder="https://facebook.com/yourshop" className={FIELD} />
+              <input type="text" inputMode="url" autoComplete="url" value={infoFacebook} onChange={(e) => setInfoFacebook(e.target.value)} placeholder="https://facebook.com/yourshop" className={FIELD} />
             </Field>
           </form>
         </Modal>

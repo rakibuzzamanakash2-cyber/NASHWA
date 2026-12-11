@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
+import { isOurPhotoUrl } from "@/lib/inputRules";
 
 export async function GET() {
   try {
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
 
     const { title, description, image_url, venue, start_at, ends_at } = await request.json();
 
+    if (image_url && !isOurPhotoUrl(image_url)) {
+      return NextResponse.json({ message: "The photo was not uploaded. Try again." }, { status: 400 });
+    }
     if (!title || !image_url || !venue || !start_at || !ends_at) {
       return NextResponse.json({ message: "Title, Banner Image, Venue, Start Time, and End Time are required." }, { status: 400 });
     }

@@ -3,6 +3,7 @@ import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
 import { getDeliveryCharge, isValidQuantity, PLATFORM_FEE_PERCENT } from "@/lib/orderRules";
+import { tooLong } from "@/lib/inputRules";
 
 class OrderError extends Error {
   constructor(message: string, readonly status = 400) {
@@ -31,6 +32,19 @@ export async function POST(req: NextRequest) {
     if (!["standard", "on_campus"].includes(deliveryType)) {
       throw new OrderError("Invalid delivery type");
     }
+    for (const value of [note, city, postalCode]) {
+      if (value != null && typeof value !== "string") throw new OrderError("Invalid order details");
+    }
+    const lengthError = tooLong({
+      Name: [customerName, 100],
+      Email: [customerEmail, 254],
+      Phone: [customerPhone, 30],
+      Address: [deliveryAddress, 500],
+      City: [city, 100],
+      "Postal code": [postalCode, 20],
+      Note: [note, 500],
+    });
+    if (lengthError) throw new OrderError(lengthError);
 
     await client.query("BEGIN");
 
@@ -40,6 +54,8 @@ export async function POST(req: NextRequest) {
     );
     const shop = shopRes.rows[0];
     if (!shop || shop.is_blocked) throw new OrderError("This shop is currently unavailable");
+    // Buying from your own shop would let a seller fake sales and reviews
+    if (shop.owner_uid === user.uid) throw new OrderError("You can't order from your own shop", 403);
 
     let items = body.items;
     let formData: Record<string, unknown> | null = null;
@@ -104,7 +120,7 @@ export async function POST(req: NextRequest) {
     await client.query(
       `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending')`,
-      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city || null, postalCode || null, note, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee],
+      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city?.trim() || null, postalCode?.trim() || null, note?.trim() || null, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee],
     );
 
     for (const item of enrichedItems) {

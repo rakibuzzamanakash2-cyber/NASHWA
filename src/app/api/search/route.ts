@@ -3,11 +3,12 @@ import pool from "@/database/pool";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const q = (searchParams.get("q") || "").trim();
+  // Long searches are cut, and % or _ are searched as plain letters
+  const q = (searchParams.get("q") || "").trim().slice(0, 100);
 
   if (!q) return NextResponse.json({ shops: [], products: [], events: [], communities: [] });
 
-  const search = `%${q}%`;
+  const search = `%${q.replace(/[\\%_]/g, (letter) => `\\${letter}`)}%`;
 
   try {
     const [shopsRes, productsRes, eventsRes, communitiesRes] = await Promise.all([
@@ -38,7 +39,8 @@ export async function GET(req: NextRequest) {
       pool.query(
         `SELECT event_uid, title, description, image_url, venue, start_at, ends_at
          FROM campus_event
-         WHERE title ILIKE $1 OR description ILIKE $1 OR venue ILIKE $1
+         WHERE is_active = TRUE AND ends_at > NOW()
+           AND (title ILIKE $1 OR description ILIKE $1 OR venue ILIKE $1)
          LIMIT 5`,
         [search]
       ),

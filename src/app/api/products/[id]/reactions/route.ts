@@ -39,22 +39,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       `SELECT s.owner_uid FROM product p JOIN shop s ON s.shop_uid = p.shop_uid WHERE p.product_uid = $1`,
       [id]
     );
-    const isOwner = shopRes.rows[0]?.owner_uid === user.uid;
+    if (!shopRes.rows[0]) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    const isOwner = shopRes.rows[0].owner_uid === user.uid;
 
-    const existing = await pool.query(`SELECT reaction_uid FROM product_reaction WHERE product_uid = $1 AND user_uid = $2`, [id, user.uid]);
-    let reacted: boolean;
-
-    if (existing.rowCount! > 0) {
-      await pool.query(`DELETE FROM product_reaction WHERE product_uid = $1 AND user_uid = $2`, [id, user.uid]);
-      await pool.query(`UPDATE product SET like_count = GREATEST(0, like_count - 1) WHERE product_uid = $1`, [id]);
-      reacted = false;
-    } else {
-      await pool.query(`INSERT INTO product_reaction (reaction_uid, product_uid, user_uid) VALUES ($1, $2, $3)`, [crypto.randomUUID(), id, user.uid]);
-      await pool.query(`UPDATE product SET like_count = like_count + 1 WHERE product_uid = $1`, [id]);
-      reacted = true;
+    // Remove the like if there is one, otherwise add it. The count is then
+    // worked out again, so quick double clicks can't push it off.
+    const removed = await pool.query(`DELETE FROM product_reaction WHERE product_uid = $1 AND user_uid = $2`, [id, user.uid]);
+    const reacted = removed.rowCount === 0;
+    if (reacted) {
+      await pool.query(
+        `INSERT INTO product_reaction (reaction_uid, product_uid, user_uid) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [crypto.randomUUID(), id, user.uid]
+      );
     }
-
-    const countRes = await pool.query(`SELECT like_count FROM product WHERE product_uid = $1`, [id]);
+    const countRes = await pool.query(
+      `UPDATE product SET like_count = (SELECT COUNT(*) FROM product_reaction WHERE product_uid = $1)
+       WHERE product_uid = $1 RETURNING like_count`,
+      [id]
+    );
     const count = countRes.rows[0]?.like_count || 0;
 
     // Broadcast via Socket.io

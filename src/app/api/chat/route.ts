@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { isOurPhotoUrl } from "@/lib/inputRules";
 
 // GET — load chat messages or list threads
 export async function GET(req: NextRequest) {
@@ -159,7 +160,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid message type" }, { status: 400 });
     }
 
-    if (messageType === "image" && !(typeof imageUrl === "string" && imageUrl.startsWith("https://res.cloudinary.com/"))) {
+    if (messageType === "image" && !isOurPhotoUrl(imageUrl)) {
       return NextResponse.json({ error: "The photo was not uploaded. Try again." }, { status: 400 });
     }
 
@@ -187,6 +188,15 @@ export async function POST(req: NextRequest) {
       if (customer.rowCount === 0) {
         return NextResponse.json({ error: "Customer not found" }, { status: 404 });
       }
+    }
+
+    // A shared product must be a live product of this shop
+    if (productRefUid != null) {
+      const product = await pool.query(
+        `SELECT 1 FROM product WHERE product_uid = $1 AND shop_uid = $2 AND status = 'active'`,
+        [String(productRefUid), shopUid]
+      );
+      if (product.rowCount === 0) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
     // Build the order form from the saved product, not from the browser's copy
@@ -226,7 +236,7 @@ export async function POST(req: NextRequest) {
     await pool.query(
       `INSERT INTO chat_message (message_uid, sender_uid, receiver_uid, shop_uid, sender_role, message_type, message_text, image_url, product_ref_uid, form_data)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [msgUid, user.uid, actualReceiverUid, shopUid, senderRole, messageType, messageText.trim(), imageUrl, productRefUid, savedFormData]
+      [msgUid, user.uid, actualReceiverUid, shopUid, senderRole, messageType, messageText.trim(), messageType === "image" ? imageUrl : null, productRefUid ?? null, savedFormData]
     );
 
     // Fetch the inserted message with sender metadata

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { emailCheck } from "@/app/(authentication)/lib/inputValidation";
 import {
   CreateShopPayload,
   getCreateShopCookie,
@@ -19,7 +20,21 @@ export async function Step1Action(_prevState: unknown, formData: FormData) {
     };
   }
 
-  if (shopPhone.length !== 11) {
+  if (shopName.length > 80) {
+    return {
+      error: "Shop name can be at most 80 characters.",
+      values: { shopName, shopEmail, shopPhone },
+    };
+  }
+
+  if (!emailCheck.safeParse({ email: shopEmail }).success) {
+    return {
+      error: "Enter a valid shop email.",
+      values: { shopName, shopEmail, shopPhone },
+    };
+  }
+
+  if (!/^\d{11}$/.test(shopPhone)) {
     return {
       error: "Phone number must be exactly 11 digits.",
       values: { shopName, shopEmail, shopPhone },
