@@ -23,11 +23,11 @@ const WHEN: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour:
 
 export const dynamic = "force-dynamic";
 
-export const metadata = shareMeta({
-  title: "Feasts & events",
-  description: "Pitha feasts, food stalls and fairs run by student shops. Find one near your campus.",
-  path: "/feasts-events",
-});
+// The tab title and the link preview, in the visitor's language
+export async function generateMetadata() {
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  return shareMeta({ title: t.meta.feastsTitle, description: t.meta.feastsDescription, path: "/feasts-events", lang });
+}
 
 export default async function FeastsEventsPage() {
   const t = await getT();

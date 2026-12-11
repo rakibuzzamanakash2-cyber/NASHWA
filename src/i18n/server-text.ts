@@ -35,6 +35,11 @@ const WORDS: Record<string, string> = {
   "the product": "পণ্যটি",
   Shop: "দোকান",
   "The shop": "দোকানটি",
+  // admin results
+  approved: "অনুমোদিত",
+  rejected: "বাতিল",
+  removed_post: "পোস্ট সরানো হয়েছে",
+  dismissed: "পোস্ট রাখা হয়েছে",
   Item: "পণ্য",
   A: "একজন ক্রেতা",
 };
@@ -284,6 +289,10 @@ const TEXTS: [en: string, bn: string][] = [
   ["Request not found.", "অনুরোধ পাওয়া যায়নি।"],
   ["Request successfully approved.", "অনুরোধ অনুমোদন করা হয়েছে।"],
   ["Request successfully rejected.", "অনুরোধ বাতিল করা হয়েছে।"],
+  // fallbacks for the three above, if the server ever sends another result
+  ["Product submission successfully {status}.", "জমা দেওয়া পণ্য: {status}।"],
+  ["Request successfully {status}.", "অনুরোধ: {status}।"],
+  ["Report resolved successfully with action: {action}.", "রিপোর্ট নিষ্পত্তি হয়েছে: {action}।"],
 
   // server actions (shop setup, shop settings, account)
   ["Shop name can be at most 80 characters.", "দোকানের নাম সর্বোচ্চ 80 অক্ষরের হতে পারে।"],

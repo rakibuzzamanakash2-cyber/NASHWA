@@ -7,6 +7,7 @@ import { taka } from "@/lib/taka";
 import { shareMeta } from "@/lib/shareMeta";
 import ProductDetailsClient from "./ProductDetailsClient";
 import SiteFooter from "@/components/SiteFooter";
+import { getLang, getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,15 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
   );
   const product = res.rows[0];
   if (!product) return { title: "Nashwa" };
+  const [t, lang] = await Promise.all([getT(), getLang()]);
 
   return shareMeta({
     title: `${product.title}, ${taka(product.price)}`,
-    description: product.description || `Sold by ${product.shop_name} on Nashwa. Pay cash when it arrives.`,
+    // The seller's own words, in whatever language they wrote them
+    description: product.description || t.meta.productFallback(product.shop_name),
     photo: product.image_url,
     path: `/product/${productId}`,
+    lang,
   });
 }
 

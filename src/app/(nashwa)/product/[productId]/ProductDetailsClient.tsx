@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 
 import { taka } from "@/lib/taka";
 import { useState, useEffect } from "react";
-import { useLang, useT } from "@/i18n/client";
+import { shareLink, useLang, useT } from "@/i18n/client";
 import { categoryName } from "@/i18n/category";
 import { dateLocale } from "@/i18n/types";
 import Photo from "@/components/Photo";
@@ -300,7 +300,7 @@ export default function ProductDetailsClient({
   };
 
   const handleShare = () => {
-    const url = window.location.href;
+    const url = shareLink(window.location.pathname, lang);
     navigator.clipboard.writeText(url).then(() => {
       addToast(t.card.linkCopied, "success");
     });

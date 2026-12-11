@@ -4,6 +4,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import UniversityShopsClient from "./UniversityShopsClient";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/shareMeta";
+import { getLang, getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +36,14 @@ export async function generateMetadata({ params }: UniversityShopsPageProps): Pr
     [university_uid],
   );
   const university = res.rows[0];
-  if (!university) return { title: "University not found - Nashwa" };
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  if (!university) return { title: `${t.titles.uniNotFound} - Nashwa` };
   return shareMeta({
-    title: `Student shops at ${university.university_name}`,
-    description: university.description || `Shops run by students of ${university.university_name}, on Nashwa.`,
+    title: t.meta.uniTitle(university.university_name),
+    description: university.description || t.meta.uniFallback(university.university_name),
     photo: null,
     path: `/university/${university_uid}`,
+    lang,
   });
 }
 

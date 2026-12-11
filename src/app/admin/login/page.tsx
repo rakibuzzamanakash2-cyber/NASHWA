@@ -6,7 +6,7 @@ import { getT } from "@/i18n/server";
 // The browser tab title, in the visitor's language
 export async function generateMetadata() {
   const t = await getT();
-  return { title: `${t.titles.adminLogin} - Nashwa`, description: "Secure administrative login for Nashwa platform." };
+  return { title: `${t.titles.adminLogin} - Nashwa`, description: t.meta.adminLoginDescription };
 }
 
 const AdminLoginPage = async () => {

@@ -10,7 +10,7 @@ import { getT } from "@/i18n/server";
 // The browser tab title, in the visitor's language
 export async function generateMetadata() {
   const t = await getT();
-  return { title: `${t.titles.shops} - Nashwa`, description: "Browse student entrepreneur shops on Nashwa." };
+  return { title: `${t.titles.shops} - Nashwa`, description: t.meta.shopsDescription };
 }
 
 export const dynamic = "force-dynamic";

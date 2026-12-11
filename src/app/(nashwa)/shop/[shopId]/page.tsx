@@ -7,7 +7,7 @@ import ShopProductsClient from "./ShopProductsClient";
 import SiteFooter from "@/components/SiteFooter";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/shareMeta";
-import { getT } from "@/i18n/server";
+import { getLang, getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -28,13 +28,15 @@ export async function generateMetadata({ params }: ShopProfileProps): Promise<Me
   );
   const shop = res.rows[0];
   // A missing shop shows a friendly page, but search engines must not list it
-  if (!shop) return { title: `${(await getT()).titles.shopNotFound} - Nashwa`, robots: { index: false } };
-  const place = shop.university_name ? ` at ${shop.university_name}` : "";
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  if (!shop) return { title: `${t.titles.shopNotFound} - Nashwa`, robots: { index: false } };
   return shareMeta({
     title: shop.shop_name,
-    description: shop.shop_bio || shop.shop_description || `A student shop${place} on Nashwa.`,
+    // The shop's own words, in whatever language the seller wrote them
+    description: shop.shop_bio || shop.shop_description || t.meta.shopFallback(shop.university_name ?? null),
     photo: shop.cover_photo_url || shop.profile_photo_url,
     path: `/shop/${shopId}`,
+    lang,
   });
 }
 

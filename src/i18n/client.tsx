@@ -53,6 +53,14 @@ export function useT() {
   return useLang() === "bn" ? bn : en;
 }
 
+// The full link to a page, for copying and sharing. In Bangla it carries
+// ?lang=bn, so the preview and the page open in Bangla for whoever gets it.
+export function shareLink(path: string, lang: Lang) {
+  const url = new URL(path, window.location.origin);
+  if (lang === "bn") url.searchParams.set("lang", "bn");
+  return url.toString();
+}
+
 // Translates a text that came from the server (a saved notification, a
 // message returned by a server action)
 export function useServerText() {
