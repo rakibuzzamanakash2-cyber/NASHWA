@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     }
 
     // Verify university exists in DB
-    const uniRes = await pool.query("SELECT university_name FROM partner_university WHERE university_uid = $1", [universityUid]);
+    const uniRes = await pool.query("SELECT university_name FROM partner_university WHERE university_uid = $1 AND status = 'approved'", [universityUid]);
     if (uniRes.rowCount === 0) {
       return NextResponse.json({ message: "Invalid university selection." }, { status: 400 });
     }

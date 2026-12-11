@@ -358,6 +358,22 @@ const TEXTS: [en: string, bn: string][] = [
   ["Please keep the reason under 300 characters", "কারণ 300 অক্ষরের মধ্যে লিখুন"],
   ["You can't report your own product.", "নিজের পণ্য রিপোর্ট করা যায় না।"],
 
+  // institutions
+  ["Enter the institution's full name (3 to 150 characters).", "প্রতিষ্ঠানের পুরো নাম লিখুন (3 থেকে 150 অক্ষর)।"],
+  ["Choose what kind of institution it is.", "প্রতিষ্ঠানের ধরন বেছে নিন।"],
+  ["Enter the city or district.", "শহর বা জেলার নাম লিখুন।"],
+  ["Keep the short name under 20 characters.", "সংক্ষিপ্ত নাম 20 অক্ষরের মধ্যে রাখুন।"],
+  ["This institution is already on the list.", "এই প্রতিষ্ঠান আগেই তালিকায় আছে।"],
+  ["Someone already asked to add it. An admin will check it soon.", "কেউ আগেই এটি যোগ করতে বলেছেন। অ্যাডমিন শিগগিরই দেখবেন।"],
+  ["You already have 3 requests waiting. Please wait for an admin to check them.", "আপনার 3টি অনুরোধ আগেই অপেক্ষায় আছে। অ্যাডমিন দেখা পর্যন্ত অপেক্ষা করুন।"],
+  ["Thanks! An admin will check it, and you'll be told when it's added.", "ধন্যবাদ! অ্যাডমিন দেখবেন, যোগ হলে আপনাকে জানানো হবে।"],
+  ["Shops belong to this institution, so it can't be removed. Edit it instead.", "এই প্রতিষ্ঠানে দোকান যুক্ত আছে, তাই সরানো যাবে না। বরং এডিট করুন।"],
+  ["Institution removed.", "প্রতিষ্ঠান সরানো হয়েছে।"],
+  ["Institution added", "প্রতিষ্ঠান যোগ হয়েছে"],
+  ["Institution not added", "প্রতিষ্ঠান যোগ হয়নি"],
+  ['"{name}" is now on Nashwa. You can choose it.', '"{name}" এখন নাশওয়ায় আছে। এটি বেছে নিতে পারেন।'],
+  ['We couldn\'t add "{name}". Check the name and ask again.', '"{name}" যোগ করা যায়নি। নাম দেখে আবার অনুরোধ করুন।'],
+
   // older wordings still saved in the database
   ["New order request!", "নতুন অর্ডারের অনুরোধ!"],
   ["New order request for ৳{amount}", "৳{amount}-এর নতুন অর্ডারের অনুরোধ"],

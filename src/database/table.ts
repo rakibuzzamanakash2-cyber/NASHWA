@@ -101,6 +101,14 @@ CREATE TABLE IF NOT EXISTS partner_university (
   description       TEXT DEFAULT NULL,
   logo_url          TEXT DEFAULT NULL,
   cover_url         TEXT DEFAULT NULL,
+  -- public_university, private_university, international_university,
+  -- polytechnic, medical_college, college, school or other
+  institution_type  VARCHAR(30) NOT NULL DEFAULT 'other',
+  short_name        VARCHAR(30),
+  city              VARCHAR(60),
+  -- 'pending' while someone's request to add it waits for an admin
+  status            VARCHAR(10) NOT NULL DEFAULT 'approved',
+  requested_by      VARCHAR(50) REFERENCES users(uid) ON DELETE SET NULL,
   created_at        TIMESTAMPTZ DEFAULT NOW()
 );
 `;

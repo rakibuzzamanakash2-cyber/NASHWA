@@ -51,9 +51,14 @@ export default async function Homepage() {
         LIMIT 4
       `),
       pool.query(`
-        SELECT university_uid, university_name, logo_url
-        FROM partner_university
-        ORDER BY university_name ASC
+        -- the filter only offers places that have shops to show
+        SELECT pu.university_uid, pu.university_name, pu.logo_url
+        FROM partner_university pu
+        WHERE pu.status = 'approved'
+          AND EXISTS (SELECT 1 FROM shop_join_university j JOIN shop s ON s.shop_uid = j.shop_uid
+                      WHERE j.university_uid = pu.university_uid AND j.status = 'approved'
+                        AND s.status = 'approved' AND s.is_blocked = FALSE)
+        ORDER BY pu.university_name ASC
       `),
       pool.query(`
         SELECT p.product_uid, p.title, p.description, p.price, p.original_price,

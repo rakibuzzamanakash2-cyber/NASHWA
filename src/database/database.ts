@@ -1,3 +1,4 @@
+import { INSTITUTIONS } from "./institutions";
 import pool from "./pool";
 import bcrypt from "bcryptjs";
 import type { PoolClient } from "pg";
@@ -102,26 +103,32 @@ async function run() {
 
     await seedAdmin(client);
 
-    // Seed partner universities
-    const universities = [
-      { uid: "nsu", name: "North South University", subtitle: "NSU Campus Community" },
-      { uid: "brac", name: "BRAC University", subtitle: "BRACU Campus Community" },
-      { uid: "iub", name: "Independent University, Bangladesh", subtitle: "IUB Campus Community" },
-      { uid: "uiu", name: "United International University", subtitle: "UIU Campus Community" },
-      { uid: "aiub", name: "American International University-Bangladesh", subtitle: "AIUB Campus Community" },
-      { uid: "du", name: "University of Dhaka", subtitle: "DU Campus Community" },
-      { uid: "buet", name: "Bangladesh University of Engineering & Technology", subtitle: "BUET Campus Community" },
+    // Bangladesh's institutions: universities, polytechnics, colleges, schools.
+    // New ones are added; ones already there keep their name and only get a
+    // missing type, short name or city filled in.
+    const cols = [
+      INSTITUTIONS.map((i) => i.uid),
+      INSTITUTIONS.map((i) => i.name),
+      INSTITUTIONS.map((i) => i.shortName),
+      INSTITUTIONS.map((i) => i.type),
+      INSTITUTIONS.map((i) => i.city),
     ];
-
-    for (const uni of universities) {
-      await client.query(
-        `INSERT INTO partner_university (university_uid, university_name, subtitle)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (university_uid) DO NOTHING`,
-        [uni.uid, uni.name, uni.subtitle]
-      );
-    }
-    console.log("🏫 Seeded partner universities.");
+    await client.query(
+      `INSERT INTO partner_university (university_uid, university_name, short_name, institution_type, city)
+       SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[])
+       ON CONFLICT DO NOTHING`,
+      cols,
+    );
+    await client.query(
+      `UPDATE partner_university p
+       SET institution_type = CASE WHEN p.institution_type = 'other' THEN s.type ELSE p.institution_type END,
+           short_name = COALESCE(p.short_name, s.short_name),
+           city = COALESCE(p.city, s.city)
+       FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[]) AS s(uid, name, short_name, type, city)
+       WHERE p.university_uid = s.uid`,
+      cols,
+    );
+    console.log(`🏫 ${INSTITUTIONS.length} institutions ready.`);
 
     await client.query("COMMIT");
     console.log("🎉 Database ready! Run npm run dev to start.");

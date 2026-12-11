@@ -106,6 +106,26 @@ const migrations: { id: string; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS report_open_by_product ON report (product_uid) WHERE status = 'pending';
     `,
   },
+  {
+    // Universities become institutions of every kind (colleges, schools,
+    // polytechnics...), and people can ask to add a missing one: it waits as
+    // 'pending' until an admin approves it.
+    id: "008_institutions",
+    sql: `
+      ALTER TABLE partner_university ADD COLUMN IF NOT EXISTS institution_type VARCHAR(30) NOT NULL DEFAULT 'other';
+      ALTER TABLE partner_university ADD COLUMN IF NOT EXISTS short_name VARCHAR(30);
+      ALTER TABLE partner_university ADD COLUMN IF NOT EXISTS city VARCHAR(60);
+      ALTER TABLE partner_university ADD COLUMN IF NOT EXISTS status VARCHAR(10) NOT NULL DEFAULT 'approved';
+      ALTER TABLE partner_university ADD COLUMN IF NOT EXISTS requested_by VARCHAR(50) REFERENCES users(uid) ON DELETE SET NULL;
+      ALTER TABLE partner_university DROP CONSTRAINT IF EXISTS partner_university_type_check;
+      ALTER TABLE partner_university ADD CONSTRAINT partner_university_type_check CHECK (institution_type IN
+        ('public_university', 'private_university', 'international_university', 'polytechnic', 'medical_college', 'college', 'school', 'other'));
+      ALTER TABLE partner_university DROP CONSTRAINT IF EXISTS partner_university_status_check;
+      ALTER TABLE partner_university ADD CONSTRAINT partner_university_status_check CHECK (status IN ('approved', 'pending'));
+      -- the same institution can't be added twice under another id
+      CREATE UNIQUE INDEX IF NOT EXISTS partner_university_name_unique ON partner_university (lower(university_name));
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {
