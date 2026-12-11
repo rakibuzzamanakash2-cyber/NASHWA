@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateSignature } from "@/lib/cloudinary";
+import { features, UPLOADS_OFF } from "@/lib/features";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 
@@ -29,6 +30,10 @@ export async function POST(req: NextRequest) {
     (user && USER_FOLDERS.includes(folder)) || (admin && ADMIN_FOLDERS.includes(folder));
   if (!allowed) {
     return NextResponse.json({ message: "You can't upload here" }, { status: 403 });
+  }
+
+  if (!features.uploads()) {
+    return NextResponse.json({ message: UPLOADS_OFF }, { status: 503 });
   }
 
   return NextResponse.json(generateSignature({ folder }));

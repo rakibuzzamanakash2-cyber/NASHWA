@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIp, takeRequest } from "@/lib/rateLimit";
 import { siteUrl } from "@/lib/siteUrl";
 
+// Has a Bangla match in server-text.ts
+const AI_OFF = "Nashwa AI is offline right now. Please try again later.";
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest) {
     const apiUrl = process.env.OPENROUTER_API_URL || "https://openrouter.ai/api/v1/chat/completions";
 
     if (!apiKey) {
-      return NextResponse.json({ reply: "AI chat is not configured." }, { status: 500 });
+      return NextResponse.json({ reply: AI_OFF }, { status: 503 });
     }
 
     const systemPrompt = {

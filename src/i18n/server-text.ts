@@ -136,7 +136,7 @@ const TEXTS: [en: string, bn: string][] = [
 
   // uploads
   ["Invalid document type", "ডকুমেন্টের ধরন সঠিক নয়"],
-  ["Uploads are not set up", "আপলোড এখনো চালু করা হয়নি"],
+  ["Photo uploads aren't available yet. Please try again later.", "ছবি আপলোড এখনো চালু হয়নি। পরে আবার চেষ্টা করুন।"],
   ["Too many uploads. Please try again later.", "অনেকবার আপলোড হয়েছে। পরে আবার চেষ্টা করুন।"],
   ["You can't upload here", "এখানে আপলোড করতে পারবেন না"],
   ["Couldn't start the upload", "আপলোড শুরু করা যায়নি"],
@@ -267,7 +267,8 @@ const TEXTS: [en: string, bn: string][] = [
   // AI chat
   ["You're sending messages too quickly. Please wait a minute.", "খুব দ্রুত মেসেজ পাঠাচ্ছেন। এক মিনিট অপেক্ষা করুন।"],
   ["Please type a message.", "একটি মেসেজ লিখুন।"],
-  ["AI chat is not configured.", "AI চ্যাট এখনো চালু করা হয়নি।"],
+  ["Nashwa AI is offline right now. Please try again later.", "নাশওয়া AI এখন বন্ধ আছে। পরে আবার চেষ্টা করুন।"],
+  ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],
   ["I'm having trouble right now. Please try again later.", "এখন একটু সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।"],
   ["I couldn't generate a response.", "উত্তর তৈরি করা যায়নি।"],
 

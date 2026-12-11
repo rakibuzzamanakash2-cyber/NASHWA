@@ -10,6 +10,7 @@ import TopShopsPanel from "./home/TopShopsPanel";
 import type { Metadata } from "next";
 import { getLang, getT } from "@/i18n/server";
 import { languageLinks } from "@/lib/shareMeta";
+import { features } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 // The tab title and search text, in the visitor's language
@@ -20,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Homepage() {
   const { user } = await authMe();
+  const aiReady = features.ai();
 
   let shops: ComponentProps<typeof TopShopsPanel>["shops"] = [];
   let events: ComponentProps<typeof FeastEventsPanel>["events"] = [];
@@ -127,10 +129,10 @@ export default async function Homepage() {
       {/* Right sidebar */}
       <aside className="hidden lg:flex w-80 xl:w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
         <FeastEventsPanel events={events} />
-        <AIChatPanel />
+        <AIChatPanel ready={aiReady} />
       </aside>
 
-      <MobileAIChat />
+      <MobileAIChat ready={aiReady} />
     </div>
   );
 }

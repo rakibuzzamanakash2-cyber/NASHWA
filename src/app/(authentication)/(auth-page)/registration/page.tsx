@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { features } from "@/lib/features";
 import { Mail } from "@mynaui/icons-react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -38,7 +39,7 @@ const Registration = async () => {
           </Link>
         </div>
 
-        <RegistrationForm email={payload.email as string} />
+        <RegistrationForm email={payload.email as string} google={features.google()} />
 
         <div className="flex flex-col leading-none gap-1 w-fit">
           <p className="text-sm">{t.auth.haveAccount}</p>

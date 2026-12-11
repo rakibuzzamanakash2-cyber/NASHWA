@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { RegisterInputCheck } from "@/app/(authentication)/lib/inputValidation";
 import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
-import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { sendOTP, CodeNotSentError } from "@/app/(authentication)/lib/sendOTP";
+import { CODE_NOT_SENT, features } from "@/lib/features";
 import { canSendCode, getIp, takeRequest, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
 
@@ -30,6 +31,12 @@ export async function POST(request: Request) {
 
     const { username, email, password } = validation.data;
 
+    // Without email we can't send the sign-up code, so don't make an
+    // account the person could never verify.
+    if (!features.email()) {
+      return NextResponse.json({ message: CODE_NOT_SENT }, { status: 503 });
+    }
+
     if (!takeRequest(`register:${getIp(request)}`, 10, 60) || !canSendCode(email)) {
       return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
     }
@@ -47,7 +54,14 @@ export async function POST(request: Request) {
     await client.query("COMMIT");
     transactionActive = false;
 
-    await sendOTP(email, uid, "verify-account", 10);
+    try {
+      await sendOTP(email, uid, "verify-account", 10);
+    } catch (error) {
+      // The code didn't go out: remove the new account so the same email
+      // can sign up again later instead of being stuck unverified.
+      await client.query("DELETE FROM users WHERE uid = $1 AND is_verified = false", [uid]);
+      throw error;
+    }
 
     const emailToken = await issueJWT(
       {
@@ -76,6 +90,9 @@ export async function POST(request: Request) {
         { message: "This email already has an account. Please log in." },
         { status: 409 },
       );
+    }
+    if (error instanceof CodeNotSentError) {
+      return NextResponse.json({ message: CODE_NOT_SENT }, { status: 503 });
     }
     console.error("Register Error:", error);
     return NextResponse.json(

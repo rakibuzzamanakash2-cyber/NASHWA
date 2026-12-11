@@ -3,7 +3,8 @@ import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
 import { passwordCheck } from "@/app/(authentication)/lib/inputValidation";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
-import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { sendOTP, CodeNotSentError } from "@/app/(authentication)/lib/sendOTP";
+import { CODE_NOT_SENT } from "@/lib/features";
 import {
   canSendCode, clearLimit, countRequest, getIp, isLimited, TOO_MANY_LOGINS,
 } from "@/lib/rateLimit";
@@ -70,7 +71,16 @@ export async function POST(request: Request) {
 
     if (!user.is_verified) {
       // Over the limit: the last code still works, so just show the code page
-      if (canSendCode(email)) await sendOTP(email, user.uid, "verify-account", 10);
+      if (canSendCode(email)) {
+        try {
+          await sendOTP(email, user.uid, "verify-account", 10);
+        } catch (error) {
+          if (error instanceof CodeNotSentError) {
+            return NextResponse.json({ message: CODE_NOT_SENT }, { status: 503 });
+          }
+          throw error;
+        }
+      }
 
       const payload = { email, purpose: "verify-account", uid: user.uid };
       const intentToken = await issueJWT(payload, "30m");

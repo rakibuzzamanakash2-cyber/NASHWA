@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import google from "@/image/google.png";
+import googleLogo from "@/image/google.png";
 import { useActionState, useEffect, useState } from "react";
 import { User, Lock, Eye, EyeOff } from "@mynaui/icons-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -12,9 +12,11 @@ import TermsNote from "@/app/(authentication)/lib/TermsNote";
 
 interface RegisterFormProps {
   email: string;
+  // false hides the Google button until its keys are set
+  google?: boolean;
 }
 
-const RegistrationForm = ({ email }: RegisterFormProps) => {
+const RegistrationForm = ({ email, google = true }: RegisterFormProps) => {
   const t = useT();
   const router = useRouter();
   const pathname = usePathname();
@@ -144,23 +146,27 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         </p>
       </button>
 
-      <div className="text-xs flex justify-center items-center leading-none text-muted">
-        {t.auth.or}
-      </div>
+      {google && (
+        <>
+          <div className="text-xs flex justify-center items-center leading-none text-muted">
+            {t.auth.or}
+          </div>
 
-      <button
-        type="button"
-        disabled={isPending}
-        onClick={() =>
-          // Google sign-in starts on the server, so this must be a full page load
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.assign("/api/google-auth?from=" + encodeURIComponent(pathname))
-        }
-        className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted cursor-pointer rounded-lg"
-      >
-        <Image src={google} alt="google-logo" className="w-5 h-5" />
-        <p className="leading-none">{t.auth.google}</p>
-      </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() =>
+              // Google sign-in starts on the server, so this must be a full page load
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              window.location.assign("/api/google-auth?from=" + encodeURIComponent(pathname))
+            }
+            className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted cursor-pointer rounded-lg"
+          >
+            <Image src={googleLogo} alt="google-logo" className="w-5 h-5" />
+            <p className="leading-none">{t.auth.google}</p>
+          </button>
+        </>
+      )}
     </form>
   );
 };

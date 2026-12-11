@@ -9,16 +9,19 @@ interface Message {
   content: string;
 }
 
-export default function AIChatPanel() {
+// ready: false when the AI key isn't set, so the panel says it's offline
+export default function AIChatPanel({ ready = true }: { ready?: boolean }) {
   const t = useT();
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: t.ai.hello }]);
+  const [messages, setMessages] = useState<Message[]>([
+    { role: "assistant", content: ready ? t.ai.hello : t.ai.offHello },
+  ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const send = async () => {
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || loading || !ready) return;
     const next: Message[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
@@ -62,9 +65,15 @@ export default function AIChatPanel() {
           </div>
           <h2 className="text-sm font-semibold">{t.ai.name}</h2>
         </div>
-        <div className="text-2xs text-green-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-green-300 shrink-0">
-          <p>{t.ai.online}</p>
-        </div>
+        {ready ? (
+          <div className="text-2xs text-green-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-green-300 shrink-0">
+            <p>{t.ai.online}</p>
+          </div>
+        ) : (
+          <div className="text-2xs text-muted bg-gray-50 px-2 py-0.5 rounded-full border border-line shrink-0">
+            <p>{t.ai.offline}</p>
+          </div>
+        )}
       </div>
 
       {/* Messages List */}
@@ -110,11 +119,12 @@ export default function AIChatPanel() {
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
           placeholder={t.ai.placeholder}
           aria-label={t.ai.placeholder}
+          disabled={!ready}
           className="flex-1 px-3 py-1.5 text-xs border border-line outline-none bg-white focus:bg-white focus:border-brand transition-all text-[#1a1a1a] rounded-lg"
         />
         <button
           onClick={send}
-          disabled={!input.trim() || loading}
+          disabled={!ready || !input.trim() || loading}
           className="px-3.5 bg-brand text-white border border-brand rounded-lg cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:bg-brand-dark hover:border-brand-dark"
         >
           <ChevronsRight size={16} aria-label={t.common.send} />

@@ -7,7 +7,7 @@ import { useT } from "@/i18n/client";
 
 // On wide screens Nashwa AI is in the right column. Smaller screens have no
 // room for it, so it opens from a round button instead.
-export default function MobileAIChat() {
+export default function MobileAIChat({ ready = true }: { ready?: boolean }) {
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -15,7 +15,7 @@ export default function MobileAIChat() {
     <div className="lg:hidden fixed right-3 bottom-20 z-20 flex flex-col items-end gap-2">
       {/* Hidden, not removed, so the conversation is kept when it is closed */}
       <div className={`${isOpen ? "block" : "hidden"} w-[min(22rem,calc(100vw-1.5rem))] shadow-xl rounded-2xl`}>
-        <AIChatPanel />
+        <AIChatPanel ready={ready} />
       </div>
       <button
         type="button"
