@@ -145,6 +145,9 @@ CREATE TABLE IF NOT EXISTS shop (
   platform_debt       NUMERIC(14,2) DEFAULT 0,
   last_payment_at     TIMESTAMPTZ DEFAULT NULL,
   is_blocked          BOOLEAN DEFAULT FALSE,
+  -- this shop's Nashwa fee in percent; empty means the site default
+  commission_percent  NUMERIC(5,2) DEFAULT NULL
+                      CHECK (commission_percent IS NULL OR (commission_percent >= 0 AND commission_percent <= 50)),
 
   -- holiday mode: the shop stays visible but takes no orders
   is_paused           BOOLEAN NOT NULL DEFAULT FALSE,
@@ -334,6 +337,8 @@ CREATE TABLE IF NOT EXISTS order_request (
   delivery_charge   NUMERIC(12,2) NOT NULL DEFAULT 0,
   total_amount      NUMERIC(12,2) NOT NULL DEFAULT 0,
   platform_fee      NUMERIC(12,2) NOT NULL DEFAULT 0,
+  -- the fee rate this order was charged
+  fee_percent       NUMERIC(5,2) DEFAULT NULL,
   currency          VARCHAR(10) DEFAULT 'BDT',
   -- items came out of stock, so a cancel puts them back
   stock_taken       BOOLEAN NOT NULL DEFAULT FALSE,

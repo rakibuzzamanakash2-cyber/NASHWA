@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
-import { getDeliveryCharge, isValidQuantity, PLATFORM_FEE_PERCENT } from "@/lib/orderRules";
+import { getDeliveryCharge, isValidQuantity } from "@/lib/orderRules";
+import { feeFor, rateSql } from "@/lib/commission";
 import { tooLong } from "@/lib/inputRules";
 import { pausedSql } from "@/lib/shopControls";
 
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
     await client.query("BEGIN");
 
     const shopRes = await client.query(
-      `SELECT s.owner_uid, s.is_blocked, ${pausedSql("s")} AS paused
+      `SELECT s.owner_uid, s.is_blocked, ${pausedSql("s")} AS paused, ${rateSql("s")}::float AS fee_percent
        FROM shop s WHERE s.shop_uid = $1 AND s.status = 'approved'`,
       [shopUid],
     );
@@ -130,13 +131,15 @@ export async function POST(req: NextRequest) {
     }
 
     const totalAmount = subtotal + deliveryCharge;
-    const platformFee = Math.round(subtotal * PLATFORM_FEE_PERCENT * 100) / 100;
+    // This shop's rate now; the order keeps it even if the rate changes later
+    const feePercent = Number(shop.fee_percent);
+    const platformFee = feeFor(subtotal, feePercent);
     const orderUid = crypto.randomUUID();
 
     await client.query(
-      `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status, stock_taken)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending',$16)`,
-      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city?.trim() || null, postalCode?.trim() || null, note?.trim() || null, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee, taking.size > 0],
+      `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status, stock_taken, fee_percent)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending',$16,$17)`,
+      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city?.trim() || null, postalCode?.trim() || null, note?.trim() || null, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee, taking.size > 0, feePercent],
     );
 
     for (const [productUid, quantity] of taking) {

@@ -1,3 +1,5 @@
+import { DEFAULT_COMMISSION_FALLBACK, DEFAULT_RATE_SQL, percentText } from "@/lib/commission";
+import pool from "@/database/pool";
 import Logo from "@/app/(nashwa)/navbar/Logo";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
@@ -24,6 +26,11 @@ const CreateShop = async () => {
   if (!user) {
     redirect("/");
   }
+  // The fee new shops start on
+  const defaultRate = await pool
+    .query(`SELECT ${DEFAULT_RATE_SQL}::float AS rate`)
+    .then((r) => r.rows[0].rate as number)
+    .catch(() => DEFAULT_COMMISSION_FALLBACK);
 
   if (user.owned_shops && user.owned_shops.length >= 2) {
     redirect("/profile");
@@ -65,7 +72,7 @@ const CreateShop = async () => {
               <li>{t.cshop.pdfOfBothSides}</li>
             </ul>
             <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
-              {t.cshop.adminChecksFee}
+              {t.cshop.adminChecksFee(percentText(defaultRate))}
             </p>
           </div>
         </div>

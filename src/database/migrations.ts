@@ -171,6 +171,38 @@ const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "011_commission",
+    sql: `
+      -- site-wide settings, like the default Nashwa fee
+      CREATE TABLE IF NOT EXISTS platform_setting (
+        key         VARCHAR(60) PRIMARY KEY,
+        value       TEXT NOT NULL,
+        updated_at  TIMESTAMPTZ DEFAULT NOW()
+      );
+      INSERT INTO platform_setting (key, value) VALUES ('default_commission_percent', '5')
+        ON CONFLICT (key) DO NOTHING;
+      -- a shop's own fee; empty means it pays the default
+      ALTER TABLE shop ADD COLUMN IF NOT EXISTS commission_percent NUMERIC(5,2);
+      ALTER TABLE shop DROP CONSTRAINT IF EXISTS shop_commission_check;
+      ALTER TABLE shop ADD CONSTRAINT shop_commission_check
+        CHECK (commission_percent IS NULL OR (commission_percent >= 0 AND commission_percent <= 50));
+      -- the rate each order was charged, so later changes don't rewrite the past
+      ALTER TABLE order_request ADD COLUMN IF NOT EXISTS fee_percent NUMERIC(5,2);
+      UPDATE order_request SET fee_percent = ROUND(platform_fee / subtotal * 100, 2)
+        WHERE fee_percent IS NULL AND subtotal > 0;
+      -- who changed which rate, and when
+      CREATE TABLE IF NOT EXISTS commission_change (
+        id           SERIAL PRIMARY KEY,
+        shop_uid     VARCHAR(50) REFERENCES shop(shop_uid) ON DELETE CASCADE,
+        old_percent  NUMERIC(5,2),
+        new_percent  NUMERIC(5,2),
+        changed_by   VARCHAR(50),
+        note         VARCHAR(200),
+        created_at   TIMESTAMPTZ DEFAULT NOW()
+      );
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {
