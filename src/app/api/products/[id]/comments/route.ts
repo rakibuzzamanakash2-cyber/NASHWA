@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publish, productChannel } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
@@ -103,10 +104,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       created_at: new Date().toISOString(),
     };
 
-    // Broadcast real-time
-    if (global.io) {
-      global.io.to(`product:${id}`).emit("comment:new", newComment);
-    }
+    // Live: the new comment for everyone looking at this product
+    await publish(productChannel(id), "comment:new", newComment);
 
     return NextResponse.json({ success: true, comment: newComment });
   } catch (err) {

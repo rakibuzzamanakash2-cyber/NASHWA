@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publishToUser } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
@@ -117,19 +118,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     if (order.buyer_uid) {
       for (const row of formRes.rows) {
-        await broadcastChatMessage(row.message_uid, order.buyer_uid);
+        await broadcastChatMessage(row.message_uid);
       }
     }
 
-    if (global.io) {
-      const toOwner = isCustomerCancelling && !isOwner;
-      global.io
-        .to(`user:${toOwner ? order.owner_uid : order.buyer_uid}`)
-        .emit("notification:new", {
-          title: toOwner ? "Order cancelled" : STATUS_MESSAGES[status].title,
-          unread: 1,
-        });
-    }
+    const toOwner = isCustomerCancelling && !isOwner;
+    await publishToUser(toOwner ? order.owner_uid : order.buyer_uid, "notification:new", {
+      title: toOwner ? "Order cancelled" : STATUS_MESSAGES[status].title,
+      unread: 1,
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

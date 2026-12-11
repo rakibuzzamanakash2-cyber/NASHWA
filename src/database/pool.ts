@@ -13,7 +13,9 @@ export const pool =
       ? false
       : { rejectUnauthorized: false },
 
-    max: 20,
+    // On Vercel every running function has its own pool, so keep each small;
+    // Neon's pooled address (DATABASE_URL with "-pooler") shares them out.
+    max: process.env.VERCEL ? 3 : 20,
     idleTimeoutMillis: 30000,
     // Hosted databases can need a few seconds to wake up
     connectionTimeoutMillis: 15000,

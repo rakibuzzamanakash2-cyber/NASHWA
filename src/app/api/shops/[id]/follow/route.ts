@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publishToUser } from "@/lib/realtime";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { takeRequest } from "@/lib/rateLimit";
@@ -38,9 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           VALUES ($1, $2, $3, 'follow', $4, $5, $6)
         `, [notifUid, shopRes.rows[0].owner_uid, id, "New follower", `${followerName} started following your shop.`, `/shop/${id}`]);
 
-        if (global.io) {
-          global.io.to(`user:${shopRes.rows[0].owner_uid}`).emit("notification:new", { title: `${followerName} started following your shop`, unread: 1 });
-        }
+        await publishToUser(shopRes.rows[0].owner_uid, "notification:new", { title: `${followerName} started following your shop`, unread: 1 });
       }
 
       return NextResponse.json({ following: true });
