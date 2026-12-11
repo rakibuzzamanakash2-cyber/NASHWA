@@ -69,7 +69,12 @@ export default async function AdminDashboardPage() {
       </section>
 
       <section className="card p-4 md:p-5">
-        <h2 className="mb-3 text-base font-bold">{t.admin.nashwaSoFar}</h2>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-base font-bold">{t.admin.nashwaSoFar}</h2>
+          <Link href="/admin/sales" className="inline-flex items-center gap-1 text-sm text-brand hover:underline">
+            {t.adminSales.seeAll} <ChevronRight size={16} />
+          </Link>
+        </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           {numbers.map(({ label, value }) => (
             <div key={label} className="flex flex-col-reverse">

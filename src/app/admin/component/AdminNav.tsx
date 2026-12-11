@@ -3,13 +3,14 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building, CalendarArrowDown, Dollar, Flag, Home, Store } from "@mynaui/icons-react";
+import { Building, CalendarArrowDown, ChartColumn, Dollar, Flag, Home, Store } from "@mynaui/icons-react";
 import type { Dict } from "@/i18n/en";
 import type { WaitingCounts } from "../lib/waitingCounts";
 import { useT } from "@/i18n/client";
 
 const LINKS: { href: string; label: keyof Dict["adminMenu"]; Icon: typeof Home; count?: keyof WaitingCounts }[] = [
   { href: "/admin/dashboard", label: "dashboard", Icon: Home },
+  { href: "/admin/sales", label: "sales", Icon: ChartColumn },
   { href: "/admin/shops", label: "shops", Icon: Store, count: "shops" },
   { href: "/admin/universities", label: "universities", Icon: Building, count: "universities" },
   { href: "/admin/events", label: "events", Icon: CalendarArrowDown, count: "events" },
