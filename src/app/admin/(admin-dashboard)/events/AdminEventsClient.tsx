@@ -15,6 +15,9 @@ import { taka } from "@/lib/taka";
 import { useToastStore } from "@/zustand/toastStore";
 import AdminTabs, { adminTime, Status } from "../../component/AdminTabs";
 import { useLang, useT } from "@/i18n/client";
+import InstitutionPicker from "@/components/institutions/InstitutionPicker";
+import type { Institution } from "@/lib/institutionTypes";
+import { EVENT_KINDS, type EventKind } from "@/lib/events";
 
 interface CampusEvent {
   event_uid: string;
@@ -53,6 +56,8 @@ export default function AdminEventsClient({ events, products }: { events: Campus
   const [isAdding, setIsAdding] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [kind, setKind] = useState<EventKind>("carnival");
+  const [institution, setInstitution] = useState<Institution | null>(null);
   const set = (change: Partial<typeof EMPTY>) => setForm((prev) => ({ ...prev, ...change }));
 
   const send = (url: string, method: string, body: object, done: string, after?: () => void) => {
@@ -88,12 +93,15 @@ export default function AdminEventsClient({ events, products }: { events: Campus
         image_url: imageUrl,
         start_at: new Date(form.startAt).toISOString(),
         ends_at: new Date(form.endsAt).toISOString(),
+        kind,
+        university_uid: institution?.university_uid ?? null,
       },
       t.admin.eventAdded,
       () => {
         setIsAdding(false);
         setForm(EMPTY);
         setImageUrl(null);
+        setInstitution(null);
       },
     );
   };
@@ -195,6 +203,16 @@ export default function AdminEventsClient({ events, products }: { events: Campus
           <form id="admin-event-form" onSubmit={addEvent} className="flex flex-col gap-4">
             <ImageUpload label={t.admin.coverPhoto} folder="events" aspect={2.5} value={imageUrl} onUploaded={setImageUrl} />
             <Field label={t.admin.eventName}><input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} className={FIELD} /></Field>
+            <Field label={t.events.kindLabel}>
+              <select value={kind} onChange={(e) => setKind(e.target.value as EventKind)} className={FIELD}>
+                {EVENT_KINDS.map((k) => <option key={k} value={k}>{t.events.kinds[k]}</option>)}
+              </select>
+            </Field>
+            <div className="flex flex-col gap-1 text-sm">
+              <span className="font-semibold">{t.events.institutionOptional}</span>
+              <InstitutionPicker label={t.events.institutionOptional} value={institution} onChange={setInstitution} />
+              <span className="text-xs text-muted">{t.events.institutionOptionalHint}</span>
+            </div>
             <Field label={t.admin.place}><input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} className={FIELD} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t.admin.starts}><input required type="datetime-local" value={form.startAt} onChange={(e) => set({ startAt: e.target.value })} className={FIELD} /></Field>

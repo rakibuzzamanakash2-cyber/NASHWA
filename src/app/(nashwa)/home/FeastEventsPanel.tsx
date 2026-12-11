@@ -29,7 +29,7 @@ export default async function FeastEventsPanel({ events }: { events: Event[] }) 
           <div className="px-4 py-6 text-center">
             <p className="text-sm font-semibold">{t.panel.noEvents}</p>
             <p className="mt-1 text-xs text-muted">{t.panel.noEventsText}</p>
-            <Link href="/feasts-events" className="mt-2 inline-block text-xs font-semibold text-brand hover:underline">
+            <Link href="/shop/dashboard?tab=events" className="mt-2 inline-block text-xs font-semibold text-brand hover:underline">
               {t.panel.hostEvent}
             </Link>
           </div>
@@ -39,9 +39,10 @@ export default async function FeastEventsPanel({ events }: { events: Event[] }) 
             const day = start.toLocaleDateString(locale, { day: "numeric", timeZone: "Asia/Dhaka" });
             const month = start.toLocaleDateString(locale, { month: "short", timeZone: "Asia/Dhaka" });
             return (
-              <div
+              <Link
                 key={event.event_uid}
-                className="flex gap-3 px-3.5 py-3"
+                href={`/feasts-events/${event.event_uid}`}
+                className="flex gap-3 px-3.5 py-3 hover:bg-page"
               >
                 {/* Date Block */}
                 <div className="shrink-0 w-12 flex flex-col items-center justify-center bg-[#fdf0ef] py-2 px-1 rounded-lg border border-line h-fit">
@@ -68,7 +69,7 @@ export default async function FeastEventsPanel({ events }: { events: Event[] }) 
                     <Photo src={event.image_url} alt={event.title} fill sizes="44px" className="object-cover" />
                   </div>
                 )}
-              </div>
+              </Link>
             );
           })
         )}

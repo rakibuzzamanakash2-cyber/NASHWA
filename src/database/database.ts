@@ -25,6 +25,7 @@ import {
   Notification,
   CampusEvent,
   EventProduct,
+  EventInterest,
   Report,
 } from "./table";
 import { runMigrations } from "./migrations";
@@ -97,6 +98,7 @@ async function run() {
     await client.query(Notification);
     await client.query(CampusEvent);
     await client.query(EventProduct);
+    await client.query(EventInterest);
     await client.query(Report);
     await runMigrations(client);
     console.log("✅ Tables ready. Existing data was kept.");
