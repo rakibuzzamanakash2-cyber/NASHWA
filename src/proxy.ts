@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { LANG_COOKIE, LANG_COOKIE_AGE, LANG_HEADER, LANG_PARAM } from "@/i18n/types";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
@@ -85,4 +86,21 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(siteUrl("/shop/dashboard"));
     }
   }
+
+  return withLinkLanguage(request);
+}
+
+// A link with ?lang=bn (or en) opens in that language. Someone who already
+// picked a language keeps theirs; anyone else (a first visit, or Facebook and
+// WhatsApp fetching a preview) gets the link's language, and it is remembered.
+function withLinkLanguage(request: NextRequest) {
+  const wanted = request.nextUrl.searchParams.get(LANG_PARAM);
+  if (wanted !== "en" && wanted !== "bn") return;
+  if (request.cookies.get(LANG_COOKIE)?.value) return;
+
+  const headers = new Headers(request.headers);
+  headers.set(LANG_HEADER, wanted);
+  const response = NextResponse.next({ request: { headers } });
+  response.cookies.set(LANG_COOKIE, wanted, { path: "/", maxAge: LANG_COOKIE_AGE, sameSite: "lax" });
+  return response;
 }

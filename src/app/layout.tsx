@@ -7,40 +7,35 @@ import { Toast } from "@/zustand/Toast";
 import AuthStoreSetup from "@/zustand/authSetup";
 import SocketProvider from "@/components/SocketProvider";
 import { LanguageProvider } from "@/i18n/client";
-import { getLang } from "@/i18n/server";
+import { getLang, getT } from "@/i18n/server";
+import { defaultShareImage, ogLocale } from "@/lib/shareMeta";
 
 export const viewport: Viewport = {
   themeColor: "#b3504a",
 };
 
-export const metadata: Metadata = {
-  // Lets share pictures and links use the full site address
-  metadataBase: siteUrl("/"),
-  title: "Nashwa — Student Entrepreneur Marketplace",
-  description:
-    "Nashwa is a social e-commerce platform for student entrepreneurs of Bangladesh. Discover unique handcrafted products, follow your favourite shops, and support campus businesses.",
-  keywords: [
-    "Nashwa",
-    "student marketplace",
-    "Bangladesh",
-    "campus shopping",
-    "student entrepreneurs",
-  ],
-  openGraph: {
-    title: "Nashwa — buy from students on your campus",
-    description: "Food, crafts, clothes and services from student shops. Pay cash when it arrives.",
-    siteName: "Nashwa",
-    locale: "en_BD",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Nashwa — buy from students on your campus" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Nashwa — buy from students on your campus",
-    description: "Food, crafts, clothes and services from student shops. Pay cash when it arrives.",
-    images: ["/og.png"],
-  },
-};
+// Site-wide title, search text and link preview, in the visitor's language.
+// Pages that have their own preview (products, shops, events) replace these.
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  const image = { url: defaultShareImage(lang), width: 1200, height: 630, alt: t.meta.shareTitle };
+  return {
+    // Lets share pictures and links use the full site address
+    metadataBase: siteUrl("/"),
+    title: t.meta.siteTitle,
+    description: t.meta.siteDescription,
+    keywords: ["Nashwa", "নাশওয়া", "student marketplace", "Bangladesh", "campus shopping", "student entrepreneurs", "শিক্ষার্থী উদ্যোক্তা"],
+    openGraph: {
+      title: t.meta.shareTitle,
+      description: t.meta.shareDescription,
+      siteName: "Nashwa",
+      locale: ogLocale(lang),
+      type: "website",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title: t.meta.shareTitle, description: t.meta.shareDescription, images: [image.url] },
+  };
+}
 
 export default async function RootLayout({
   children,

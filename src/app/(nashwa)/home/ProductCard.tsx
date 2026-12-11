@@ -4,7 +4,7 @@
 import { taka } from "@/lib/taka";
 import { useState, useEffect } from "react";
 import Photo from "@/components/Photo";
-import { useT } from "@/i18n/client";
+import { shareLink, useLang, useT } from "@/i18n/client";
 import { categoryName } from "@/i18n/category";
 import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
@@ -48,6 +48,7 @@ export default function ProductCard({
   hideFollowButton = false,
 }: Props) {
   const t = useT();
+  const lang = useLang();
   const addToast = useToastStore((s) => s.addToast);
   const [showComments, setShowComments] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -130,7 +131,7 @@ export default function ProductCard({
   };
 
   const handleShare = () => {
-    const url = `${window.location.origin}/product/${product.product_uid}`;
+    const url = shareLink(`/product/${product.product_uid}`, lang);
     navigator.clipboard
       .writeText(url)
       .then(() => addToast(t.card.linkCopied, "success"))

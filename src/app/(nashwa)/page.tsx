@@ -7,12 +7,16 @@ import AIChatPanel from "./home/AIChatPanel";
 import MobileAIChat from "./home/MobileAIChat";
 import WelcomeStrip from "./home/WelcomeStrip";
 import TopShopsPanel from "./home/TopShopsPanel";
+import type { Metadata } from "next";
+import { getLang, getT } from "@/i18n/server";
+import { languageLinks } from "@/lib/shareMeta";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Nashwa — Student Entrepreneur Marketplace",
-  description: "Discover unique products from student entrepreneurs across Bangladesh.",
-};
+// The tab title and search text, in the visitor's language
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  return { title: t.meta.siteTitle, description: t.meta.homeDescription, alternates: languageLinks("/", lang) };
+}
 
 export default async function Homepage() {
   const { user } = await authMe();

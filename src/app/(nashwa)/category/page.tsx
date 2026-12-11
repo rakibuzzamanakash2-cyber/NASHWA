@@ -9,7 +9,7 @@ import { categoryName } from "@/i18n/category";
 // The browser tab title, in the visitor's language
 export async function generateMetadata() {
   const t = await getT();
-  return { title: `${t.titles.categories} - Nashwa`, description: "Browse products from student shops by category." };
+  return { title: `${t.titles.categories} - Nashwa`, description: t.meta.categoriesDescription };
 }
 
 export const dynamic = "force-dynamic";
