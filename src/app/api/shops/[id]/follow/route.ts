@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         await pool.query(`
           INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link)
           VALUES ($1, $2, $3, 'follow', $4, $5, $6)
-        `, [notifUid, shopRes.rows[0].owner_uid, id, "New Follower", `${followerName} started following your shop`, `/shop/${id}`]);
+        `, [notifUid, shopRes.rows[0].owner_uid, id, "New follower", `${followerName} started following your shop.`, `/shop/${id}`]);
 
         if (global.io) {
           global.io.to(`user:${shopRes.rows[0].owner_uid}`).emit("notification:new", { title: `${followerName} started following your shop`, unread: 1 });

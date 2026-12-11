@@ -151,15 +151,15 @@ export async function POST(req: NextRequest) {
     }
 
     await client.query(
-      `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order','New Order Request',$4,$5)`,
-      [crypto.randomUUID(), shop.owner_uid, shopUid, `New order request for ৳${totalAmount.toFixed(0)}`, `/shop/dashboard`],
+      `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order','New order',$4,$5)`,
+      [crypto.randomUUID(), shop.owner_uid, shopUid, `${customerName.trim()} ordered for ৳${totalAmount.toFixed(0)}.`, `/shop/dashboard?tab=orders`],
     );
 
     await client.query("COMMIT");
 
     if (messageUid) await broadcastChatMessage(messageUid, user.uid);
     if (global.io) {
-      global.io.to(`user:${shop.owner_uid}`).emit("notification:new", { title: "New order request!", unread: 1 });
+      global.io.to(`user:${shop.owner_uid}`).emit("notification:new", { title: "New order", unread: 1 });
     }
 
     return NextResponse.json({ success: true, orderUid, total: totalAmount });

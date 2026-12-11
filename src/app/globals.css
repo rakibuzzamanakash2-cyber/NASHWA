@@ -24,6 +24,21 @@
   --radius-3xl: 0.875rem;
 }
 
+/* Laptops and bigger screens: Anek Bangla looks small next to most fonts, so
+   text goes one step up there. Phones keep the sizes above. */
+@media (min-width: 64rem) {
+  :root {
+    --text-2xs: 0.875rem;
+    --text-2xs--line-height: 1.25rem;
+    --text-xs: 0.9375rem;
+    --text-xs--line-height: 1.375rem;
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5rem;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.5rem;
+  }
+}
+
 /* Used by the comment section */
 :root {
   --brand: var(--color-brand);
@@ -59,6 +74,11 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+}
+
+/* A calm cover for a shop or event without a photo */
+.cover-plain {
+  background-color: #f5ebe9;
 }
 
 /* Checks of a red gamcha. Used where a shop or an event has no cover photo. */

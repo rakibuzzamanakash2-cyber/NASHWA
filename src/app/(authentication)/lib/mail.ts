@@ -45,7 +45,7 @@ export const mail_passwordResetOTP = async (
   try {
     const mailOptions = {
       to: email,
-      subject: "Password Reset Request - Nashwa",
+      subject: "Reset your Nashwa password",
       html: `
         <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 400px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
           <h2 style="color: #3D634C; margin-bottom: 10px;">Nashwa - Bangladesh</h2>
@@ -78,7 +78,7 @@ export const mail_shopApproved = async (email: string, shopName: string) => {
   try {
     const mailOptions = {
       to: email,
-      subject: `Congratulations! Your shop "${shopName}" is approved`,
+      subject: `Your shop "${shopName}" is approved`,
       html: `
         <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 400px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
           <h2 style="color: #3D634C; margin-bottom: 10px;">Nashwa - Bangladesh</h2>
@@ -101,7 +101,7 @@ export const mail_shopRejected = async (email: string, shopName: string, reason:
   try {
     const mailOptions = {
       to: email,
-      subject: `Update regarding your shop request "${shopName}"`,
+      subject: `About your shop request "${shopName}"`,
       html: `
         <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 400px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
           <h2 style="color: #BA5B55; margin-bottom: 10px;">Nashwa - Bangladesh</h2>
@@ -127,7 +127,7 @@ export const mail_shopRejected = async (email: string, shopName: string, reason:
 export const mail_changeEmailOTP = async (email: string, otp: string, otpExpMin: number) => {
   await sendMail({
     to: email,
-    subject: "Confirm your new email address - Nashwa",
+    subject: "Confirm your new email for Nashwa",
     html: `
       <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 400px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
         <h2 style="color: #3D634C; margin-bottom: 10px;">Nashwa - Bangladesh</h2>

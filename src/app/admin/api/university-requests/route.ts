@@ -82,10 +82,10 @@ export async function POST(request: Request) {
       await sendNotification({
         userUid: ownerUid,
         type: action === "approve" ? "university_approved" : "university_rejected",
-        title: action === "approve" ? "Community Join Approved!" : "Community Join Rejected",
+        title: action === "approve" ? "University request approved" : "University request not approved",
         body: action === "approve"
-          ? `Your request for "${shopName}" to join the "${uniName}" community has been approved.`
-          : `Your request for "${shopName}" to join the "${uniName}" community was rejected.`,
+          ? `${shopName} is now part of ${uniName} on Nashwa.`
+          : `${shopName} couldn't join ${uniName}. Check your student ID and send the request again.`,
         link: "/shop/dashboard",
       });
     }

@@ -3,6 +3,7 @@
 
 import { taka } from "@/lib/taka";
 import { PlainPhoto } from "@/components/Photo";
+import EventCoverFallback from "@/components/EventCoverFallback";
 import { useState, useTransition, useEffect, useRef, useCallback, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
@@ -646,8 +647,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {myEvents.map((event) => (
                     <article key={event.event_uid} className="card flex flex-col overflow-hidden">
-                      <div className="gamcha relative h-36">
-                        <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                      <div className="cover-plain relative h-36">
+                        <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" fallback={<EventCoverFallback />} />
                       </div>
                       <div className="flex flex-1 flex-col gap-3 p-4">
                         <div>

@@ -95,10 +95,13 @@ export default async function Homepage() {
 
   return (
     <div className="flex flex-1 min-h-0 overflow-hidden gap-4">
-      {/* Left sidebar */}
-      <aside className="hidden xl:flex w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
-        <TopShopsPanel shops={shops} userId={user?.uid || null} followedShops={userFollowedShops} />
-      </aside>
+      {/* Left sidebar. With only one or two shops a "top shops" list looks
+          empty, so the feed gets the space until there are more. */}
+      {shops.length >= 3 && (
+        <aside className="hidden xl:flex w-90 2xl:w-110 shrink-0 min-h-0 flex-col gap-4">
+          <TopShopsPanel shops={shops} userId={user?.uid || null} followedShops={userFollowedShops} />
+        </aside>
+      )}
       <div className="flex-1 min-w-0 flex flex-col gap-4">
         <HomeFeedClient
           initialProducts={initialProducts}

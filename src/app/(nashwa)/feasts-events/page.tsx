@@ -1,6 +1,7 @@
 import type { QueryResultRow } from "pg";
 import Link from "next/link";
 import Photo from "@/components/Photo";
+import EventCoverFallback from "@/components/EventCoverFallback";
 import PageShell, { EmptyState } from "@/components/PageShell";
 import pool from "@/database/pool";
 import { Pin, Calendar } from "@mynaui/icons-react";
@@ -61,8 +62,8 @@ export default async function FeastsEventsPage() {
 
             return (
               <article key={event.event_uid} className="card overflow-hidden flex flex-col">
-                <div className="gamcha relative h-44">
-                  <Photo src={event.image_url} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover" />
+                <div className="cover-plain relative h-44">
+                  <Photo src={event.image_url} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover" fallback={<EventCoverFallback />} />
                   <p className="absolute left-3 bottom-3 rounded-lg bg-white px-3 py-1.5 text-center leading-none">
                     <span className="block text-2xl font-bold leading-none text-brand">{formatDhaka(start, { day: "numeric" })}</span>
                     <span className="block mt-0.5 text-xs font-semibold leading-none">{formatDhaka(start, { month: "short" })}</span>

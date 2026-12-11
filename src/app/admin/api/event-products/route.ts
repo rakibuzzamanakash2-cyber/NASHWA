@@ -99,10 +99,10 @@ export async function POST(request: Request) {
       await sendNotification({
         userUid: ownerUid,
         type: action === "approve" ? "event_product_approved" : "event_product_rejected",
-        title: action === "approve" ? "Product Approved for Event!" : "Product Rejected for Event",
+        title: action === "approve" ? "Added to the event" : "Not added to the event",
         body: action === "approve"
-          ? `Your product "${productTitle}" from "${shopName}" has been approved to participate in "${eventTitle}".`
-          : `Your product "${productTitle}" wasn't accepted for "${eventTitle}". It is now listed as a regular product.`,
+          ? `"${productTitle}" from ${shopName} is now part of ${eventTitle}.`
+          : `"${productTitle}" wasn't accepted for ${eventTitle}. It is now listed as a regular product.`,
         link: "/shop/dashboard",
       });
     }
