@@ -1,3 +1,7 @@
+// FROZEN. The updates NASHWA used before Prisma (001 to 011). They only run on
+// a database made the old way, to bring it up to date before Prisma takes it
+// over. New changes go in prisma/schema.prisma and prisma/migrations, never here.
+
 import type { PoolClient } from "pg";
 
 // Changes for databases that already exist. Each one runs once, in order,

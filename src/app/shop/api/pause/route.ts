@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pool from "@/database/pool";
+import prisma from "@/database/prisma";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { PAUSE_NOTE_MAX, readBackOn } from "@/lib/shopControls";
 
@@ -27,14 +27,13 @@ export async function POST(request: Request) {
   if (!backOn.ok) return NextResponse.json({ error: "Pick a date from today to one year ahead" }, { status: 400 });
 
   try {
-    const res = await pool.query(
-      `UPDATE shop SET is_paused = $1, pause_note = $2, paused_until = $3
-       WHERE shop_uid = $4 AND owner_uid = $5`,
-      body.paused
-        ? [true, note || null, backOn.date, activeShopUid, user.uid]
-        : [false, null, null, activeShopUid, user.uid],
-    );
-    if (!res.rowCount) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    const res = await prisma.shop.updateMany({
+      where: { shop_uid: activeShopUid, owner_uid: user.uid },
+      data: body.paused
+        ? { is_paused: true, pause_note: note || null, paused_until: backOn.date ? new Date(`${backOn.date}T00:00:00Z`) : null }
+        : { is_paused: false, pause_note: null, paused_until: null },
+    });
+    if (!res.count) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("pause error:", err);

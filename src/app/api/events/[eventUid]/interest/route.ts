@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pool from "@/database/pool";
+import prisma from "@/database/prisma";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
 // POST — "I'm going" on or off. Body: { going: boolean }
@@ -21,22 +21,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ eve
 
   try {
     // Only an event that is showing and not over
-    const ev = await pool.query(
-      `SELECT 1 FROM campus_event WHERE event_uid = $1 AND is_active = TRUE AND ends_at > NOW()`,
-      [eventUid],
-    );
-    if (!ev.rowCount) return NextResponse.json({ error: "This event is over or no longer available" }, { status: 404 });
+    const ev = await prisma.campusEvent.findFirst({
+      where: { event_uid: eventUid, is_active: true, ends_at: { gt: new Date() } },
+      select: { event_uid: true },
+    });
+    if (!ev) return NextResponse.json({ error: "This event is over or no longer available" }, { status: 404 });
 
+    const key = { event_uid: eventUid, user_uid: user.uid };
     if (going) {
-      await pool.query(
-        `INSERT INTO event_interest (event_uid, user_uid) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
-        [eventUid, user.uid],
-      );
+      await prisma.eventInterest.upsert({ where: { event_uid_user_uid: key }, create: key, update: {} });
     } else {
-      await pool.query(`DELETE FROM event_interest WHERE event_uid = $1 AND user_uid = $2`, [eventUid, user.uid]);
+      await prisma.eventInterest.deleteMany({ where: key });
     }
-    const count = await pool.query(`SELECT COUNT(*)::int AS n FROM event_interest WHERE event_uid = $1`, [eventUid]);
-    return NextResponse.json({ success: true, going, count: count.rows[0].n });
+    const count = await prisma.eventInterest.count({ where: { event_uid: eventUid } });
+    return NextResponse.json({ success: true, going, count });
   } catch (err) {
     console.error("event interest error:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

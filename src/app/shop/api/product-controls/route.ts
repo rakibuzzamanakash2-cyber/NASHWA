@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pool from "@/database/pool";
+import prisma from "@/database/prisma";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { readStock } from "@/lib/shopControls";
 
@@ -25,12 +25,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const found = await pool.query(
-      `SELECT p.status FROM product p JOIN shop s ON s.shop_uid = p.shop_uid
-       WHERE p.product_uid = $1 AND p.shop_uid = $2 AND s.owner_uid = $3`,
-      [productUid, activeShopUid, user.uid],
-    );
-    const status = found.rows[0]?.status;
+    const found = await prisma.product.findFirst({
+      where: { product_uid: productUid, shop_uid: activeShopUid, shop: { owner_uid: user.uid } },
+      select: { status: true },
+    });
+    const status = found?.status;
     // Deleted, taken down or under a check: these controls don't apply
     if (status !== "active" && status !== "hidden") {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
@@ -39,12 +38,12 @@ export async function POST(request: Request) {
     if (action === "stock") {
       const read = readStock(body.stock);
       if (!read.ok) return NextResponse.json({ error: "Stock must be a whole number from 0" }, { status: 400 });
-      await pool.query(`UPDATE product SET stock_count = $1 WHERE product_uid = $2`, [read.stock, productUid]);
+      await prisma.product.update({ where: { product_uid: productUid }, data: { stock_count: read.stock } });
       return NextResponse.json({ success: true, stock: read.stock });
     }
 
     const next = action === "hide" ? "hidden" : "active";
-    await pool.query(`UPDATE product SET status = $1 WHERE product_uid = $2`, [next, productUid]);
+    await prisma.product.update({ where: { product_uid: productUid }, data: { status: next } });
     return NextResponse.json({ success: true, status: next });
   } catch (err) {
     console.error("product-controls error:", err);
