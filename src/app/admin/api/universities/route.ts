@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const { admin } = await adminAuthMe();
     if (!admin) {
@@ -79,7 +79,7 @@ export async function PATCH(request: Request) {
 
     // Build update dynamic query parts
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     let counter = 1;
 
     if (logo_url !== undefined) {

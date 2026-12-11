@@ -26,7 +26,7 @@ const AdminLogoutButton = () => {
         } else {
           addToast(result.message || "Logout failed", "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error during logout", "error");
       }
     });

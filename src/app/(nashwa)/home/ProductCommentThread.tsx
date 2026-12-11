@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { PlainPhoto } from "@/components/Photo";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
 import { Heart } from "@mynaui/icons-react";
@@ -40,12 +41,12 @@ function timeAgo(dateStr: string) {
 function Avatar({ name, url }: { name: string; url?: string | null }) {
   return (
     <div style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, overflow: "hidden", background: "var(--brand-light)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, color: "var(--brand)" }}>
-      {url ? <img src={url} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : name.charAt(0).toUpperCase()}
+      <PlainPhoto src={url} alt={name} className="h-full w-full object-cover" fallback={name.charAt(0).toUpperCase()} />
     </div>
   );
 }
 
-export default function ProductCommentThread({ productUid, shopUid, currentUserId, currentUserRole, shopOwnerUid }: Props) {
+export default function ProductCommentThread({ productUid, currentUserId, currentUserRole, shopOwnerUid }: Props) {
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [text, setText] = useState("");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -63,10 +64,12 @@ export default function ProductCommentThread({ productUid, shopUid, currentUserI
       .finally(() => setLoading(false));
 
     const socket = connectSocket();
-    socket.on("comment:new", (c: CommentRow) => {
+    const onComment = (c: CommentRow) => {
       if (c.product_uid === productUid) setComments(prev => [...prev, c]);
-    });
-    return () => { socket.off("comment:new"); };
+    };
+    socket.on("comment:new", onComment);
+    // Remove only this thread's listener; other open threads keep theirs
+    return () => { socket.off("comment:new", onComment); };
   }, [productUid]);
 
   const threads = useMemo<CommentNode[]>(() => {
@@ -104,7 +107,12 @@ export default function ProductCommentThread({ productUid, shopUid, currentUserI
   const likeComment = async (commentUid: string) => {
     if (!currentUserId) { addToast("Please sign in", "error"); return; }
     const isLiked = likedComments.has(commentUid);
-    setLikedComments(prev => { const n = new Set(prev); isLiked ? n.delete(commentUid) : n.add(commentUid); return n; });
+    setLikedComments(prev => {
+      const n = new Set(prev);
+      if (isLiked) n.delete(commentUid);
+      else n.add(commentUid);
+      return n;
+    });
     setComments(prev => prev.map(c => c.comment_uid === commentUid ? { ...c, like_count: c.like_count + (isLiked ? -1 : 1) } : c));
     try {
       await fetch(`/api/products/${productUid}/comments/${commentUid}/like`, {

@@ -32,7 +32,7 @@ export const mail_verifyAccountOTP = async (
     const info = await sendMail(mailOptions);
     return info;
     
-  } catch (error) {
+  } catch {
     throw new Error("Could not send verification email");
   }
 };
@@ -69,7 +69,7 @@ export const mail_passwordResetOTP = async (
     const info = await sendMail(mailOptions);
     return info;
     
-  } catch (error) {
+  } catch {
     throw new Error("Could not send password reset email");
   }
 };

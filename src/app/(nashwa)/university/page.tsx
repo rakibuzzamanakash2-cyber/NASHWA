@@ -1,5 +1,5 @@
 import PageShell, { EmptyState } from "@/components/PageShell";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import pool from "@/database/pool";
 import { Building } from "@mynaui/icons-react";
@@ -46,11 +46,7 @@ export default async function UniversityPage() {
           {universities.map((uni) => (
             <Link key={uni.university_uid} href={`/university/${uni.university_uid}`} className="card group flex items-center gap-3.5 p-3.5 hover:border-brand transition-colors">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand/10 text-brand flex items-center justify-center">
-                {uni.logo_url ? (
-                  <Image src={uni.logo_url} alt="" fill sizes="64px" className="object-cover" />
-                ) : (
-                  <Building size={26} stroke={1.5} />
-                )}
+                <Photo src={uni.logo_url} alt="" fill sizes="64px" className="object-cover" fallback={<Building size={26} stroke={1.5} />} />
               </div>
               <div className="min-w-0">
                 <h2 className="text-base font-bold leading-tight group-hover:text-brand">{uni.university_name}</h2>

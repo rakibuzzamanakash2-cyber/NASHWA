@@ -18,7 +18,7 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const { user, setActiveShop } = useAuthStore();
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const handleShopClick = () => {
     if (shop.status === "pending") {
@@ -47,7 +47,7 @@ const ShopListItem = ({ shop }: ShopListItemProps) => {
         } else {
           addToast(result.message || "Failed to switch shop", "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error! Please try again.", "error");
       }
     });

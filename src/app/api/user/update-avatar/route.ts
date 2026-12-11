@@ -8,7 +8,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Security check failed." }, { status: 403 });
     }
 
-    let body: any = {};
+    let body: { imageUrl?: string } = {};
     try {
       body = await request.json();
     } catch (e) {

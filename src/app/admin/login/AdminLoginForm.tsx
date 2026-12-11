@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Lock, Mail, Key, Eye, EyeOff } from "@mynaui/icons-react";
+import { Lock, Mail, Eye, EyeOff } from "@mynaui/icons-react";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
 
@@ -10,7 +10,7 @@ const AdminLoginForm = () => {
   const addToast = useToastStore((s) => s.addToast);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const admin_email = (formData.get("admin_email") as string).trim();
     const password = formData.get("password") as string;
 
@@ -38,7 +38,7 @@ const AdminLoginForm = () => {
       } else {
         return { error: result.message };
       }
-    } catch (error) {
+    } catch {
       return { error: "Network error! Please try again." };
     }
   };

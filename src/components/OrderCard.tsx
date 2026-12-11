@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import { Check, Package } from "@mynaui/icons-react";
 import { taka } from "@/lib/taka";
@@ -112,7 +112,7 @@ export default function OrderCard({ order, title, contact, footer, renderItemExt
               <li key={item.id} className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-                    {item.image_url ? <Image src={item.image_url} alt="" fill sizes="56px" className="object-cover" /> : <Package size={22} stroke={1.5} />}
+                    <Photo src={item.image_url} alt="" fill sizes="56px" className="object-cover" fallback={<Package size={22} stroke={1.5} />} />
                   </span>
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="line-clamp-2 leading-snug">

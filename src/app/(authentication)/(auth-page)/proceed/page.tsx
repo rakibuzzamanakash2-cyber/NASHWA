@@ -20,7 +20,7 @@ const Proceed = async () => {
     <div className="min-w-full flex justify-center">
       <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
-        <p className="text-sm">Looks like you're new to Nashwa</p>
+        <p className="text-sm">Looks like you&apos;re new to Nashwa.</p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
           <Mail
@@ -42,16 +42,16 @@ const Proceed = async () => {
           href="/registration"
           className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-1 rounded-lg"
         >
-          <p className="leading-none">Proceed to create an account</p>
+          <p className="leading-none">Create an account</p>
         </Link>
 
         <div className="flex flex-col leading-none gap-1 w-fit">
-          <p className="text-sm">Already a customer?</p>
+          <p className="text-sm">Already have an account?</p>
           <Link
             href="/email"
             className="text-xs text-brand hover:underline w-fit"
           >
-            Try with another email.
+            Use another email
           </Link>
         </div>
       </div>

@@ -2,7 +2,7 @@ import pool from "@/database/pool";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import bcrypt from "bcryptjs";
-import { verifyJWT } from "./jwtUtils";
+import { verifyJWT, type TokenPayload } from "./jwtUtils";
 import { User, Shop } from "@/zustand/authStore";
 
 export type AuthMeResult = {
@@ -20,7 +20,7 @@ export const authMe = cache(async (): Promise<AuthMeResult> => {
     return { user: null, activeShopUid: null, clearCookies: false };
   }
 
-  let payload: any = null;
+  let payload: TokenPayload | null = null;
   let needsRefresh = false;
 
   if (accessToken) {
@@ -37,6 +37,10 @@ export const authMe = cache(async (): Promise<AuthMeResult> => {
   }
 
   const { uid, sessionId } = payload;
+  // A token from another step (like a sign-up code) is not a session
+  if (!uid || !sessionId) {
+    return { user: null, activeShopUid: null, clearCookies: true };
+  }
 
   try {
     const sessionRes = await pool.query(

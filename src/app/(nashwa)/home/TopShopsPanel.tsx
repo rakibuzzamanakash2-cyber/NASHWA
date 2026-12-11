@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import { Star } from "@mynaui/icons-react";
 
@@ -18,7 +18,6 @@ interface Shop {
 
 export default function TopShopsPanel({
   shops,
-  userId,
   followedShops,
 }: {
   shops: Shop[];
@@ -79,11 +78,7 @@ export default function TopShopsPanel({
               className="group flex gap-3 px-3.5 py-3 hover:bg-brand/5 transition-colors"
             >
               <div className="relative w-14 h-14 shrink-0 rounded-lg overflow-hidden bg-brand/10 text-brand text-2xl font-bold flex items-center justify-center">
-                {shop.profile_photo_url ? (
-                  <Image src={shop.profile_photo_url} alt="" fill sizes="56px" className="object-cover" />
-                ) : (
-                  shop.shop_name[0]?.toUpperCase()
-                )}
+                <Photo src={shop.profile_photo_url} alt="" fill sizes="56px" className="object-cover" fallback={shop.shop_name[0]?.toUpperCase()} />
               </div>
               <div className="min-w-0 text-xs text-muted">
                 <p className="text-base font-semibold leading-tight text-[#1a1a1a] truncate group-hover:text-brand">{shop.shop_name}</p>

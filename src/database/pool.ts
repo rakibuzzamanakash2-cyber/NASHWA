@@ -32,7 +32,7 @@ async function verify() {
   try {
     await pool.query("SELECT NOW()");
     console.log("DB connected successfully");
-  } catch (err) {
+  } catch {
     console.error("Error connecting to DB");
   }
 }

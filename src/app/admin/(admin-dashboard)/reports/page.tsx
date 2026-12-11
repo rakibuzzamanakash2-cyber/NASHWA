@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
@@ -16,7 +17,7 @@ export default async function AdminReportsPage() {
     redirect("/admin/login");
   }
 
-  let reports: any[] = [];
+  let reports: ComponentProps<typeof AdminReportsClient>["reports"] = [];
 
   try {
     const reportsRes = await pool.query(`

@@ -97,7 +97,7 @@ export async function POST(request: Request) {
 
     response.cookies.delete("create-shop-token");
     return response;
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error creating shop:", error);
     return NextResponse.json(
       { message: "Failed to submit request." },

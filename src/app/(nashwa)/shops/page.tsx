@@ -3,7 +3,7 @@ import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import FollowShopButton from "@/components/FollowShopButton";
 import { Search } from "@mynaui/icons-react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +70,7 @@ export default async function ShopsPage({
       WHERE s.status = 'approved' AND s.is_blocked = FALSE
     `;
 
-    const params: any[] = [currentUid];
+    const params: unknown[] = [currentUid];
 
     if (q.trim()) {
       queryText += ` AND (s.shop_name ILIKE $2 OR s.shop_description ILIKE $2 OR pu.university_name ILIKE $2 OR u.username ILIKE $2)`;
@@ -146,11 +146,7 @@ function ShopGrid({ shops, canFollow }: { shops: ShopRow[]; canFollow: boolean }
       {shops.map((shop) => (
         <article key={shop.shop_uid} className="card flex gap-3 p-3.5 min-w-0">
           <Link href={`/shop/${shop.shop_uid}`} tabIndex={-1} aria-hidden="true" className="relative h-18 w-18 shrink-0 overflow-hidden rounded-lg bg-brand/10 text-brand flex items-center justify-center font-bold text-3xl">
-            {shop.profile_photo_url ? (
-              <Image src={shop.profile_photo_url} alt="" fill sizes="72px" className="object-cover" />
-            ) : (
-              shop.shop_name[0]?.toUpperCase()
-            )}
+            <Photo src={shop.profile_photo_url} alt="" fill sizes="72px" className="object-cover" fallback={shop.shop_name[0]?.toUpperCase()} />
           </Link>
 
           <div className="min-w-0 flex-1">

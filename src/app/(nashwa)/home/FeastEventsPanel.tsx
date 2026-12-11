@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Photo from "@/components/Photo";
 
 interface Event {
   event_uid: string;
@@ -56,11 +57,7 @@ export default function FeastEventsPanel({ events }: { events: Event[] }) {
                 {/* Event Image */}
                 {event.image_url && (
                   <div className="shrink-0 w-11 h-11 overflow-hidden rounded border border-line bg-[#f4f4f4] relative">
-                    <img
-                      src={event.image_url}
-                      alt={event.title}
-                      className="w-full h-full object-cover"
-                    />
+                    <Photo src={event.image_url} alt={event.title} fill sizes="44px" className="object-cover" />
                   </div>
                 )}
               </div>

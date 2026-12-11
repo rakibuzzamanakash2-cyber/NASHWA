@@ -22,7 +22,7 @@ export async function GET(
     );
 
     return NextResponse.json({ success: true, reviews: reviewsRes.rows });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error fetching reviews:", err);
     return NextResponse.json(
       { success: false, error: "Failed to fetch reviews" },
@@ -100,7 +100,7 @@ export async function POST(
     });
 
     return NextResponse.json({ success: true, message: "Review submitted successfully!" });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error submitting review:", err);
     return NextResponse.json(
       { success: false, error: "Failed to submit review" },

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const { admin } = await adminAuthMe();
     if (!admin) {

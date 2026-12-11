@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { PlainPhoto } from "@/components/Photo";
 import { useRouter } from "next/navigation";
 import { Building, PlusCircle } from "@mynaui/icons-react";
 import { TabHeader } from "@/app/shop/dashboard/DashboardMenu";
@@ -119,8 +120,7 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
             {universities.map((university) => (
               <li key={university.university_uid} className="flex items-center gap-3 px-4 py-3 text-sm md:px-5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brand/10 text-brand">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {university.logo_url ? <img src={university.logo_url} alt="" className="h-full w-full object-cover" /> : <Building size={22} stroke={1.5} />}
+                  <PlainPhoto src={university.logo_url} alt="" className="h-full w-full object-cover" fallback={<Building size={22} stroke={1.5} />} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-semibold leading-tight">{university.university_name}</p>

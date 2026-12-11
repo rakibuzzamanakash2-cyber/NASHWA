@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
 import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
@@ -62,17 +62,16 @@ export default function SearchResultsClient() {
   const addToast = useToastStore((s) => s.addToast);
 
   const [activeTab, setActiveTab] = useState<"all" | "shops" | "products" | "events" | "communities">("all");
-  const [loading, setLoading] = useState(true);
+  // The search the shown results belong to. While it differs from the
+  // current one, the new results are still loading.
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const loading = Boolean(query) && loadedQuery !== query;
   const [data, setData] = useState<SearchData>({ shops: [], products: [], events: [], communities: [] });
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!query) {
-      setLoading(false);
-      return;
-    }
+    if (!query) return;
 
-    setLoading(true);
     fetch(`/api/search?q=${encodeURIComponent(query)}`)
       .then((res) => res.json())
       .then((d) => {
@@ -87,7 +86,7 @@ export default function SearchResultsClient() {
         addToast("Failed to fetch search results", "error");
       })
       .finally(() => {
-        setLoading(false);
+        setLoadedQuery(query);
       });
   }, [query, addToast]);
 
@@ -175,13 +174,9 @@ export default function SearchResultsClient() {
                       onClick={() => shop.profile_photo_url && setLightboxSrc(shop.profile_photo_url)}
                       className="relative w-12 h-12 rounded-xl overflow-hidden border border-line bg-[#fafafa] shrink-0 cursor-pointer"
                     >
-                      {shop.profile_photo_url ? (
-                        <Image src={shop.profile_photo_url} alt={shop.shop_name} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-bold text-brand text-sm">
+                      <Photo src={shop.profile_photo_url} alt={shop.shop_name} fill className="object-cover" fallback={<div className="w-full h-full flex items-center justify-center font-bold text-brand text-sm">
                           {shop.shop_name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                        </div>} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <Link href={`/shop/${shop.shop_uid}`} className="text-sm font-bold text-[#1a1a1a] hover:text-brand transition-colors truncate block">
@@ -229,15 +224,11 @@ export default function SearchResultsClient() {
                       onClick={() => event.image_url && setLightboxSrc(event.image_url)}
                       className="relative w-16 h-16 rounded-xl overflow-hidden bg-[#fafafa] border border-line shrink-0 cursor-pointer"
                     >
-                      {event.image_url ? (
-                        <Image src={event.image_url} alt={event.title} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-300">
+                      <Photo src={event.image_url} alt={event.title} fill className="object-cover" fallback={<div className="w-full h-full flex items-center justify-center text-gray-300">
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                           </svg>
-                        </div>
-                      )}
+                        </div>} />
                     </div>
                     <div className="min-w-0 flex-1 flex flex-col justify-between">
                       <div>
@@ -268,13 +259,9 @@ export default function SearchResultsClient() {
                       onClick={() => c.logo_url && setLightboxSrc(c.logo_url)}
                       className="relative w-12 h-12 rounded-xl overflow-hidden border border-line bg-[#fafafa] shrink-0 cursor-pointer"
                     >
-                      {c.logo_url ? (
-                        <Image src={c.logo_url} alt={c.university_name} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-bold text-brand text-sm bg-[#fdf0ef]">
+                      <Photo src={c.logo_url} alt={c.university_name} fill className="object-cover" fallback={<div className="w-full h-full flex items-center justify-center font-bold text-brand text-sm bg-[#fdf0ef]">
                           {c.university_name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                        </div>} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <Link href={`/university/${c.university_uid}`} className="text-sm font-bold text-[#1a1a1a] hover:text-brand transition-colors truncate block">

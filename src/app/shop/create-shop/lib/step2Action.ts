@@ -8,7 +8,7 @@ import {
   clearCreateShopCookie,
 } from "./utils";
 
-export async function Step2Action(prevState: any, formData: FormData) {
+export async function Step2Action(_prevState: unknown, formData: FormData) {
   const location = (formData.get("location") as string)?.trim();
   const description = (formData.get("description") as string)?.trim();
 

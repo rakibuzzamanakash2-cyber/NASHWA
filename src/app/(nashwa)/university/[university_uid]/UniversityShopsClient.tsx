@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
+import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
 import { Building, ArrowLeft } from "@mynaui/icons-react";
 import FollowShopButton from "@/components/FollowShopButton";
@@ -55,11 +56,7 @@ export default function UniversityShopsClient({
             onClick={() => setLightboxSrc(university.logo_url)}
             className="relative h-18 w-18 shrink-0 overflow-hidden bg-brand/10 text-brand flex items-center justify-center enabled:cursor-pointer"
           >
-            {university.logo_url ? (
-              <Image src={university.logo_url} alt="" fill sizes="72px" className="object-cover" />
-            ) : (
-              <Building size={30} stroke={1.5} />
-            )}
+            <Photo src={university.logo_url} alt="" fill sizes="72px" className="object-cover" fallback={<Building size={30} stroke={1.5} />} />
           </button>
           <div className="min-w-0">
             <h1 className="text-2xl md:text-3xl font-bold leading-tight text-balance">{university.university_name}</h1>
@@ -79,11 +76,7 @@ export default function UniversityShopsClient({
               <article key={shop.shop_uid} className="card p-3.5 flex flex-col gap-3">
                 <div className="flex items-start gap-3">
                   <Link href={`/shop/${shop.shop_uid}`} tabIndex={-1} aria-hidden="true" className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-brand/10 text-brand flex items-center justify-center font-bold text-2xl">
-                    {shop.profile_photo_url ? (
-                      <Image src={shop.profile_photo_url} alt="" fill sizes="56px" className="object-cover" />
-                    ) : (
-                      shop.shop_name[0]?.toUpperCase()
-                    )}
+                    <Photo src={shop.profile_photo_url} alt="" fill sizes="56px" className="object-cover" fallback={shop.shop_name[0]?.toUpperCase()} />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link href={`/shop/${shop.shop_uid}`} className="block truncate text-base font-bold leading-tight hover:text-brand">
@@ -105,7 +98,7 @@ export default function UniversityShopsClient({
                         onClick={() => setLightboxSrc(image)}
                         className="relative aspect-square overflow-hidden bg-[#eeecea] cursor-pointer"
                       >
-                        <Image src={image} alt="" fill sizes="96px" className="object-cover" />
+                        <ProductPhoto src={image} alt={`Photo ${index + 1}`} sizes="96px" iconSize={18} />
                       </button>
                     ))}
                   </div>

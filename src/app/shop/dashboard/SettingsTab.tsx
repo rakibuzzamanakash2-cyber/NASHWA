@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import { Building, Camera, EditOne, Mail, Pin, Telephone } from "@mynaui/icons-react";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { TabHeader } from "./DashboardMenu";
@@ -55,7 +55,7 @@ export default function SettingsTab(props: SettingsTabProps) {
           aria-label={shop.cover_photo_url ? "View cover photo" : "Add cover photo"}
           className="gamcha relative block h-36 md:h-48 w-full !rounded-none cursor-pointer"
         >
-          {shop.cover_photo_url && <Image src={shop.cover_photo_url} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" className="object-cover" />}
+          <Photo src={shop.cover_photo_url} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" className="object-cover" />
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold leading-none">
             <Camera size={16} /> {shop.cover_photo_url ? "Change cover" : "Add cover"}
           </span>
@@ -68,7 +68,7 @@ export default function SettingsTab(props: SettingsTabProps) {
             aria-label={shop.profile_photo_url ? "View profile photo" : "Add profile photo"}
             className="relative -mt-8 h-24 w-24 shrink-0 overflow-hidden !rounded-full border-4 border-white bg-[#f6e9e8] text-brand cursor-pointer flex items-center justify-center"
           >
-            {shop.profile_photo_url ? <Image src={shop.profile_photo_url} alt="" fill sizes="96px" className="object-cover" /> : <Camera size={26} />}
+            <Photo src={shop.profile_photo_url} alt="" fill sizes="96px" className="object-cover" fallback={<Camera size={26} />} />
             {uploading === "profile" && <Spinner />}
           </button>
           <div className="min-w-0 pt-3">

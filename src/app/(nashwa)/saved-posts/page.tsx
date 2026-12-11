@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ export default async function SavedPostsPage() {
     redirect("/email");
   }
 
-  let savedProducts: any[] = [];
+  let savedProducts: ComponentProps<typeof SavedPostsClient>["initialProducts"] = [];
   let userFollowedShops: string[] = [];
   let userReactedProducts: string[] = [];
 
@@ -49,8 +50,8 @@ export default async function SavedPostsPage() {
     ]);
 
     savedProducts = savedRes.rows;
-    userFollowedShops = followRes.rows.map((r: any) => r.shop_uid);
-    userReactedProducts = reactRes.rows.map((r: any) => r.product_uid);
+    userFollowedShops = followRes.rows.map((r) => r.shop_uid);
+    userReactedProducts = reactRes.rows.map((r) => r.product_uid);
   } catch (err) {
     console.error("Error fetching saved posts data:", err);
   }

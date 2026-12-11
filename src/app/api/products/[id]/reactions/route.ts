@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       isOwner = shopRes.rows[0]?.owner_uid === user.uid;
     }
     return NextResponse.json({ count, reacted, isOwner });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ count: 0, reacted: false, isOwner: false });
   }
 }

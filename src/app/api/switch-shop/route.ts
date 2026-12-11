@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const payload: any = await verifyJWT(availableToken);
+    const payload = await verifyJWT(availableToken);
     if (!payload) {
       return NextResponse.json({ message: "Invalid session" }, { status: 401 });
     }

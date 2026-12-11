@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ export default async function NotificationsPage() {
   const { user } = await authMe();
   if (!user) redirect("/email");
 
-  let notifications: any[] = [];
+  let notifications: ComponentProps<typeof NotificationsClient>["initialNotifications"] = [];
   try {
     const res = await pool.query(
       `SELECT notif_uid, type, title, body, link, is_read, created_at

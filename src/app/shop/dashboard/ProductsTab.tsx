@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import { EditOne, Package, PlusCircle, Search, Trash } from "@mynaui/icons-react";
 import ProductCommentThread from "@/app/(nashwa)/home/ProductCommentThread";
@@ -91,7 +91,7 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                   <li key={product.product_uid}>
                     <div className="flex items-center gap-3 p-3 md:px-4">
                       <span className="relative flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-                        {product.image_url ? <Image src={product.image_url} alt="" fill sizes="72px" className="object-cover" /> : <Package size={24} stroke={1.5} />}
+                        <Photo src={product.image_url} alt="" fill sizes="72px" className="object-cover" fallback={<Package size={24} stroke={1.5} />} />
                       </span>
                       <div className="min-w-0 flex-1">
                         <Link href={`/product/${product.product_uid}`} className="block truncate text-base font-semibold leading-tight hover:text-brand">{product.title}</Link>

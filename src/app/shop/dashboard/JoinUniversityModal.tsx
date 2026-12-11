@@ -49,7 +49,7 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
       }
     };
     fetchUnis();
-  }, []);
+  }, [addToast]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -96,9 +96,9 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
       } else {
         addToast(data.message || "Failed to submit request.", "error");
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      addToast(err.message || "Error submitting request. Please try again.", "error");
+      addToast((err instanceof Error && err.message) || "Error submitting request. Please try again.", "error");
     } finally {
       setIsSubmitting(false);
     }

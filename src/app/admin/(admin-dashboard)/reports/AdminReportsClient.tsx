@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Package } from "@mynaui/icons-react";
@@ -72,7 +72,7 @@ export default function AdminReportsClient({ reports }: { reports: Report[] }) {
           {shown.map((report) => (
             <li key={report.report_uid} className="flex flex-wrap items-start gap-x-4 gap-y-3 px-4 py-4 text-sm md:px-5">
               <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-                {report.product_image ? <Image src={report.product_image} alt="" fill sizes="64px" className="object-cover" /> : <Package size={24} stroke={1.5} />}
+                <Photo src={report.product_image} alt="" fill sizes="64px" className="object-cover" fallback={<Package size={24} stroke={1.5} />} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-base font-bold leading-tight">

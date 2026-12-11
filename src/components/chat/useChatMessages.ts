@@ -20,8 +20,8 @@ export function useChatMessages({ shopUid, customerUid, asShop }: ChatOptions) {
   useEffect(() => {
     if (!shopUid || !customerUid) return;
     let active = true;
-    setMessages([]);
-    setLoading(true);
+    // Each conversation gets its own component (they are keyed by the
+    // conversation), so the messages start empty and loading here.
 
     // Loading the messages also marks them as read
     const load = async () => {

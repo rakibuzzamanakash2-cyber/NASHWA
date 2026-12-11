@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     if (!stateFromGoogle || stateFromGoogle !== stateSecret) {
       throw new Error("invalid_session");
     }
-  } catch (e) {
+  } catch {
     return NextResponse.redirect(
       siteUrl(errorRedirect + "?error=invalid_session"),
     );

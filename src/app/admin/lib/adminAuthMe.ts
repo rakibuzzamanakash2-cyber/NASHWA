@@ -19,7 +19,7 @@ export const adminAuthMe = cache(async (): Promise<AdminAuthResult> => {
     return { admin: null, clearCookies: false };
   }
 
-  const payload: any = await verifyJWT(adminToken);
+  const payload = await verifyJWT(adminToken);
 
   if (!payload) {
     return { admin: null, clearCookies: true };

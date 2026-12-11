@@ -1,6 +1,7 @@
+import type { ComponentProps } from "react";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { taka } from "@/lib/taka";
 import ProductDetailsClient from "./ProductDetailsClient";
@@ -38,7 +39,7 @@ export default async function ProductDetailPage({
   const { productId } = await params;
   const { user } = await authMe();
 
-  let product: any = null;
+  let product: ComponentProps<typeof ProductDetailsClient>["product"] | null = null;
   let imageList: string[] = [];
   let initialIsFollowing = false;
 
@@ -80,11 +81,13 @@ export default async function ProductDetailPage({
     if (user) {
       const followRes = await pool.query(
         "SELECT 1 FROM shop_follow WHERE shop_uid = $1 AND user_uid = $2",
-        [product.shop_uid, user.uid]
+        [productRes.rows[0].shop_uid, user.uid]
       );
       initialIsFollowing = (followRes.rowCount ?? 0) > 0;
     }
   } catch (err) {
+    // Let "not found" pass through; only real errors are logged
+    unstable_rethrow(err);
     console.error("Product detail page error:", err);
     notFound();
   }
@@ -97,6 +100,7 @@ export default async function ProductDetailPage({
     <div className="h-full overflow-y-auto custom-scrollbar w-full pt-1 px-1 md:py-5 md:px-4">
       <div className="max-w-6xl mx-auto">
         <ProductDetailsClient
+          key={product.product_uid}
           product={product}
           images={imageList}
           currentUserId={user?.uid || null}

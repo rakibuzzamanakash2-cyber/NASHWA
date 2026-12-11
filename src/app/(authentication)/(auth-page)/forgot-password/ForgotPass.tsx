@@ -15,7 +15,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
 
-   const handleForgotPassAction = async (prevState: any) => {
+   const handleForgotPassAction = async (_prevState: unknown) => {
     try {
       const response = await fetch("/api/forgot-pass", {
         method: "POST",
@@ -35,7 +35,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
         };
       }
       return { error: result.message };
-    } catch (error) {
+    } catch {
       return { error: "Network error! Please try again" };
     }
   };
@@ -59,7 +59,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
       <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
         <p className="text-sm">
-          Please reset your password. You will get an OTP to your email
+          We will email you a 6-digit code to reset your password.
         </p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
@@ -85,7 +85,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
             disabled={isPending}
             className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer mt-1 rounded-lg"
           >
-            {isPending ? "Sending OTP..." : "Send password reset OTP"}
+            {isPending ? "Sending code..." : "Send me a code"}
           </button>
         </form>
 
@@ -95,7 +95,7 @@ const ForgotPass = ({ email }: ForgotPassFormProps) => {
             href="/password"
             className="text-xs text-brand hover:underline"
           >
-            Login with password
+            Log in with your password
           </Link>
         </div>
       </div>

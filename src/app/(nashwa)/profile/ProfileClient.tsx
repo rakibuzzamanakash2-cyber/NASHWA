@@ -2,7 +2,6 @@
 
 
 import { useState, useRef, useTransition, ChangeEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
@@ -10,6 +9,7 @@ import { useAuthStore } from "@/zustand/authStore";
 import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import ImageCropModal from "@/components/ImageCropModal";
 import PhotoWindow from "@/components/PhotoWindow";
+import Photo, { PlainPhoto } from "@/components/Photo";
 import OrderCard, { OrderCardOrder } from "@/components/OrderCard";
 import OrderFilter, { OrderStatusFilter } from "@/components/OrderFilter";
 import { EmptyState } from "@/components/PageShell";
@@ -126,7 +126,7 @@ export default function ProfileClient({
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [cropType, setCropType] = useState<"avatar" | null>(null);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const [lightboxType, setLightboxType] = useState<"avatar" | null>(null);
+  const [, setLightboxType] = useState<"avatar" | null>(null);
   
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -170,8 +170,8 @@ export default function ProfileClient({
           const d = await res.json();
           addToast(d.message || "Failed to save profile photo", "error");
         }
-      } catch (err: any) {
-        addToast(err.message || "Failed to upload profile photo", "error");
+      } catch (err) {
+        addToast((err instanceof Error && err.message) || "Failed to upload profile photo", "error");
       } finally {
         setIsAvatarUploading(false);
         if (avatarInputRef.current) avatarInputRef.current.value = "";
@@ -240,7 +240,7 @@ export default function ProfileClient({
       } else {
         addToast(data.message || "Failed to update profile", "error");
       }
-    } catch (err) {
+    } catch {
       addToast("Network error", "error");
     } finally {
       setUpdatingInfo(false);
@@ -391,7 +391,7 @@ export default function ProfileClient({
         } else {
           addToast(result.message || "Failed to switch shop", "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error! Please try again.", "error");
       }
     });
@@ -472,7 +472,9 @@ export default function ProfileClient({
       return;
     }
     clearUser();
-    window.location.href = "/";
+    // A full reload, so nothing from the old account stays on screen
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   };
 
   return (
@@ -494,10 +496,11 @@ export default function ProfileClient({
             <div className="relative w-24 h-24 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex justify-center items-center shrink-0 group">
               {user.profile_photo_url ? (
                 <>
-                  <img
+                  <PlainPhoto
                     src={user.profile_photo_url}
                     alt="Profile"
                     className="w-full h-full object-cover"
+                    fallback={<UserCircle size={40} stroke={1.5} className="text-brand" />}
                   />
                   <div
                     onClick={() => {
@@ -604,11 +607,7 @@ export default function ProfileClient({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative w-8 h-8 rounded-full overflow-hidden bg-[#fafafa] border border-line flex items-center justify-center shrink-0">
-                      {shop.profile_photo_url ? (
-                        <Image src={shop.profile_photo_url} alt="" fill className="object-cover" />
-                      ) : (
-                        <div className="text-2xs font-bold text-brand uppercase">{shop.shop_name.slice(0, 1).toUpperCase()}</div>
-                      )}
+                      <Photo src={shop.profile_photo_url} alt="" fill className="object-cover" fallback={<div className="text-2xs font-bold text-brand uppercase">{shop.shop_name.slice(0, 1).toUpperCase()}</div>} />
                     </div>
                     <div className="min-w-0 flex flex-col gap-0.5">
                       <p className="text-xs font-bold text-[#1a1a1a] truncate leading-none">{shop.shop_name}</p>
@@ -758,7 +757,7 @@ export default function ProfileClient({
                   {reviewsList.map((review) => (
                     <li key={review.product_uid} className="flex items-start gap-3 p-4">
                       <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-                        {review.image_url ? <Image src={review.image_url} alt="" fill sizes="56px" className="object-cover" /> : <Package size={22} stroke={1.5} />}
+                        <Photo src={review.image_url} alt="" fill sizes="56px" className="object-cover" fallback={<Package size={22} stroke={1.5} />} />
                       </span>
                       <div className="min-w-0 text-sm">
                         <Link href={`/product/${review.product_uid}`} className="font-semibold hover:text-brand">{review.product_title ?? "Product"}</Link>

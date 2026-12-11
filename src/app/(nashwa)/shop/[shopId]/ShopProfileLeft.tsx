@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { Mail, Pin, Building, Star, Cog } from "@mynaui/icons-react";
+import Photo from "@/components/Photo";
+import { Mail, Pin, Building, Star } from "@mynaui/icons-react";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import FollowShopButton from "@/components/FollowShopButton";
 
@@ -41,32 +41,13 @@ export default function ShopProfileLeft({
     <div className="flex flex-col border border-line bg-white rounded-2xl overflow-hidden">
       {/* Cover Photo Container */}
       <div className="relative h-36 md:h-40 w-full bg-gray-100">
-        {shop.cover_photo_url ? (
-          <Image
-            src={shop.cover_photo_url}
-            alt="Cover"
-            fill
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="gamcha w-full h-full" />
-        )}
+        <Photo src={shop.cover_photo_url} alt="Cover" fill className="object-cover" priority fallback={<div className="gamcha w-full h-full" />} />
 
         {/* Profile Photo Overlapping bottom-left */}
         <div className="absolute -bottom-8 left-4 h-20 w-20 rounded-full border-4 border-white bg-white overflow-hidden shrink-0 z-10 shadow-xs">
-          {shop.profile_photo_url ? (
-            <Image
-              src={shop.profile_photo_url}
-              alt={shop.shop_name}
-              fill
-              className="object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-[#fdf0ef] flex items-center justify-center text-2xl font-bold text-brand">
+          <Photo src={shop.profile_photo_url} alt={shop.shop_name} fill className="object-cover" fallback={<div className="w-full h-full bg-[#fdf0ef] flex items-center justify-center text-2xl font-bold text-brand">
               {shop.shop_name[0]?.toUpperCase()}
-            </div>
-          )}
+            </div>} />
         </div>
       </div>
 

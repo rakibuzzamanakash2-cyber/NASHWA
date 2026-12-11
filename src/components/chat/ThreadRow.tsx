@@ -1,4 +1,5 @@
 import { dayLabel, timeLabel } from "./types";
+import { PlainPhoto } from "@/components/Photo";
 
 interface AvatarProps {
   name: string;
@@ -9,8 +10,7 @@ interface AvatarProps {
 export function ChatAvatar({ name, url, size = "h-11 w-11 text-lg" }: AvatarProps) {
   return (
     <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 font-bold text-brand ${size}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : name[0]?.toUpperCase()}
+      <PlainPhoto src={url} alt="" className="h-full w-full object-cover" fallback={name[0]?.toUpperCase()} />
     </span>
   );
 }

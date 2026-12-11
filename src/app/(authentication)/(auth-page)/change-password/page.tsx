@@ -23,7 +23,7 @@ const Change = async () => {
           uid={payload.uid as string}
         />
         <p className="text-xs text-muted text-center">
-          Note : You will be logged out from all the devices.
+          You&apos;ll be logged out on all your devices.
         </p>
       </div>
     </div>

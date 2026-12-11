@@ -1,9 +1,12 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 
 import { taka } from "@/lib/taka";
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
+import Photo from "@/components/Photo";
+import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
@@ -16,7 +19,48 @@ import OrderWindow from "@/components/OrderWindow";
 import ProductTile from "@/components/ProductTile";
 import { Stars } from "../../profile/ItemReview";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
-import { Bookmark, Heart, Image as ImageIcon, Share, Star } from "@mynaui/icons-react";
+import { Bookmark, Heart, Share, Star } from "@mynaui/icons-react";
+
+
+// One option the customer picks, like Size with S, M, L
+interface Variant {
+  name: string;
+  options: string[];
+}
+
+// One fixed detail, like Fabric: Cotton
+interface Spec {
+  name: string;
+  value: string;
+}
+
+interface Review {
+  review_uid: string;
+  username: string;
+  profile_photo_url: string | null;
+  rating: number;
+  review_text: string | null;
+  created_at: string;
+}
+
+type MoreProduct = Omit<ComponentProps<typeof ProductTile>["product"], "shop_name">;
+
+// The first choice of each option, used as the starting pick
+function firstChoices(raw: string | Variant[] | null | undefined): Record<string, string> {
+  let list: Variant[] = [];
+  try {
+    list = (typeof raw === "string" ? JSON.parse(raw) : raw) ?? [];
+  } catch {
+    return {};
+  }
+  const picks: Record<string, string> = {};
+  if (Array.isArray(list)) {
+    for (const variant of list) {
+      if (variant?.name && Array.isArray(variant.options) && variant.options.length > 0) picks[variant.name] = variant.options[0];
+    }
+  }
+  return picks;
+}
 
 interface ProductDetailsClientProps {
   product: {
@@ -40,8 +84,9 @@ interface ProductDetailsClientProps {
     shop_profile_photo_url: string | null;
     shop_university_name: string | null;
     owner_uid: string;
-    variants?: any;
-    product_details?: any;
+    // Saved as JSON text or already read, depending on where it comes from
+    variants?: string | Variant[] | null;
+    product_details?: string | Spec[] | null;
   };
   images: string[];
   currentUserId: string | null;
@@ -69,17 +114,19 @@ export default function ProductDetailsClient({
   const [loadingLikes, setLoadingLikes] = useState(true);
 
   // More products from this shop state
-  const [moreProducts, setMoreProducts] = useState<any[]>([]);
+  const [moreProducts, setMoreProducts] = useState<MoreProduct[]>([]);
 
   // Reviews & ratings state
-  const [reviews, setReviews] = useState<any[]>([]);
-  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
 
   // Purchase Modal State
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [deliveryType, setDeliveryType] = useState<"standard" | "on_campus">("standard");
-  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  // The first choice of each option is picked to start with. The page gets a
+  // new component for each product, so this only needs to run once.
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() => firstChoices(product.variants));
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
   // Shipping Fields
@@ -92,38 +139,25 @@ export default function ProductDetailsClient({
   const isOwner = currentUserId === product.owner_uid;
 
   // Parse product variants
-  let parsedVariants: any[] = [];
+  let parsedVariants: Variant[] = [];
   try {
-    parsedVariants = typeof product.variants === "string" ? JSON.parse(product.variants) : product.variants;
+    parsedVariants = (typeof product.variants === "string" ? JSON.parse(product.variants) : product.variants) ?? [];
   } catch (e) {
     console.error("Failed to parse variants:", e);
   }
 
   const variants = Array.isArray(parsedVariants)
-    ? parsedVariants.filter((variant: any) => variant?.name && Array.isArray(variant.options) && variant.options.length > 0)
+    ? parsedVariants.filter((variant) => variant?.name && Array.isArray(variant.options) && variant.options.length > 0)
     : [];
 
   // Parse product details (static specifications)
-  let parsedProductDetails: any[] = [];
+  let parsedProductDetails: Spec[] = [];
   try {
-    parsedProductDetails = typeof product.product_details === "string" ? JSON.parse(product.product_details) : product.product_details;
+    parsedProductDetails = (typeof product.product_details === "string" ? JSON.parse(product.product_details) : product.product_details) ?? [];
     if (!Array.isArray(parsedProductDetails)) parsedProductDetails = [];
   } catch (e) {
     console.error("Failed to parse product details:", e);
   }
-
-  // Initialize selected variants
-  useEffect(() => {
-    if (parsedVariants && Array.isArray(parsedVariants)) {
-      const initial: Record<string, string> = {};
-      parsedVariants.forEach((v: any) => {
-        if (v.name && v.options && v.options.length > 0) {
-          initial[v.name] = v.options[0];
-        }
-      });
-      setSelectedVariants(initial);
-    }
-  }, [product.variants]);
 
   // Fetch reactions, saves, and more products from this shop
   useEffect(() => {
@@ -157,14 +191,13 @@ export default function ProductDetailsClient({
       .then((r) => r.json())
       .then((d) => {
         if (active && d.posts) {
-          const filtered = d.posts.filter((p: any) => p.product_uid !== product.product_uid);
+          const filtered = (d.posts as MoreProduct[]).filter((p) => p.product_uid !== product.product_uid);
           setMoreProducts(filtered.slice(0, 4));
         }
       })
       .catch(() => {});
 
     // Reviews list
-    setLoadingReviews(true);
     fetch(`/api/products/${product.product_uid}/reviews`)
       .then((r) => r.json())
       .then((d) => {
@@ -204,13 +237,16 @@ export default function ProductDetailsClient({
     const socket = connectSocket();
     socket.emit("join:product", { productId: product.product_uid });
 
-    socket.on("product:like", (data: { count: number; reacted: boolean; userId: string }) => {
+    const onLike = (data: { productId?: string; count: number; reacted: boolean; userId: string }) => {
+      // The same connection can hear about other products seen before
+      if (data.productId && data.productId !== product.product_uid) return;
       setLikeCount(data.count);
       if (data.userId === currentUserId) setHasLiked(data.reacted);
-    });
+    };
+    socket.on("product:like", onLike);
 
     return () => {
-      socket.off("product:like");
+      socket.off("product:like", onLike);
     };
   }, [product.product_uid, currentUserId]);
 
@@ -347,7 +383,7 @@ export default function ProductDetailsClient({
   const charges = { on_campus: getDeliveryCharge(product, "on_campus"), standard: getDeliveryCharge(product, "standard") };
   const specs = [
     ...(product.category ? [{ name: "Category", value: product.category }] : []),
-    ...parsedProductDetails.filter((detail: any) => detail?.name && detail?.value),
+    ...parsedProductDetails.filter((detail) => detail?.name && detail?.value),
   ];
 
   const buyButton = (look: string) =>
@@ -383,11 +419,7 @@ export default function ProductDetailsClient({
             onClick={() => setLightboxSrc(images[activeImg])}
             className="relative block aspect-square w-full overflow-hidden bg-[#eeecea] enabled:cursor-zoom-in"
           >
-            {images[activeImg] ? (
-              <Image src={images[activeImg]} alt={product.title} fill priority sizes="(max-width: 768px) 100vw, 480px" className="object-cover" />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-[#a09b97]"><ImageIcon size={48} stroke={1.25} aria-label="No photo" /></span>
-            )}
+            <ProductPhoto src={images[activeImg]} alt={product.title} priority sizes="(max-width: 768px) 100vw, 480px" iconSize={48} />
             {product.product_type === "preorder" && (
               <span className="absolute top-3 left-3 rounded-full bg-amber-100 px-3 py-1.5 text-sm font-semibold leading-none text-amber-800">Pre-order</span>
             )}
@@ -403,7 +435,7 @@ export default function ProductDetailsClient({
                   onClick={() => setActiveImg(index)}
                   className={`relative h-16 w-16 shrink-0 overflow-hidden border-2 cursor-pointer ${activeImg === index ? "border-brand" : "border-transparent hover:border-line"}`}
                 >
-                  <Image src={img} alt="" fill sizes="64px" className="object-cover" />
+                  <ProductPhoto src={img} alt={`Photo ${index + 1}`} sizes="64px" iconSize={20} />
                 </button>
               ))}
             </div>
@@ -433,7 +465,7 @@ export default function ProductDetailsClient({
             )}
           </p>
 
-          {variants.map((variant: any) => (
+          {variants.map((variant) => (
             <div key={variant.name} className="flex flex-col gap-2">
               <p className="text-sm font-semibold">{variant.name}</p>
               <div className="flex flex-wrap gap-2">
@@ -490,7 +522,7 @@ export default function ProductDetailsClient({
               {product.description && <p className="max-w-prose whitespace-pre-wrap text-sm wrap-break-word">{product.description}</p>}
               {specs.length > 0 && (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 text-sm">
-                  {specs.map((spec: any, index: number) => (
+                  {specs.map((spec, index) => (
                     <div key={index} className="contents">
                       <dt className="text-muted">{spec.name}</dt>
                       <dd className="wrap-break-word">{spec.value}</dd>
@@ -533,7 +565,7 @@ export default function ProductDetailsClient({
                   {reviews.map((review) => (
                     <li key={review.review_uid} className="flex gap-3 text-sm">
                       <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 font-bold text-brand">
-                        {review.profile_photo_url ? <Image src={review.profile_photo_url} alt="" fill sizes="36px" className="object-cover" /> : review.username?.[0]?.toUpperCase()}
+                        <Photo src={review.profile_photo_url} alt="" fill sizes="36px" className="object-cover" fallback={review.username?.[0]?.toUpperCase()} />
                       </span>
                       <div className="min-w-0">
                         <p className="font-semibold leading-tight">{review.username}</p>
@@ -565,7 +597,7 @@ export default function ProductDetailsClient({
         <section className="card order-first flex flex-col gap-4 p-4 lg:order-none md:p-5">
           <Link href={`/shop/${product.shop_uid}`} className="group flex items-center gap-3">
             <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/10 text-xl font-bold text-brand">
-              {product.shop_profile_photo_url ? <Image src={product.shop_profile_photo_url} alt="" fill sizes="56px" className="object-cover" /> : product.shop_name[0]?.toUpperCase()}
+              <Photo src={product.shop_profile_photo_url} alt="" fill sizes="56px" className="object-cover" fallback={product.shop_name[0]?.toUpperCase()} />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-base font-bold leading-tight group-hover:text-brand">{product.shop_name}</span>

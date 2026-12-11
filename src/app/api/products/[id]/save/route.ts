@@ -16,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await pool.query(`INSERT INTO product_save (product_uid, user_uid) VALUES ($1, $2)`, [id, user.uid]);
       return NextResponse.json({ saved: true });
     }
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

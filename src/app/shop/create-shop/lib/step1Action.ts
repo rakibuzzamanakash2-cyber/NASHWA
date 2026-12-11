@@ -7,7 +7,7 @@ import {
   setCreateShopCookie,
 } from "./utils";
 
-export async function Step1Action(prevState: any, formData: FormData) {
+export async function Step1Action(_prevState: unknown, formData: FormData) {
   const shopName = (formData.get("shopName") as string)?.trim();
   const shopEmail = (formData.get("shopEmail") as string)?.trim();
   const shopPhone = (formData.get("shopPhone") as string)?.trim();

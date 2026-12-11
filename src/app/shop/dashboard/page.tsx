@@ -30,8 +30,8 @@ export default async function ShopDashboardPage() {
     price: string;
     currency: string;
     image_url: string | null;
-    inside_delivery_charge?: any;
-    outside_delivery_charge?: any;
+    inside_delivery_charge?: string | number | null;
+    outside_delivery_charge?: string | number | null;
     free_on_campus_delivery?: boolean;
     reaction_count?: number;
     comment_count?: number;

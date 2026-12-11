@@ -6,8 +6,9 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const tab = searchParams.get("tab") || "explore";
-  const minPrice = Number(searchParams.get("minPrice") || 0);
-  const maxPrice = Number(searchParams.get("maxPrice") || 99999999);
+  // A price that isn't a number is ignored
+  const minPrice = Number(searchParams.get("minPrice")) || 0;
+  const maxPrice = Number(searchParams.get("maxPrice")) || 99999999;
   const category = searchParams.get("category") || "";
   const communityId = searchParams.get("communityId") || "";
   const page = Math.max(1, parseInt(searchParams.get("page") || "1") || 1);
@@ -20,26 +21,23 @@ export async function GET(req: NextRequest) {
   if (tab === "preorder") productTypeFilter = `AND p.product_type = 'preorder'`;
   else if (tab === "explore") productTypeFilter = `AND p.product_type IN ('regular', 'event')`;
 
+  // Values go to the database separately from the SQL text ($1, $2 ...)
+  const values: unknown[] = [minPrice, maxPrice, limit, offset];
+  const nextParam = (value: unknown) => {
+    values.push(value);
+    return `$${values.length}`;
+  };
+  const list = (text: string) => text.split(",").map((item) => item.trim()).filter(Boolean);
+
   let followingJoin = "";
-  let followingFilter = "";
   if (tab === "following" && user) {
-    followingJoin = `JOIN shop_follow sf ON sf.shop_uid = s.shop_uid AND sf.user_uid = '${user.uid}'`;
-    followingFilter = "";
+    followingJoin = `JOIN shop_follow sf ON sf.shop_uid = s.shop_uid AND sf.user_uid = ${nextParam(user.uid)}`;
   } else if (tab === "following" && !user) {
     return NextResponse.json({ products: [], page, hasMore: false });
   }
 
-  let categoryFilter = "";
-  if (category) {
-    const cats = category.split(",").map(c => `'${c.trim().replace(/'/g, "''")}'`).join(",");
-    categoryFilter = `AND p.category IN (${cats})`;
-  }
-
-  let communityFilter = "";
-  if (communityId) {
-    const ids = communityId.split(",").map(id => `'${id.trim().replace(/'/g, "''")}'`).join(",");
-    communityFilter = `AND sju.university_uid IN (${ids})`;
-  }
+  const categoryFilter = category ? `AND p.category = ANY(${nextParam(list(category))}::text[])` : "";
+  const communityFilter = communityId ? `AND sju.university_uid = ANY(${nextParam(list(communityId))}::text[])` : "";
 
   try {
     // Check and block shops with platform debt older than 30 days
@@ -74,7 +72,7 @@ export async function GET(req: NextRequest) {
         ${communityFilter}
       ORDER BY p.created_at DESC
       LIMIT $3 OFFSET $4
-    `, [minPrice, maxPrice, limit, offset]);
+    `, values);
 
     return NextResponse.json({ products: res.rows, page, hasMore: res.rows.length === limit });
   } catch (err) {

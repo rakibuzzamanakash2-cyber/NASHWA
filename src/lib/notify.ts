@@ -33,8 +33,10 @@ export async function sendNotification({
     );
 
     // 2. Broadcast via Socket.io
-    if ((global as any).io) {
-      (global as any).io.to(`user:${userUid}`).emit("notification:new", {
+    // server.js puts the socket server on the global object
+    const io = (globalThis as { io?: { to(room: string): { emit(event: string, data: unknown): void } } }).io;
+    if (io) {
+      io.to(`user:${userUid}`).emit("notification:new", {
         notif_uid: notifUid,
         type,
         title,

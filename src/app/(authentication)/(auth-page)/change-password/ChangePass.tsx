@@ -18,7 +18,7 @@ const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
   const clearUser = useAuthStore((s) => s.clearUser);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const password = formData.get("new-password") as string;
 
     const validation = passwordCheck.safeParse({ password });
@@ -47,7 +47,7 @@ const ChangePass = ({ email, uid }: NewPasswordFormProps) => {
         };
       }
       return { error: result.message };
-    } catch (error) {
+    } catch {
       return { error: "Network error! Please try again" };
     }
   };

@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import Link from "next/link";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
@@ -14,8 +15,8 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
   const { shopId } = await params;
   const { user } = await authMe();
 
-  let shop: any = null;
-  let products: any[] = [];
+  let shop: ComponentProps<typeof ShopProfileLeft>["shop"] | null = null;
+  let products: ComponentProps<typeof ShopProductsClient>["products"] = [];
   let userFollowedShops: string[] = [];
   let userSavedProducts: string[] = [];
   let userReactedProducts: string[] = [];
@@ -80,9 +81,9 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
         pool.query(`SELECT product_uid FROM product_save WHERE user_uid = $1`, [user.uid]),
         pool.query(`SELECT product_uid FROM product_reaction WHERE user_uid = $1`, [user.uid]),
       ]);
-      userFollowedShops = followRes.rows.map((r: any) => r.shop_uid);
-      userSavedProducts = saveRes.rows.map((r: any) => r.product_uid);
-      userReactedProducts = reactRes.rows.map((r: any) => r.product_uid);
+      userFollowedShops = followRes.rows.map((r) => r.shop_uid);
+      userSavedProducts = saveRes.rows.map((r) => r.product_uid);
+      userReactedProducts = reactRes.rows.map((r) => r.product_uid);
     }
   } catch (error) {
     console.error("Error fetching shop profile:", error);
