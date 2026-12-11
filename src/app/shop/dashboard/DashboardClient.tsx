@@ -22,6 +22,7 @@ import Conversation from "@/components/chat/Conversation";
 import ThreadRow, { ChatAvatar } from "@/components/chat/ThreadRow";
 import JoinUniversityModal from "./JoinUniversityModal";
 import PayFeeModal from "./PayFeeModal";
+import FeeDetailsModal from "./FeeDetailsModal";
 import { BottomMenu, DashboardTab, SideMenu, TABS, TabHeader } from "./DashboardMenu";
 import OverviewTab from "./OverviewTab";
 import SalesTab from "./SalesTab";
@@ -62,6 +63,7 @@ interface DashboardClientProps {
     pause_note?: string | null;
     paused_until?: string | null;
     paused_now?: boolean | null;
+    fee_rate?: number | null;
   };
   user: {
     uid: string;
@@ -150,6 +152,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const [isPending, startTransition] = useTransition();
   const shopUnreadCount = useNotificationStore((store) => store.shopUnreadCount);
   const [isPayFeeOpen, setIsPayFeeOpen] = useState(false);
+  const [isFeeDetailsOpen, setIsFeeDetailsOpen] = useState(false);
   // Only products customers can buy now go in a chat order form
   const liveProducts = products.filter((p) => p.status === "active" && stockState(p.stock_count) !== "soldOut");
 
@@ -612,6 +615,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               orders={ordersList}
               revenue={Number(shop.total_revenue || 0)}
               debt={Number(shop.platform_debt || 0)}
+              feeRate={Number(shop.fee_rate ?? 5)}
+              onFeeDetails={() => setIsFeeDetailsOpen(true)}
               unreadMessages={unreadMessages}
               stock={{
                 soldOut: products.filter((p) => p.status === "active" && stockState(p.stock_count) === "soldOut").length,
@@ -926,6 +931,16 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           products={liveProducts}
           onClose={() => setIsOrderFormOpen(false)}
           onSent={() => fetchThreads(false)}
+        />
+      )}
+
+      {isFeeDetailsOpen && (
+        <FeeDetailsModal
+          onClose={() => setIsFeeDetailsOpen(false)}
+          onPay={() => {
+            setIsFeeDetailsOpen(false);
+            setIsPayFeeOpen(true);
+          }}
         />
       )}
 

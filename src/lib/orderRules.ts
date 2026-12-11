@@ -1,6 +1,5 @@
 // Rules shared by the checkout page and the server, so both show the same total
 
-export const PLATFORM_FEE_PERCENT = 0.05;
 export const MAX_QUANTITY = 1000;
 
 type DeliverySettings = {

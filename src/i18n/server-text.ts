@@ -414,6 +414,13 @@ const TEXTS: [en: string, bn: string][] = [
   ["Pick a date from today to one year ahead", "আজ থেকে এক বছরের মধ্যে একটি তারিখ বেছে নিন"],
   // Events
   ["Choose an institution from the list", "তালিকা থেকে একটি প্রতিষ্ঠান বেছে নিন"],
+  // Commission
+  ["Enter a rate from 0 to 50%", "০ থেকে ৫০% এর মধ্যে রেট দিন"],
+  ["Default rate saved.", "ডিফল্ট রেট সেভ হয়েছে।"],
+  ["Rate saved.", "রেট সেভ হয়েছে।"],
+  ["Nashwa fee changed", "নাশওয়া ফি বদলেছে"],
+  ["Your Nashwa fee is now {rate} of the product total on new orders.", "নতুন অর্ডারে আপনার নাশওয়া ফি এখন পণ্যের দামের {rate}।"],
+  ["You pay no Nashwa fee on new orders.", "নতুন অর্ডারে আপনাকে কোনো নাশওয়া ফি দিতে হবে না।"],
 ];
 
 const exact = new Map<string, string>();

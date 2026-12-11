@@ -4,6 +4,7 @@ import { Archive, ChartColumn, Check, ChevronRight, PlusCircle, UsersGroup } fro
 import { orderDate } from "@/components/OrderCard";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
+import { percentText } from "@/lib/commission";
 import { DashboardTab, TabHeader } from "./DashboardMenu";
 import type { OrderAction, ShopOrder } from "./OrdersTab";
 import { useLang, useT } from "@/i18n/client";
@@ -13,6 +14,8 @@ interface OverviewTabProps {
   orders: ShopOrder[];
   revenue: number;
   debt: number;
+  feeRate: number;
+  onFeeDetails: () => void;
   unreadMessages: number;
   stock: { soldOut: number; few: number; hidden: number };
   setup: { label: string; done: boolean; tab: DashboardTab }[];
@@ -22,7 +25,7 @@ interface OverviewTabProps {
   onUpdateOrder: (orderUid: string, status: OrderAction) => void;
 }
 
-export default function OverviewTab({ shopName, orders, revenue, debt, unreadMessages, stock, setup, onOpen, onAddProduct, onPayFee, onUpdateOrder }: OverviewTabProps) {
+export default function OverviewTab({ shopName, orders, revenue, debt, feeRate, onFeeDetails, unreadMessages, stock, setup, onOpen, onAddProduct, onPayFee, onUpdateOrder }: OverviewTabProps) {
   const t = useT();
   const lang = useLang();
   const waiting = orders.filter((order) => order.status === "pending");
@@ -89,12 +92,13 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
           <section className="card flex flex-col gap-3 p-4">
             <div>
               <h2 className="text-base font-bold">{t.dash.nashwaFee}</h2>
-              <p className="text-sm text-muted">{t.dash.n5OfProductsIn}</p>
+              <p className="text-sm text-muted">{feeRate === 0 ? t.fees.noFeeLine : t.fees.rateLine(percentText(feeRate))}</p>
             </div>
             <div className="flex items-center justify-between gap-3">
               <p className="text-2xl font-bold leading-none">{taka(debt)}</p>
               {debt > 0 ? <button type="button" onClick={onPayFee} className={btnPrimary}>{t.dash.payFee}</button> : <p className="text-sm text-muted">{t.dash.nothingToPay}</p>}
             </div>
+            <button type="button" onClick={onFeeDetails} className="w-fit text-sm text-brand hover:underline cursor-pointer">{t.fees.seeDetails}</button>
           </section>
 
           {(stock.soldOut > 0 || stock.few > 0 || stock.hidden > 0) && (

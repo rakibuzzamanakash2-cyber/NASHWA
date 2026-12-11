@@ -5,6 +5,7 @@ import { blockOverdueShops } from "@/lib/platformFees";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import DashboardClient from "./DashboardClient";
 import { pausedSql } from "@/lib/shopControls";
+import { rateSql } from "@/lib/commission";
 
 // The browser tab title, in the visitor's language
 export async function generateMetadata() {
@@ -82,7 +83,7 @@ export default async function ShopDashboardPage() {
               s.platform_debt, s.is_blocked, s.total_revenue,
               s.instagram_url, s.facebook_url,
               s.is_paused, s.pause_note, to_char(s.paused_until, 'YYYY-MM-DD') AS paused_until,
-              ${pausedSql("s")} AS paused_now,
+              ${pausedSql("s")} AS paused_now, ${rateSql("s")}::float AS fee_rate,
               pu.university_name, sju.status AS university_status
        FROM shop s
        LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid
