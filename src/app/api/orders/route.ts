@@ -4,6 +4,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
 import { getDeliveryCharge, isValidQuantity, PLATFORM_FEE_PERCENT } from "@/lib/orderRules";
 import { tooLong } from "@/lib/inputRules";
+import { pausedSql } from "@/lib/shopControls";
 
 class OrderError extends Error {
   constructor(message: string, readonly status = 400) {
@@ -49,11 +50,13 @@ export async function POST(req: NextRequest) {
     await client.query("BEGIN");
 
     const shopRes = await client.query(
-      `SELECT owner_uid, is_blocked FROM shop WHERE shop_uid = $1 AND status = 'approved'`,
+      `SELECT s.owner_uid, s.is_blocked, ${pausedSql("s")} AS paused
+       FROM shop s WHERE s.shop_uid = $1 AND s.status = 'approved'`,
       [shopUid],
     );
     const shop = shopRes.rows[0];
     if (!shop || shop.is_blocked) throw new OrderError("This shop is currently unavailable");
+    if (shop.paused) throw new OrderError("This shop is on a break and not taking orders right now", 409);
     // Buying from your own shop would let a seller fake sales and reviews
     if (shop.owner_uid === user.uid) throw new OrderError("You can't order from your own shop", 403);
 
@@ -86,17 +89,30 @@ export async function POST(req: NextRequest) {
       quantity: number; variant: string | null; lineTotal: number;
     }[] = [];
 
+    // How many of each counted product this order takes
+    const taking = new Map<string, number>();
+
     for (const item of items) {
       if (!isValidQuantity(item?.quantity)) throw new OrderError("Enter a valid quantity");
 
+      // The lock stops two buyers taking the last one at the same time
       const productRes = await client.query(
         `SELECT product_uid, title, price, free_on_campus_delivery,
-                inside_delivery_charge, outside_delivery_charge
-         FROM product WHERE product_uid = $1 AND shop_uid = $2 AND status = 'active'`,
+                inside_delivery_charge, outside_delivery_charge, stock_count
+         FROM product WHERE product_uid = $1 AND shop_uid = $2 AND status = 'active'
+         FOR UPDATE`,
         [item.productUid ?? null, shopUid],
       );
       const product = productRes.rows[0];
       if (!product) throw new OrderError("This product is not available");
+      if (product.stock_count !== null) {
+        const wanted = (taking.get(product.product_uid) ?? 0) + item.quantity;
+        if (product.stock_count <= 0) throw new OrderError(`${product.title} is sold out`, 409);
+        if (wanted > product.stock_count) {
+          throw new OrderError(`Only ${product.stock_count} left of ${product.title}`, 409);
+        }
+        taking.set(product.product_uid, wanted);
+      }
 
       const unitPrice = formData ? Number(formData.unit_price) : Number(product.price);
       const lineTotal = Math.round(unitPrice * item.quantity * 100) / 100;
@@ -118,10 +134,24 @@ export async function POST(req: NextRequest) {
     const orderUid = crypto.randomUUID();
 
     await client.query(
-      `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending')`,
-      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city?.trim() || null, postalCode?.trim() || null, note?.trim() || null, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee],
+      `INSERT INTO order_request (order_uid, shop_uid, buyer_uid, customer_name, customer_email, customer_phone, delivery_address, city, postal_code, note, delivery_type, payment_method, subtotal, delivery_charge, total_amount, platform_fee, status, stock_taken)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'cod',$12,$13,$14,$15,'pending',$16)`,
+      [orderUid, shopUid, user.uid, customerName.trim(), customerEmail.trim(), customerPhone.trim(), deliveryAddress.trim(), city?.trim() || null, postalCode?.trim() || null, note?.trim() || null, deliveryType, subtotal, deliveryCharge, totalAmount, platformFee, taking.size > 0],
     );
+
+    for (const [productUid, quantity] of taking) {
+      const left = await client.query(
+        `UPDATE product SET stock_count = stock_count - $1 WHERE product_uid = $2 RETURNING stock_count, title`,
+        [quantity, productUid],
+      );
+      // The last one went: let the seller know, so they can restock
+      if (left.rows[0]?.stock_count === 0) {
+        await client.query(
+          `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order','Sold out',$4,'/shop/dashboard?tab=posts')`,
+          [crypto.randomUUID(), shop.owner_uid, shopUid, `${left.rows[0].title} is sold out. Add more stock to keep selling it.`],
+        );
+      }
+    }
 
     for (const item of enrichedItems) {
       await client.query(

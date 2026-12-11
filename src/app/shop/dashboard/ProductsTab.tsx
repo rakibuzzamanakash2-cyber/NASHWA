@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Photo from "@/components/Photo";
 import Link from "next/link";
-import { EditOne, Package, PlusCircle, Search, Trash } from "@mynaui/icons-react";
+import { Archive, EditOne, Eye, EyeOff, Package, PlusCircle, Search, Trash } from "@mynaui/icons-react";
 import ProductCommentThread from "@/app/(nashwa)/home/ProductCommentThread";
 import { EmptyState } from "@/components/PageShell";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
+import { stockState } from "@/lib/shopControls";
+import { useToastStore } from "@/zustand/toastStore";
 import { TabHeader } from "./DashboardMenu";
 import { useServerText, useT } from "@/i18n/client";
 import type { Dict } from "@/i18n/en";
@@ -25,6 +28,7 @@ interface ShopProduct {
   product_type?: string;
   status?: string;
   removed_reason?: string | null;
+  stock_count?: number | null;
 }
 
 interface ProductsTabProps<T extends ShopProduct> {
@@ -38,6 +42,7 @@ interface ProductsTabProps<T extends ShopProduct> {
 
 function label(product: ShopProduct, t: Dict) {
   if (product.status === "removed") return t.moderation.sellerRemoved;
+  if (product.status === "hidden") return t.controls.hiddenTag;
   if (product.status === "under_review") return t.moderation.sellerHidden;
   if (product.status === "event_pending") return t.dash.waitingEventApproval;
   if (product.product_type === "preorder") return t.dash.preOrder;
@@ -47,6 +52,50 @@ function label(product: ShopProduct, t: Dict) {
 
 const ICON_BUTTON = "flex h-10 w-10 shrink-0 items-center justify-center cursor-pointer text-muted transition-colors";
 
+function StockTag({ stock, t }: { stock: number | null | undefined; t: Dict }) {
+  const state = stockState(stock);
+  if (state === "untracked") return null;
+  if (state === "soldOut") return <span className="font-semibold text-red-700">{t.controls.soldOut}</span>;
+  if (state === "few") return <span className="font-semibold text-amber-800">{t.controls.onlyLeft(stock as number)}</span>;
+  return <span>{t.controls.inStock(stock as number)}</span>;
+}
+
+// A small box under a product to set how many are left
+function StockEditor({ initial, busy, onSave, onClose }: {
+  initial: number | null | undefined;
+  busy: boolean;
+  onSave: (stock: number | null) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const [value, setValue] = useState(initial == null ? "" : String(initial));
+  const number = value.trim() === "" ? null : Number(value);
+  const valid = number === null || (Number.isInteger(number) && number >= 0 && number <= 100000);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) onSave(number);
+      }}
+      className="flex flex-wrap items-end gap-2 border-t border-line bg-page px-3 py-3 md:px-4"
+    >
+      <label className="flex flex-col gap-1 text-sm font-semibold">
+        {t.controls.stockLabel}
+        <input
+          type="number" inputMode="numeric" min="0" max="100000" step="1" autoFocus
+          placeholder={t.controls.stockPlaceholder}
+          value={value} onChange={(e) => setValue(e.target.value)}
+          className="w-36 rounded-lg border border-line bg-white px-3 py-2 font-normal outline-none focus:border-brand"
+        />
+      </label>
+      <button type="submit" disabled={busy || !valid} className={btnPrimary}>{t.common.save}</button>
+      <button type="button" disabled={busy} onClick={() => onSave(0)} className={btnPlain}>{t.controls.markSoldOut}</button>
+      <button type="button" disabled={busy} onClick={onClose} className={btnPlain}>{t.common.cancel}</button>
+      <p className="w-full text-xs text-muted">{t.controls.stockHint}</p>
+    </form>
+  );
+}
+
 export default function ProductsTab<T extends ShopProduct>({ products, shopUid, userUid, onAdd, onEdit, onDelete }: ProductsTabProps<T>) {
   const t = useT();
   // Nashwa's reasons are saved in English; show them in the seller's language
@@ -54,6 +103,39 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
   const [search, setSearch] = useState("");
   const [openComments, setOpenComments] = useState<string | null>(null);
   const [shown, setShown] = useState(20);
+  const [stockOpen, setStockOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  // Changes show at once; the page reloads its list in the background
+  const [changed, setChanged] = useState<Record<string, Partial<ShopProduct>>>({});
+  const router = useRouter();
+  const addToast = useToastStore((state) => state.addToast);
+
+  const control = async (productUid: string, action: "hide" | "show" | "stock", stock?: number | null) => {
+    setBusy(productUid);
+    try {
+      const res = await fetch("/shop/api/product-controls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+        body: JSON.stringify({ productUid, action, stock }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        addToast(data.error || t.common.networkError, "error");
+        return;
+      }
+      setChanged((prev) => ({
+        ...prev,
+        [productUid]: { ...prev[productUid], ...(action === "stock" ? { stock_count: data.stock } : { status: data.status }) },
+      }));
+      if (action === "stock") setStockOpen(null);
+      addToast(action === "hide" ? t.controls.hiddenToast : action === "show" ? t.controls.shownToast : t.controls.stockSaved, "success");
+      router.refresh();
+    } catch {
+      addToast(t.common.networkError, "error");
+    } finally {
+      setBusy(null);
+    }
+  };
   const matching = products.filter((product) => product.title.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
@@ -90,8 +172,10 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
 
           {matching.length > 0 && (
             <ul className="card divide-y divide-line overflow-hidden">
-              {matching.slice(0, shown).map((product) => {
+              {matching.slice(0, shown).map((original) => {
+                const product = { ...original, ...changed[original.product_uid] };
                 const tag = label(product, t);
+                const canControl = product.status === "active" || product.status === "hidden";
                 const isOpen = openComments === product.product_uid;
                 const comments = product.comment_count ?? 0;
                 const likes = product.reaction_count ?? 0;
@@ -113,6 +197,7 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                         </p>
                         <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                           {tag && <span className={`font-semibold ${product.status === "removed" ? "text-red-700" : "text-amber-800"}`}>{tag}</span>}
+                          {canControl && <StockTag stock={product.stock_count} t={t} />}
                           <span>{t.dash.likes(likes)}</span>
                           <button
                             type="button"
@@ -128,7 +213,31 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                           <p className="mt-1 text-xs text-muted">{t.moderation.reasonLine(st(product.removed_reason))}</p>
                         )}
                       </div>
-                      <div className="flex shrink-0 flex-col sm:flex-row">
+                      <div className="grid shrink-0 grid-cols-2 sm:flex sm:flex-row">
+                        {canControl && (
+                          <button
+                            type="button"
+                            disabled={busy === product.product_uid}
+                            aria-label={product.status === "hidden" ? t.controls.showX(product.title) : t.controls.hideX(product.title)}
+                            title={product.status === "hidden" ? t.controls.show : t.controls.hide}
+                            onClick={() => control(product.product_uid, product.status === "hidden" ? "show" : "hide")}
+                            className={`${ICON_BUTTON} hover:bg-brand/10 hover:text-brand disabled:opacity-50`}
+                          >
+                            {product.status === "hidden" ? <Eye size={20} /> : <EyeOff size={20} />}
+                          </button>
+                        )}
+                        {canControl && (
+                          <button
+                            type="button"
+                            aria-expanded={stockOpen === product.product_uid}
+                            aria-label={t.controls.stockX(product.title)}
+                            title={t.controls.stockLabel}
+                            onClick={() => setStockOpen(stockOpen === product.product_uid ? null : product.product_uid)}
+                            className={`${ICON_BUTTON} hover:bg-brand/10 hover:text-brand`}
+                          >
+                            <Archive size={20} />
+                          </button>
+                        )}
                         {/* A product Nashwa took down can only be deleted */}
                         {product.status !== "removed" && <button type="button" aria-label={t.dash.editX(product.title)} title={t.dash.edit} onClick={() => onEdit(product)} className={`${ICON_BUTTON} hover:bg-brand/10 hover:text-brand`}>
                           <EditOne size={20} />
@@ -138,6 +247,14 @@ export default function ProductsTab<T extends ShopProduct>({ products, shopUid, 
                         </button>
                       </div>
                     </div>
+                    {stockOpen === product.product_uid && (
+                      <StockEditor
+                        initial={product.stock_count}
+                        busy={busy === product.product_uid}
+                        onSave={(stock) => control(product.product_uid, "stock", stock)}
+                        onClose={() => setStockOpen(null)}
+                      />
+                    )}
                     {isOpen && (
                       <div className="border-t border-line bg-page px-3 py-4 md:px-4">
                         <ProductCommentThread productUid={product.product_uid} shopUid={shopUid} currentUserId={userUid} currentUserRole="seller" />

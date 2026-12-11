@@ -126,6 +126,25 @@ const migrations: { id: string; sql: string }[] = [
       CREATE UNIQUE INDEX IF NOT EXISTS partner_university_name_unique ON partner_university (lower(university_name));
     `,
   },
+  {
+    id: "009_shop_controls",
+    sql: `
+      -- 'hidden': the seller took it off the shop for now and can show it again
+      ALTER TABLE product DROP CONSTRAINT IF EXISTS product_status_check;
+      ALTER TABLE product ADD CONSTRAINT product_status_check
+        CHECK (status IN ('active', 'hidden', 'removed', 'blocked', 'event_pending', 'under_review'));
+      -- empty means the seller doesn't count stock
+      ALTER TABLE product ADD COLUMN IF NOT EXISTS stock_count INT;
+      ALTER TABLE product DROP CONSTRAINT IF EXISTS product_stock_check;
+      ALTER TABLE product ADD CONSTRAINT product_stock_check CHECK (stock_count IS NULL OR stock_count >= 0);
+      -- orders that took items from stock give them back if cancelled
+      ALTER TABLE order_request ADD COLUMN IF NOT EXISTS stock_taken BOOLEAN NOT NULL DEFAULT FALSE;
+      -- holiday mode: the shop stays visible but takes no orders
+      ALTER TABLE shop ADD COLUMN IF NOT EXISTS is_paused BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE shop ADD COLUMN IF NOT EXISTS pause_note VARCHAR(200);
+      ALTER TABLE shop ADD COLUMN IF NOT EXISTS paused_until DATE;
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

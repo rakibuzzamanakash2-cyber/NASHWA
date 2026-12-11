@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { taka } from "@/lib/taka";
 import { shareMeta } from "@/lib/shareMeta";
 import ProductDetailsClient from "./ProductDetailsClient";
+import { pausedSql } from "@/lib/shopControls";
 import SiteFooter from "@/components/SiteFooter";
 import { getLang, getT } from "@/i18n/server";
 
@@ -54,7 +55,9 @@ export default async function ProductDetailPage({
       `SELECT p.product_uid, p.title, p.description, p.price, p.original_price,
               p.discount_percent, p.currency, p.category, p.product_type,
               p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
-              p.sold_count, p.avg_rating, p.variants, p.product_details,
+              p.sold_count, p.avg_rating, p.variants, p.product_details, p.stock_count,
+              ${pausedSql("s")} AS shop_paused, s.pause_note AS shop_pause_note,
+              to_char(s.paused_until, 'YYYY-MM-DD') AS shop_paused_until,
               s.shop_uid, s.shop_name, s.shop_location, s.profile_photo_url AS shop_profile_photo_url, s.owner_uid,
               pu.university_name AS shop_university_name
        FROM product p

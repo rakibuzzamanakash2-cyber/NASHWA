@@ -1,3 +1,4 @@
+import { pausedSql } from "@/lib/shopControls";
 import type { ComponentProps } from "react";
 import Link from "next/link";
 import pool from "@/database/pool";
@@ -55,6 +56,7 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
     const shopRes = await pool.query(
       `SELECT s.shop_uid, s.owner_uid, s.shop_name, s.shop_email, s.shop_phone, s.shop_location, s.shop_description, s.shop_bio, s.created_at,
               s.cover_photo_url, s.profile_photo_url, s.instagram_url, s.facebook_url, s.avg_rating,
+              ${pausedSql("s")} AS paused_now, s.pause_note, to_char(s.paused_until, 'YYYY-MM-DD') AS paused_until,
               pu.university_name,
               u.username as owner_username, u.email as owner_email,
               COALESCE(fc.followers_count, 0)::int AS followers_count,
@@ -84,7 +86,7 @@ export default async function ShopProfilePage({ params }: ShopProfileProps) {
       `SELECT p.product_uid, p.title, p.description, p.price, p.original_price,
               p.discount_percent, p.currency, p.category, p.product_type,
               p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
-              p.sold_count, p.like_count, p.avg_rating, p.variants, p.created_at,
+              p.sold_count, p.like_count, p.avg_rating, p.variants, p.created_at, p.stock_count,
               (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1) AS image_url,
               COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.position ASC, pi.id ASC) FROM product_image pi WHERE pi.product_uid = p.product_uid), '[]') AS image_urls,
               (SELECT COUNT(*)::int FROM product_comment pc WHERE pc.product_uid = p.product_uid) AS comment_count,

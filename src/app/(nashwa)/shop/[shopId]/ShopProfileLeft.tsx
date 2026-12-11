@@ -4,7 +4,8 @@ import Photo from "@/components/Photo";
 import { Mail, Pin, Building, Star } from "@mynaui/icons-react";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import FollowShopButton from "@/components/FollowShopButton";
-import { useT } from "@/i18n/client";
+import { useLang, useT } from "@/i18n/client";
+import { backOnText } from "@/lib/shopControls";
 
 interface ShopProfileLeftProps {
   shop: {
@@ -28,6 +29,9 @@ interface ShopProfileLeftProps {
     posts_count: number;
     items_sold_count: number;
     is_following: boolean;
+    paused_now?: boolean;
+    pause_note?: string | null;
+    paused_until?: string | null;
   };
   currentUser: { uid: string; username: string } | null;
   canFollow: boolean;
@@ -39,6 +43,7 @@ export default function ShopProfileLeft({
   canFollow,
 }: ShopProfileLeftProps) {
   const t = useT();
+  const lang = useLang();
   return (
     <div className="flex flex-col border border-line bg-white rounded-2xl overflow-hidden">
       {/* Cover Photo Container */}
@@ -83,6 +88,15 @@ export default function ShopProfileLeft({
           />
         </div>
       </div>
+
+      {shop.paused_now && (
+        <div className="mx-4 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="font-semibold">
+            {shop.paused_until ? t.controls.buyerBackOn(backOnText(shop.paused_until, lang)) : t.controls.buyerOnBreak}
+          </p>
+          {shop.pause_note && <p className="mt-0.5 wrap-break-word">{shop.pause_note}</p>}
+        </div>
+      )}
 
       {/* Bio Section (skip if empty) */}
       {shop.shop_bio && shop.shop_bio.trim() !== "" && (

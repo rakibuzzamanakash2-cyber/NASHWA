@@ -282,6 +282,11 @@ export default function ProductCard({
                   {t.card.preorder}
                 </span>
               )}
+              {product.stock_count === 0 && (
+                <span className="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-full bg-[#1a1a1a]/80 text-white text-2xs font-semibold leading-none">
+                  {t.controls.soldOut}
+                </span>
+              )}
               {images.length > 1 && (
                 <span className="absolute bottom-2 right-2 z-10 px-2 py-1 rounded-full bg-black/60 text-white text-2xs font-semibold leading-none">
                   {t.card.photos(images.length)}

@@ -146,6 +146,11 @@ CREATE TABLE IF NOT EXISTS shop (
   last_payment_at     TIMESTAMPTZ DEFAULT NULL,
   is_blocked          BOOLEAN DEFAULT FALSE,
 
+  -- holiday mode: the shop stays visible but takes no orders
+  is_paused           BOOLEAN NOT NULL DEFAULT FALSE,
+  pause_note          VARCHAR(200) DEFAULT NULL,
+  paused_until        DATE DEFAULT NULL,
+
   created_at          TIMESTAMPTZ DEFAULT NOW(),
   approved_at         TIMESTAMPTZ DEFAULT NULL
 );
@@ -212,13 +217,16 @@ CREATE TABLE IF NOT EXISTS product (
   product_details         JSONB DEFAULT '[]',
 
   status                  VARCHAR(20) DEFAULT 'active'
-                          CHECK (status IN ('active', 'removed', 'blocked', 'event_pending', 'under_review')),
+                          CHECK (status IN ('active', 'hidden', 'removed', 'blocked', 'event_pending', 'under_review')),
   -- what the product was before reports hid it, to put it back if it is fine
   status_before_review    VARCHAR(20),
   -- 'owner' (the seller deleted it) or 'admin' (Nashwa terminated it)
   removed_by              VARCHAR(10),
   removed_reason          TEXT,
   removed_at              TIMESTAMPTZ,
+
+  -- empty means the seller doesn't count stock
+  stock_count             INT DEFAULT NULL CHECK (stock_count IS NULL OR stock_count >= 0),
 
   sold_count              INT DEFAULT 0,
   share_count             INT DEFAULT 0,
@@ -327,6 +335,8 @@ CREATE TABLE IF NOT EXISTS order_request (
   total_amount      NUMERIC(12,2) NOT NULL DEFAULT 0,
   platform_fee      NUMERIC(12,2) NOT NULL DEFAULT 0,
   currency          VARCHAR(10) DEFAULT 'BDT',
+  -- items came out of stock, so a cancel puts them back
+  stock_taken       BOOLEAN NOT NULL DEFAULT FALSE,
 
   status            VARCHAR(20) DEFAULT 'pending'
                     CHECK (status IN ('pending', 'confirmed', 'cancelled', 'completed')),

@@ -1,3 +1,4 @@
+import { readStock } from "@/lib/shopControls";
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
@@ -57,6 +58,8 @@ export async function POST(req: NextRequest) {
       price, originalPrice, discountPercent, insideDeliveryCharge, outsideDeliveryCharge,
     });
     if (numberError) return NextResponse.json({ error: numberError }, { status: 400 });
+    const stock = readStock(body.stockCount);
+    if (!stock.ok) return NextResponse.json({ error: "Stock must be a whole number from 0" }, { status: 400 });
 
     // Verify ownership
     const shopRes = await pool.query(`SELECT owner_uid, status, is_blocked FROM shop WHERE shop_uid = $1`, [shopUid]);
@@ -93,13 +96,13 @@ export async function POST(req: NextRequest) {
       INSERT INTO product (product_uid, shop_uid, title, description, category,
         product_type, price, original_price, discount_percent, currency,
         inside_delivery_charge, outside_delivery_charge, free_on_campus_delivery,
-        variants, product_details, status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+        variants, product_details, status, stock_count)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
     `, [
       productUid, shopUid, title, description || null, category || null,
       finalProductType, price, originalPrice || null, discountPercent || 0, currency === "BDT" ? currency : "BDT",
       insideDeliveryCharge, outsideDeliveryCharge, freeOnCampusDelivery === true,
-      JSON.stringify(variants), JSON.stringify(productDetails), status,
+      JSON.stringify(variants), JSON.stringify(productDetails), status, stock.stock,
     ]);
 
     // Upload images to Cloudinary or save URLs directly

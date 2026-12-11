@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, CalendarArrowDown, ChartColumn, ChatMessages, Cog, ExternalLink, Home, ListCheck, Package, Refresh } from "@mynaui/icons-react";
+import { Bell, CalendarArrowDown, ChartColumn, ChatMessages, Cog, ExternalLink, Home, ListCheck, Package, Refresh, UsersGroup } from "@mynaui/icons-react";
 import { useT } from "@/i18n/client";
 
-export const TABS = ["overview", "orders", "sales", "posts", "events", "messages", "notifications", "settings"] as const;
+export const TABS = ["overview", "orders", "sales", "customers", "posts", "events", "messages", "notifications", "settings"] as const;
 export type DashboardTab = (typeof TABS)[number];
 
 const ITEMS: { id: DashboardTab; Icon: typeof Bell; phone?: boolean }[] = [
@@ -12,6 +12,7 @@ const ITEMS: { id: DashboardTab; Icon: typeof Bell; phone?: boolean }[] = [
   { id: "orders", Icon: ListCheck, phone: true },
   // Not in the phone bar (it is full); phones open it from the overview
   { id: "sales", Icon: ChartColumn },
+  { id: "customers", Icon: UsersGroup },
   { id: "posts", Icon: Package, phone: true },
   { id: "messages", Icon: ChatMessages, phone: true },
   { id: "events", Icon: CalendarArrowDown, phone: true },
