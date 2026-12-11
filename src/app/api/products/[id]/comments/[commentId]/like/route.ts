@@ -3,7 +3,7 @@ import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string; commentId: string }> }) {
-  const { id, commentId } = await params;
+  const { commentId } = await params;
   const { user } = await authMe();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

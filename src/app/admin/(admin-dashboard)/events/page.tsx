@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
@@ -16,8 +17,8 @@ export default async function AdminEventsPage() {
     redirect("/admin/login");
   }
 
-  let events: any[] = [];
-  let submissions: any[] = [];
+  let events: ComponentProps<typeof AdminEventsClient>["events"] = [];
+  let submissions: ComponentProps<typeof AdminEventsClient>["products"] = [];
 
   try {
     // 1. Fetch events

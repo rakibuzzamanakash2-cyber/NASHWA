@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
@@ -16,8 +17,8 @@ export default async function AdminUniversitiesPage() {
     redirect("/admin/login");
   }
 
-  let universities: any[] = [];
-  let joinRequests: any[] = [];
+  let universities: ComponentProps<typeof AdminUniversitiesClient>["universities"] = [];
+  let joinRequests: ComponentProps<typeof AdminUniversitiesClient>["requests"] = [];
 
   try {
     // 1. Fetch universities

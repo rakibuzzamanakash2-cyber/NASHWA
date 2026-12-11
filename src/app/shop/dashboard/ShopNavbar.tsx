@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Bell, Cog } from "@mynaui/icons-react";
 import SwitchToProfileButton from "./SwitchToProfileButton";
 import { connectSocket } from "@/lib/socket-client";
@@ -14,21 +14,22 @@ interface ShopNavbarProps {
 const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
   const { shopUnreadCount, setShopUnreadCount, resetShopNotifications } = useNotificationStore();
 
-  const fetchUnreadCount = async () => {
-    try {
-      const res = await fetch(`/api/notifications?unread_only=true&shopUid=${encodeURIComponent(shopUid)}`, {
-        headers: { "X-Requested-With": "XMLHttpRequest" }
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setShopUnreadCount(data.total_unread || 0);
-      }
-    } catch (err) {
-      console.error("Error fetching shop unread count:", err);
-    }
-  };
 
   useEffect(() => {
+    const fetchUnreadCount = async () => {
+      try {
+        const res = await fetch(`/api/notifications?unread_only=true&shopUid=${encodeURIComponent(shopUid)}`, {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setShopUnreadCount(data.total_unread || 0);
+        }
+      } catch (err) {
+        console.error("Error fetching shop unread count:", err);
+      }
+    };
+
     fetchUnreadCount();
 
     // Listen for local tab read triggers
@@ -45,7 +46,7 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
       window.removeEventListener("shop-notifications:read", handleRead);
       socket.off("notification:new", fetchUnreadCount);
     };
-  }, [shopUid]);
+  }, [shopUid, setShopUnreadCount, resetShopNotifications]);
 
   const handleBellClick = () => {
     window.dispatchEvent(new Event("shop-notifications:open"));

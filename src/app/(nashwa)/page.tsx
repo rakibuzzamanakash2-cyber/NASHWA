@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import HomeFeedClient from "./home/HomeFeedClient";
@@ -16,10 +17,10 @@ export const metadata = {
 export default async function Homepage() {
   const { user } = await authMe();
 
-  let shops: any[] = [];
-  let events: any[] = [];
-  let communities: any[] = [];
-  let initialProducts: any[] = [];
+  let shops: ComponentProps<typeof TopShopsPanel>["shops"] = [];
+  let events: ComponentProps<typeof FeastEventsPanel>["events"] = [];
+  let communities: ComponentProps<typeof HomeFeedClient>["communities"] = [];
+  let initialProducts: ComponentProps<typeof HomeFeedClient>["initialProducts"] = [];
   let userFollowedShops: string[] = [];
   let userSavedProducts: string[] = [];
   let userReactedProducts: string[] = [];
@@ -84,9 +85,9 @@ export default async function Homepage() {
         pool.query(`SELECT product_uid FROM product_save WHERE user_uid = $1`, [user.uid]),
         pool.query(`SELECT product_uid FROM product_reaction WHERE user_uid = $1`, [user.uid]),
       ]);
-      userFollowedShops = followRes.rows.map((r: any) => r.shop_uid);
-      userSavedProducts = saveRes.rows.map((r: any) => r.product_uid);
-      userReactedProducts = reactRes.rows.map((r: any) => r.product_uid);
+      userFollowedShops = followRes.rows.map((r) => r.shop_uid);
+      userSavedProducts = saveRes.rows.map((r) => r.product_uid);
+      userReactedProducts = reactRes.rows.map((r) => r.product_uid);
     }
   } catch (err) {
     console.error("Homepage data error:", err);

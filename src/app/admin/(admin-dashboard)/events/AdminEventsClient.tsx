@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
+import Photo, { PlainPhoto } from "@/components/Photo";
 import { useRouter } from "next/navigation";
 import { Package, PlusCircle } from "@mynaui/icons-react";
 import { TabHeader } from "@/app/shop/dashboard/DashboardMenu";
@@ -118,8 +118,7 @@ export default function AdminEventsClient({ events, products }: { events: Campus
               return (
                 <article key={event.event_uid} className="card flex flex-col overflow-hidden">
                   <div className="gamcha relative h-32">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {event.image_url && <img src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                    <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
                     <div>
@@ -157,7 +156,7 @@ export default function AdminEventsClient({ events, products }: { events: Campus
               return (
                 <li key={`${product.event_uid}-${product.product_uid}`} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 text-sm md:px-5">
                   <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-                    {product.product_image ? <Image src={product.product_image} alt="" fill sizes="64px" className="object-cover" /> : <Package size={24} stroke={1.5} />}
+                    <Photo src={product.product_image} alt="" fill sizes="64px" className="object-cover" fallback={<Package size={24} stroke={1.5} />} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold leading-tight">{product.product_title}, {taka(product.product_price)}</p>

@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(siteUrl("/email"));
     }
 
-    const payload: any = await verifyJWT(availableToken);
+    const payload = await verifyJWT(availableToken);
     if (!payload) {
       return NextResponse.redirect(siteUrl("/email"));
     }

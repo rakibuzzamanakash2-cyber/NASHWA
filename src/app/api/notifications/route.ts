@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   try {
     let whereClause = "";
-    let queryParams: any[] = [];
+    let queryParams: unknown[] = [];
 
     if (shopUid) {
       // Verify shop ownership

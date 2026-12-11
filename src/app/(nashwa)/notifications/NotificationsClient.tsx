@@ -20,9 +20,10 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
     const socket = connectSocket();
     socket.emit("join:user", { userId });
 
-    socket.on("notification:new", (notif: NotificationItem) => {
+    const onNotification = (notif: NotificationItem) => {
       setNotifications((prev) => [notif, ...prev]);
-    });
+    };
+    socket.on("notification:new", onNotification);
 
     // Mark all as read when page opens
     fetch("/api/notifications", {
@@ -32,8 +33,9 @@ export default function NotificationsClient({ initialNotifications, userId }: Pr
       resetUserNotifications();
     }).catch(() => {});
 
-    return () => { socket.off("notification:new"); };
-  }, [userId]);
+    // Remove only this page's listener; the top menu listens too
+    return () => { socket.off("notification:new", onNotification); };
+  }, [userId, resetUserNotifications]);
 
   const fetchNotifications = async () => {
     setLoading(true);

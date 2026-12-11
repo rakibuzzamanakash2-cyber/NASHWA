@@ -39,12 +39,12 @@ const Registration = async () => {
         <RegistrationForm email={payload.email as string} />
 
         <div className="flex flex-col leading-none gap-1 w-fit">
-          <p className="text-sm">Already a customer?</p>
+          <p className="text-sm">Already have an account?</p>
           <Link
             href="/email"
             className="text-xs text-brand hover:underline w-fit"
           >
-            Try with another email.
+            Use another email
           </Link>
         </div>
       </div>

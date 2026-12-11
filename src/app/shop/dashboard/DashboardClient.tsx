@@ -2,7 +2,8 @@
 
 
 import { taka } from "@/lib/taka";
-import { useState, useTransition, useEffect, useRef, ChangeEvent } from "react";
+import { PlainPhoto } from "@/components/Photo";
+import { useState, useTransition, useEffect, useRef, useCallback, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
@@ -24,7 +25,8 @@ import OverviewTab from "./OverviewTab";
 import OrdersTab from "./OrdersTab";
 import ProductsTab from "./ProductsTab";
 import SettingsTab from "./SettingsTab";
-import NotificationList from "@/components/NotificationList";
+import NotificationList, { type NotificationItem } from "@/components/NotificationList";
+import { connectSocket } from "@/lib/socket-client";
 import { EmptyState } from "@/components/PageShell";
 import { useNotificationStore } from "@/zustand/notificationStore";
 import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
@@ -61,8 +63,8 @@ interface DashboardClientProps {
     price: string;
     currency: string;
     image_url: string | null;
-    inside_delivery_charge?: any;
-    outside_delivery_charge?: any;
+    inside_delivery_charge?: string | number | null;
+    outside_delivery_charge?: string | number | null;
     free_on_campus_delivery?: boolean;
     reaction_count?: number;
     comment_count?: number;
@@ -71,7 +73,7 @@ interface DashboardClientProps {
     category?: string | null;
     product_type?: string;
     status?: string;
-    variants?: any;
+    variants?: unknown;
     image_urls?: string[];
   }>;
   recentOrders: Array<{
@@ -208,8 +210,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           const d = await res.json();
           addToast(d.message || "Failed to save cover photo", "error");
         }
-      } catch (err: any) {
-        addToast(err.message || "Failed to upload cover photo", "error");
+      } catch (err) {
+        addToast((err instanceof Error && err.message) || "Failed to upload cover photo", "error");
       } finally {
         setIsCoverUploading(false);
         if (coverInputRef.current) coverInputRef.current.value = "";
@@ -233,8 +235,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           const d = await res.json();
           addToast(d.message || "Failed to save profile photo", "error");
         }
-      } catch (err: any) {
-        addToast(err.message || "Failed to upload profile photo", "error");
+      } catch (err) {
+        addToast((err instanceof Error && err.message) || "Failed to upload profile photo", "error");
       } finally {
         setIsProfileUploading(false);
         if (profileInputRef.current) profileInputRef.current.value = "";
@@ -254,10 +256,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
   const [ordersList, setOrdersList] = useState(recentOrders);
 
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
 
-  const fetchShopNotifications = async () => {
+  const fetchShopNotifications = useCallback(async () => {
     setLoadingNotifications(true);
     try {
       const res = await fetch(`/api/notifications?shopUid=${encodeURIComponent(shop.shop_uid)}`);
@@ -270,9 +272,9 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     } finally {
       setLoadingNotifications(false);
     }
-  };
+  }, [shop.shop_uid]);
 
-  const markShopNotificationsRead = async () => {
+  const markShopNotificationsRead = useCallback(async () => {
     try {
       await fetch("/api/notifications", {
         method: "PATCH",
@@ -285,15 +287,17 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     } catch (err) {
       console.error("Error marking shop notifications as read:", err);
     }
-  };
+  }, [shop.shop_uid]);
 
   useEffect(() => {
     if (activeTab === "notifications") {
+      // Shows "loading" while the list is fetched
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchShopNotifications();
       markShopNotificationsRead();
       window.dispatchEvent(new Event("shop-notifications:read"));
     }
-  }, [activeTab, shop.shop_uid]);
+  }, [activeTab, fetchShopNotifications, markShopNotificationsRead]);
 
   useEffect(() => {
     const handleOpenNotifications = () => setActiveTab("notifications");
@@ -314,9 +318,12 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     };
   }, []);
 
-  useEffect(() => {
+  // When the page sends fresh orders, show them
+  const [lastRecentOrders, setLastRecentOrders] = useState(recentOrders);
+  if (recentOrders !== lastRecentOrders) {
+    setLastRecentOrders(recentOrders);
     setOrdersList(recentOrders);
-  }, [recentOrders]);
+  }
 
   const handleUpdateOrderStatus = async (orderUid: string, newStatus: "confirmed" | "completed" | "cancelled") => {
     const question = {
@@ -365,7 +372,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const [infoFacebook, setInfoFacebook] = useState(shop.facebook_url || "");
 
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [editingProduct, setEditingProduct] = useState<DashboardClientProps["products"][number] | null>(null);
   const [isAddEventOpen, setIsAddEventOpen] = useState(false);
   const [showAssignUniversity, setShowAssignUniversity] = useState(false);
 
@@ -380,7 +387,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
 
-  const fetchEvents = async () => {
+  const fetchEvents = useCallback(async () => {
     setLoadingEvents(true);
     try {
       const res = await fetch(`/api/events?shopUid=${encodeURIComponent(shop.shop_uid)}`);
@@ -391,13 +398,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     } finally {
       setLoadingEvents(false);
     }
-  };
+  }, [shop.shop_uid]);
 
   useEffect(() => {
+    // Shows "loading" while the events are fetched
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (activeTab === "events") fetchEvents();
-  }, [activeTab, shop.shop_uid]);
+  }, [activeTab, fetchEvents]);
 
-  const fetchThreads = async (showLoading = true) => {
+  const fetchThreads = useCallback(async (showLoading = true) => {
     if (showLoading) setLoadingThreads(true);
     try {
       const res = await fetch(`/api/chat?listThreads=true&shopUid=${encodeURIComponent(shop.shop_uid)}`);
@@ -410,19 +419,20 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     } finally {
       if (showLoading) setLoadingThreads(false);
     }
-  };
+  }, [shop.shop_uid]);
 
   // Loaded on every tab, because the menu shows how many messages are unread
   useEffect(() => {
+    // Shows "loading" while the conversations are fetched
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchThreads(true);
-  }, [shop.shop_uid]);
+  }, [fetchThreads]);
 
   // Listen to global socket notifications to re-fetch threads in real-time
   useEffect(() => {
-    const { connectSocket } = require("@/lib/socket-client");
     const socket = connectSocket();
 
-    const handleNewNotification = (data: any) => {
+    const handleNewNotification = (data: { title?: string }) => {
       if (data && data.title && data.title.startsWith("New message from")) {
         fetchThreads(false);
       } else {
@@ -436,7 +446,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
     return () => {
       socket.off("notification:new", handleNewNotification);
     };
-  }, [shop.shop_uid]);
+  }, [fetchThreads, router]);
 
   const handleSwitchToCustomer = () => {
     startTransition(async () => {
@@ -458,7 +468,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         } else {
           addToast(result.redirect || "Failed to switch mode", "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error! Please try again.", "error");
       }
     });
@@ -488,7 +498,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       } else {
         addToast(data.message || "Failed to delete event", "error");
       }
-    } catch (err) {
+    } catch {
       addToast("Network error", "error");
     }
   };
@@ -637,7 +647,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                   {myEvents.map((event) => (
                     <article key={event.event_uid} className="card flex flex-col overflow-hidden">
                       <div className="gamcha relative h-36">
-                        {event.image_url && <img src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                        <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
                       </div>
                       <div className="flex flex-1 flex-col gap-3 p-4">
                         <div>

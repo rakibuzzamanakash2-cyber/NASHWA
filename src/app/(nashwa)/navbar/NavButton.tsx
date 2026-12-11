@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/zustand/authStore";
+import { useAuthStore, type User } from "@/zustand/authStore";
+import { PlainPhoto } from "@/components/Photo";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
 import { Bookmark, Bell, ChatMessages } from "@mynaui/icons-react";
@@ -51,7 +52,7 @@ function NavItem({ href, label, count, Icon, isAuth, onGuest, bounce }: NavItemP
   );
 }
 
-export default function NavButton({ serverUser }: { serverUser: any }) {
+export default function NavButton({ serverUser }: { serverUser: User | null }) {
   const { user, isAuthenticated, setActiveShop } = useAuthStore();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
@@ -64,15 +65,6 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
   const { userUnreadCount, setUserUnreadCount, unreadMessagesCount, setUnreadMessagesCount } = useNotificationStore();
   const [isNewNotif, setIsNewNotif] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
-  // If the profile photo can't be loaded, show the first letter instead
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const photoRef = useRef<HTMLImageElement>(null);
-
-  // The photo can fail before the page is ready, so check it once here too
-  useEffect(() => {
-    const img = photoRef.current;
-    if (img?.complete && img.naturalWidth === 0) setPhotoFailed(true);
-  }, [currentUser?.profile_photo_url]);
   const dropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -85,16 +77,14 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
     return () => document.removeEventListener("mousedown", h);
   }, []);
 
-  const fetchSavedCount = () => {
-    if (!isAuth || !currentUser) return;
-    fetch(`/api/user/saved-count?t=${Date.now()}`)
-      .then((r) => r.json())
-      .then((d) => setSavedCount(d.count || 0))
-      .catch(() => {});
-  };
-
   useEffect(() => {
     if (!isAuth || !currentUser) return;
+    const fetchSavedCount = () => {
+      fetch(`/api/user/saved-count?t=${Date.now()}`)
+        .then((r) => r.json())
+        .then((d) => setSavedCount(d.count || 0))
+        .catch(() => {});
+    };
     fetchSavedCount();
     window.addEventListener("saved-posts:updated", fetchSavedCount);
     return () => {
@@ -137,10 +127,10 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
     return () => {
       socket.off("notification:new", handleNewNotification);
     };
-  }, [isAuth, currentUser]);
+  }, [isAuth, currentUser, setUserUnreadCount, setUnreadMessagesCount]);
 
   const approvedShops =
-    currentUser?.owned_shops?.filter((s: any) => s.status === "approved") || [];
+    currentUser?.owned_shops?.filter((s) => s.status === "approved") || [];
 
   const handleSwitch = (shopUid: string | null) => {
     setDropOpen(false);
@@ -158,7 +148,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
         if (res.ok) {
           const sel =
             currentUser?.owned_shops?.find(
-              (s: any) => s.shop_uid === shopUid,
+              (s) => s.shop_uid === shopUid,
             ) || null;
           setActiveShop(sel);
           addToast(result.message, "success");
@@ -194,19 +184,16 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
             onClick={() => setDropOpen(!dropOpen)}
             className={ITEM}
           >
-            {currentUser.profile_photo_url && !photoFailed ? (
-              <img
-                src={currentUser.profile_photo_url}
-                alt={currentUser.username}
-                ref={photoRef}
-                onError={() => setPhotoFailed(true)}
-                className="w-5.5 h-5.5 rounded-full object-cover border border-line"
-              />
-            ) : (
-              <div className="w-5.5 h-5.5 bg-brand leading-none text-white text-xs font-semibold rounded-full flex justify-center items-center">
-                {currentUser.username[0].toUpperCase()}
-              </div>
-            )}
+            <PlainPhoto
+              src={currentUser.profile_photo_url}
+              alt={currentUser.username}
+              className="w-5.5 h-5.5 rounded-full object-cover border border-line"
+              fallback={
+                <div className="w-5.5 h-5.5 bg-brand leading-none text-white text-xs font-semibold rounded-full flex justify-center items-center">
+                  {currentUser.username[0].toUpperCase()}
+                </div>
+              }
+            />
             <p className="leading-none hidden lg:block whitespace-nowrap">My Account</p>
           </button>
 
@@ -251,7 +238,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
                   <p className="p-2 text-xs text-muted">
                     Switch to Shop
                   </p>
-                  {approvedShops.map((s: any) => (
+                  {approvedShops.map((s) => (
                     <button
                       key={s.shop_uid}
                       onClick={() => handleSwitch(s.shop_uid)}
@@ -259,15 +246,7 @@ export default function NavButton({ serverUser }: { serverUser: any }) {
                       className="w-full p-2 border border-line flex items-center gap-2 text-left text-xs font-semibold text-gray-700 hover:bg-brand/5 cursor-pointer hover:text-brand transition-colors disabled:opacity-50 rounded-lg"
                     >
                       <div className="w-6 h-6 rounded-full bg-white border border-brand flex items-center justify-center text-2xs font-bold text-brand overflow-hidden shrink-0">
-                        {s.profile_photo_url ? (
-                          <img
-                            src={s.profile_photo_url}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          s.shop_name?.[0]?.toUpperCase()
-                        )}
+                        <PlainPhoto src={s.profile_photo_url} alt="" className="w-full h-full object-cover" fallback={s.shop_name?.[0]?.toUpperCase()} />
                       </div>
                       <span className="truncate">{s.shop_name}</span>
                     </button>

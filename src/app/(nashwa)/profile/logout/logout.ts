@@ -14,7 +14,7 @@ export async function logout() {
         [user.sessionId, user.uid],
       );
     }
-  } catch (error) {
+  } catch {
     return {
       success: false,
       message: "Failed to Logout: auth error.",

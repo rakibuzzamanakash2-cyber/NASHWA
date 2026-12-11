@@ -12,7 +12,7 @@ const Step3Form = () => {
   const [nidFile, setNidFile] = useState<File | null>(null);
   const addToast = useToastStore((s) => s.addToast);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, _formData: FormData) => {
     if (!nidFile) {
       return { error: "Please select a PDF file of your NID." };
     }
@@ -42,10 +42,10 @@ const Step3Form = () => {
           redirect: result.redirect ? result.redirect : undefined,
         };
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
       return {
-        error: error.message || "Network error! Please try again.",
+        error: (error instanceof Error && error.message) || "Network error! Please try again.",
       };
     }
   };

@@ -62,7 +62,7 @@ export default function FollowShopButton({
           "success"
         );
         router.refresh();
-      } catch (error) {
+      } catch {
         addToast("Network error. Please try again.", "error");
       }
     });

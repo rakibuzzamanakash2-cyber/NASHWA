@@ -6,6 +6,7 @@ import Lightbox from "@/components/Lightbox";
 import { taka } from "@/lib/taka";
 import OrderFormCard from "./OrderFormCard";
 import type { ChatMessage, OrderFormData } from "./types";
+import { PlainPhoto } from "@/components/Photo";
 
 interface ChatBubbleProps {
   message: ChatMessage;
@@ -26,8 +27,12 @@ export default function ChatBubble({ message, asShop, shopName }: ChatBubbleProp
     return (
       <>
         <button type="button" aria-label="View photo" onClick={() => setIsPhotoOpen(true)} className="block overflow-hidden !rounded-2xl border border-line bg-page cursor-zoom-in">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={message.image_url} alt="" className="block h-52 w-52 object-cover" />
+          <PlainPhoto
+            src={message.image_url}
+            alt=""
+            className="block h-52 w-52 object-cover"
+            fallback={<span className="flex h-52 w-52 items-center justify-center p-4 text-center text-sm text-muted">Photo not available</span>}
+          />
         </button>
         {isPhotoOpen && <Lightbox src={message.image_url} alt="" onClose={() => setIsPhotoOpen(false)} />}
       </>

@@ -11,7 +11,7 @@ const OTPForm = () => {
   const addToast = useToastStore((s) => s.addToast);
   const setUser = useAuthStore((s) => s.setUser);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const otp = formData.get("otp") as string;
 
     try {
@@ -38,7 +38,7 @@ const OTPForm = () => {
       }
 
       return { error: result.message };
-    } catch (error) {
+    } catch {
       return { error: "Network error! Please try again" };
     }
   };
@@ -67,7 +67,7 @@ const OTPForm = () => {
         } else {
           addToast(result.message, "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error! Please try again", "error");
       }
     });
@@ -115,7 +115,7 @@ const OTPForm = () => {
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
         <p className="leading-none">
-          {isPending ? "Verifying..." : "Verify OTP"}
+          {isPending ? "Checking..." : "Verify"}
         </p>
       </button>
 
@@ -127,7 +127,7 @@ const OTPForm = () => {
       >
         <Refresh size={16} stroke={1.5} />
         <p className="leading-none">
-          {isResending ? "Resending..." : "Resend OTP"}
+          {isResending ? "Sending..." : "Send a new code"}
         </p>
       </button>
     </form>

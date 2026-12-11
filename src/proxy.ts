@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     try {
       const decodedAdmin = await jwtVerify(adminToken, secret);
       isAdminAuthenticated = !!decodedAdmin;
-    } catch (error) {}
+    } catch {}
   }
 
   if (isAdminAuthenticated) {
@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get("access-token")?.value;
   const refreshToken = request.cookies.get("refresh-token")?.value;
 
-  let payload: any = null;
+  let payload: { activeShopUid?: string | null; [claim: string]: unknown } | null = null;
 
   try {
     const availableToken = accessToken || refreshToken;
@@ -50,7 +50,7 @@ export async function proxy(request: NextRequest) {
       const decoded = await jwtVerify(availableToken, secret);
       payload = decoded.payload;
     }
-  } catch (error) {}
+  } catch {}
 
   const isAuthenticated = !!payload;
   const activeShopUid = payload?.activeShopUid;

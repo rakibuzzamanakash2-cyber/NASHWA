@@ -30,7 +30,7 @@ const EmailForm = () => {
     router.replace(pathname);
   }, [searchParams, addToast, router, pathname]);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const email = (formData.get("email") as string).trim();
 
     const validation = emailCheck.safeParse({
@@ -71,7 +71,7 @@ const EmailForm = () => {
           values: safeValues,
         };
       }
-    } catch (error) {
+    } catch {
       return {
         error: "Network error! Please try again",
         values: safeValues,
@@ -114,7 +114,7 @@ const EmailForm = () => {
       </div>
 
       <p className="text-xs text-muted text-center">
-        By continuing, you agree to Nashwa's
+        By continuing, you agree to Nashwa&apos;s
         <Link
           href="/terms-conditions"
           className="text-brand hover:underline ml-0.75 mr-0.75"
@@ -147,7 +147,9 @@ const EmailForm = () => {
         type="button"
         disabled={isPending}
         onClick={() =>
-          (window.location.href = "/api/google-auth?from=" + pathname)
+          // Google sign-in starts on the server, so this must be a full page load
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          window.location.assign("/api/google-auth?from=" + encodeURIComponent(pathname))
         }
         className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted disabled:border-transparent cursor-pointer rounded-lg"
       >

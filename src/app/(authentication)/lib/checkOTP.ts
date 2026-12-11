@@ -26,10 +26,10 @@ export async function checkOTP(uid: string, purpose: string, otp: unknown): Prom
     return { ok: false, status: 429, message: "Too many wrong codes. Please request a new one." };
   }
   if (new Date() > row.expires_at) {
-    return { ok: false, status: 410, message: "OTP has expired. Click Resend to get a new OTP." };
+    return { ok: false, status: 410, message: "This code has expired. Tap \"Send a new code\" to get another one." };
   }
   if (!(await bcrypt.compare(otp, row.otp_hash))) {
-    return { ok: false, status: 400, message: "Invalid OTP code" };
+    return { ok: false, status: 400, message: "That code is not right. Check your email and try again." };
   }
 
   const used = await pool.query("DELETE FROM otp WHERE otp_id = $1", [row.otp_id]);

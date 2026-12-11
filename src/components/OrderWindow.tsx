@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import { Minus, Package, Plus } from "@mynaui/icons-react";
 import Field, { FIELD } from "@/components/Field";
 import Modal from "@/components/Modal";
@@ -66,7 +66,7 @@ export default function OrderWindow(props: OrderWindowProps) {
         <form id="order-form" onSubmit={props.onSubmit} className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea] text-[#a09b97]">
-              {image ? <Image src={image} alt="" fill sizes="64px" className="object-cover" /> : <Package size={24} stroke={1.5} />}
+              <Photo src={image} alt="" fill sizes="64px" className="object-cover" fallback={<Package size={24} stroke={1.5} />} />
             </span>
             <div className="min-w-0 flex-1 text-sm">
               <p className="line-clamp-2 font-semibold leading-snug">{title}</p>

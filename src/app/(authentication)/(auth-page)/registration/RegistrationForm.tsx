@@ -35,7 +35,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
     router.replace(pathname);
   }, [searchParams, addToast, router, pathname]);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const username = (formData.get("username") as string).trim();
     const email = (formData.get("email") as string).trim();
     const password = formData.get("password") as string;
@@ -72,7 +72,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         };
       }
       return { error: result.message, values: { username } };
-    } catch (error) {
+    } catch {
       return { error: "Network error! Please try again", values: { username } };
     }
   };
@@ -112,7 +112,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         <input
           type={showPassword ? "text" : "password"}
           name="password"
-          placeholder="Enter password (At least 6 characters)"
+          placeholder="Password, at least 6 characters"
           minLength={6}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
@@ -131,7 +131,7 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
       </div>
 
       <p className="text-xs text-muted text-center">
-        By continuing, you agree to Nashwa's{" "}
+        By continuing, you agree to Nashwa&apos;s{" "}
         <Link
           href="/terms-conditions"
           className="text-brand hover:underline"
@@ -162,7 +162,9 @@ const RegistrationForm = ({ email }: RegisterFormProps) => {
         type="button"
         disabled={isPending}
         onClick={() =>
-          (window.location.href = "/api/google-auth?from=" + pathname)
+          // Google sign-in starts on the server, so this must be a full page load
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          window.location.assign("/api/google-auth?from=" + encodeURIComponent(pathname))
         }
         className="w-full text-sm bg-white hover:text-brand border border-[#23262D] hover:border-brand transition-colors flex items-center justify-center gap-2 py-2.5 text-[#23262D] disabled:text-muted cursor-pointer rounded-lg"
       >

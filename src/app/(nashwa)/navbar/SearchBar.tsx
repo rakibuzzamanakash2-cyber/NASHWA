@@ -3,10 +3,28 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "@mynaui/icons-react";
+import { PlainPhoto } from "@/components/Photo";
+
+// One line in the quick results list
+interface QuickResult {
+  type: "product" | "shop" | "university" | "event";
+  id: string;
+  title: string;
+  subtitle?: string;
+  image_url?: string | null;
+}
+
+// What /api/search sends back (only the fields used here)
+interface SearchResponse {
+  products?: { product_uid: string; title: string; shop_name: string; image_url: string | null }[];
+  shops?: { shop_uid: string; shop_name: string; university_name?: string | null; shop_location?: string | null; profile_photo_url: string | null }[];
+  communities?: { university_uid: string; university_name: string; logo_url: string | null }[];
+  events?: { event_uid: string; title: string; venue: string; image_url: string | null }[];
+}
 
 export default function SearchBar() {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<QuickResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -33,18 +51,18 @@ export default function SearchBar() {
       setLoading(true);
       try {
         const r = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
-        const d = await r.json();
+        const d: SearchResponse = await r.json();
         setResults([
-          ...(d.products || []).slice(0, 4).map((p: any) => ({
+          ...(d.products || []).slice(0, 4).map((p): QuickResult => ({
             type: "product", id: p.product_uid, title: p.title, subtitle: p.shop_name, image_url: p.image_url,
           })),
-          ...(d.shops || []).slice(0, 3).map((s: any) => ({
-            type: "shop", id: s.shop_uid, title: s.shop_name, subtitle: s.university_name || s.shop_location, image_url: s.profile_photo_url,
+          ...(d.shops || []).slice(0, 3).map((s): QuickResult => ({
+            type: "shop", id: s.shop_uid, title: s.shop_name, subtitle: s.university_name || s.shop_location || undefined, image_url: s.profile_photo_url,
           })),
-          ...(d.communities || []).slice(0, 2).map((u: any) => ({
+          ...(d.communities || []).slice(0, 2).map((u): QuickResult => ({
             type: "university", id: u.university_uid, title: u.university_name, image_url: u.logo_url,
           })),
-          ...(d.events || []).slice(0, 2).map((e: any) => ({
+          ...(d.events || []).slice(0, 2).map((e): QuickResult => ({
             type: "event", id: e.event_uid, title: e.title, subtitle: e.venue, image_url: e.image_url,
           })),
         ]);
@@ -57,7 +75,7 @@ export default function SearchBar() {
     }, 380);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent | React.MouseEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
     setOpen(false);
@@ -108,23 +126,23 @@ export default function SearchBar() {
                 key={i}
                 onClick={() => {
                   setOpen(false);
-                  setQuery(r.title || r.name || "");
+                  setQuery(r.title);
                   if (r.type === "product") router.push(`/product/${r.id}`);
                   else if (r.type === "shop") router.push(`/shop/${r.id}`);
                   else if (r.type === "university") router.push(`/university/${r.id}`);
                   else if (r.type === "event") router.push(`/feasts-events`);
-                  else router.push(`/search?q=${encodeURIComponent(r.title || r.name || "")}`);
+                  else router.push(`/search?q=${encodeURIComponent(r.title)}`);
                 }}
                 className="flex items-center gap-2.5 w-full px-3 py-2 text-left bg-white border-b border-line last:border-b-0 hover:bg-[#f4f4f4] transition-colors cursor-pointer"
               >
                 {r.image_url && (
                   <div className="w-8 h-8 rounded overflow-hidden shrink-0 bg-[#f4f4f4] relative">
-                    <img src={r.image_url} alt="" className="w-full h-full object-cover" />
+                    <PlainPhoto src={r.image_url} alt="" className="w-full h-full object-cover" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-[#1a1a1a] truncate">
-                    {r.title || r.name}
+                    {r.title}
                   </p>
                   {r.subtitle && <p className="text-2xs text-muted mt-0.5">{r.subtitle}</p>}
                 </div>
@@ -135,11 +153,11 @@ export default function SearchBar() {
             );
           })}
           <button
-            onClick={handleSubmit as any}
+            onClick={handleSubmit}
             className="flex items-center gap-2 w-full px-3 py-2.5 bg-[#fdf0ef] border-t border-line text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-all cursor-pointer"
           >
             <Search size={14} />
-            <span>View all results for "{query}"</span>
+            <span>View all results for &ldquo;{query}&rdquo;</span>
           </button>
         </div>
       )}

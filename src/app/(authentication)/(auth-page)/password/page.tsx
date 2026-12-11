@@ -19,7 +19,7 @@ const Password = async () => {
     <div className="min-w-full flex justify-center">
       <div className="bg-white mt-5 lg:mt-0 flex flex-col p-6 gap-4 w-full max-w-md border border-line rounded-2xl">
         <Logo />
-        <p className="text-sm">Enter your password to login</p>
+        <p className="text-sm">Enter your password to log in.</p>
 
         <div className="flex justify-center items-center leading-none gap-2 w-fit text-sm">
           <Mail

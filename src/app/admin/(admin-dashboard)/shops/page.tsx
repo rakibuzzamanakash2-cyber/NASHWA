@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
@@ -16,8 +17,8 @@ export default async function AdminShopsPage() {
     redirect("/admin/login");
   }
 
-  let pendingRequests: any[] = [];
-  let approvedShops: any[] = [];
+  let pendingRequests: ComponentProps<typeof AdminShopsClient>["pendingRequests"] = [];
+  let approvedShops: ComponentProps<typeof AdminShopsClient>["approvedShops"] = [];
 
   try {
     const pendingRes = await pool.query(

@@ -20,7 +20,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleClientAction = async (prevState: any, formData: FormData) => {
+  const handleClientAction = async (_prevState: unknown, formData: FormData) => {
     const email = (formData.get("email") as string).trim();
     const password = formData.get("password") as string;
 
@@ -58,7 +58,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
           error: result.message,
         };
       }
-    } catch (error) {
+    } catch {
       return {
         error: "Network error! Please try again",
       };
@@ -126,11 +126,11 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
         disabled={isPending}
         className="w-full text-sm bg-brand border border-brand hover:bg-white hover:text-brand hover:border transition-colors flex items-center justify-center gap-2 py-2.5 text-white disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
       >
-        <p className="leading-none">{isPending ? "Logging in..." : "Login"}</p>
+        <p className="leading-none">{isPending ? "Logging in..." : "Log in"}</p>
       </button>
 
       <p className="text-xs text-muted text-center">
-        By continuing, you agree to Nashwa's{" "}
+        By continuing, you agree to Nashwa&apos;s{" "}
         <Link
           href="/terms-conditions"
           className="text-brand hover:underline"

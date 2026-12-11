@@ -25,9 +25,9 @@ const OTP = async () => {
 
   let headerText;
   if (isVerifyAccount) {
-    headerText = "Please check your email to find Account verification OTP.";
+    headerText = "We emailed you a 6-digit code. Enter it to verify your account.";
   } else if (isPasswordReset) {
-    headerText = "Please check your email to find password reset OTP.";
+    headerText = "We emailed you a 6-digit code. Enter it to reset your password.";
   }
 
   return (

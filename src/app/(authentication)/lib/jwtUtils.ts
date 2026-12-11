@@ -1,9 +1,19 @@
-import { SignJWT, jwtVerify  } from "jose";
+import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { NextResponse } from "next/server";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
-export async function issueJWT(payload: any, expiresIn: string) {
+// What our tokens carry. Each kind of token uses some of these.
+export type TokenPayload = JWTPayload & {
+  uid?: string;
+  sessionId?: string;
+  activeShopUid?: string | null;
+  admin_uid?: string;
+  email?: string;
+  purpose?: string;
+};
+
+export async function issueJWT(payload: TokenPayload, expiresIn: string) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -13,9 +23,9 @@ export async function issueJWT(payload: any, expiresIn: string) {
 
 export async function verifyJWT(token: string) {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify<TokenPayload>(token, secret);
     return payload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

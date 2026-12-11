@@ -3,7 +3,8 @@
 
 import { taka } from "@/lib/taka";
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import Photo from "@/components/Photo";
+import ProductPhoto from "@/components/ProductPhoto";
 import Link from "next/link";
 import { useToastStore } from "@/zustand/toastStore";
 import { connectSocket } from "@/lib/socket-client";
@@ -69,11 +70,13 @@ export default function ProductCard({
   useEffect(() => {
     const socket = connectSocket();
     socket.emit("join:product", { productId: product.product_uid });
-    socket.on("product:like", (d: { productId: string; count: number }) => {
+    const onLike = (d: { productId: string; count: number }) => {
       if (d.productId === product.product_uid) setLikeCount(d.count);
-    });
+    };
+    socket.on("product:like", onLike);
+    // Remove only this card's listener; the other cards keep theirs
     return () => {
-      socket.off("product:like");
+      socket.off("product:like", onLike);
     };
   }, [product.product_uid]);
 
@@ -196,19 +199,14 @@ export default function ProductCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <Link href={`/shop/${product.shop_uid}`} className="shrink-0">
             <div className="w-12 h-12 rounded-full overflow-hidden bg-[#fdf0ef] border border-line flex items-center justify-center relative">
-              {product.shop_profile_photo_url ? (
-                <Image
-                  src={product.shop_profile_photo_url}
-                  alt={product.shop_name}
-                  width={48}
-                  height={48}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="text-lg font-bold text-brand">
-                  {product.shop_name[0]?.toUpperCase()}
-                </span>
-              )}
+              <Photo
+                src={product.shop_profile_photo_url}
+                alt={product.shop_name}
+                width={48}
+                height={48}
+                className="w-full h-full object-cover"
+                fallback={<span className="text-lg font-bold text-brand">{product.shop_name[0]?.toUpperCase()}</span>}
+              />
             </div>
           </Link>
 
@@ -283,29 +281,12 @@ export default function ProductCard({
                     Pre-order
                   </span>
                 )}
-                {images[activeImg] ? (
-                  <Image
-                    src={images[activeImg]}
-                    alt={product.title}
-                    fill
-                    className="object-cover transition-transform duration-300 hover:scale-105"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-300">
-                    <svg
-                      width="32"
-                      height="32"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <rect x="3" y="3" width="18" height="18" rx="2" />
-                      <circle cx="8.5" cy="8.5" r="1.5" />
-                      <polyline points="21 15 16 10 5 21" />
-                    </svg>
-                  </div>
-                )}
+                <ProductPhoto
+                  src={images[activeImg]}
+                  alt={product.title}
+                  sizes="(max-width: 768px) 60vw, 280px"
+                  className="object-cover transition-transform duration-300 hover:scale-105"
+                />
               </div>
             </Link>
 
@@ -319,7 +300,7 @@ export default function ProductCard({
                       activeImg === i ? "border-brand ring-1 ring-brand" : "border-line"
                     }`}
                   >
-                    <Image src={img} alt="" fill className="object-cover" />
+                    <ProductPhoto src={img} alt={`Photo ${i + 1}`} sizes="96px" iconSize={18} />
                     {i === 2 && images.length > 3 && (
                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-2xs font-bold">
                         +{images.length - 3}

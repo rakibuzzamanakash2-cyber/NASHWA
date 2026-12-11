@@ -89,8 +89,8 @@ export async function POST(request: Request) {
     );
 
     return response;
-  } catch (error: any) {
-    console.error("Refresh Token Error:", error.message);
+  } catch (error) {
+    console.error("Refresh Token Error:", error instanceof Error ? error.message : error);
     const response = NextResponse.json(
       { message: "Unauthorized" },
       { status: 401 },

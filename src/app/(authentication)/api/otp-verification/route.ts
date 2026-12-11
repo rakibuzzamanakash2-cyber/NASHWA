@@ -133,7 +133,7 @@ export async function POST(request: Request) {
       const response = NextResponse.json({
         success: true,
         redirect: "/change-password",
-        message: "OTP verified. You can now set a new password.",
+        message: "Code accepted. You can now set a new password.",
         purpose: "password-reset",
       });
 

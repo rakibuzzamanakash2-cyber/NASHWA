@@ -23,13 +23,10 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
 
   useEffect(() => {
     if (state?.error) {
-      if(state.redirect){
-        addToast(state.error, "error");
-       router.replace(state.redirect); 
-      }
       addToast(state.error, "error");
+      if (state.redirect) router.replace(state.redirect);
     }
-  }, [state, addToast]);
+  }, [state, addToast, router]);
 
 
   return (

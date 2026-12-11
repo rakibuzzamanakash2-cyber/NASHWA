@@ -1,5 +1,4 @@
 import Logo from "@/app/(nashwa)/navbar/Logo";
-import Link from "next/link";
 import EmailForm from "./EmailForm";
 
 const AccountEmail = () => {

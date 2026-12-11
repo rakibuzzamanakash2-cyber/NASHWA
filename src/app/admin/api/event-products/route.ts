@@ -3,7 +3,7 @@ import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
 import { sendNotification } from "@/lib/notify";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const { admin } = await adminAuthMe();
     if (!admin) {

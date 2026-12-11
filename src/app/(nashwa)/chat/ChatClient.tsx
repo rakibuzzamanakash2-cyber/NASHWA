@@ -54,6 +54,8 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
   }, []);
 
   useEffect(() => {
+    // The list is only set after the request finishes
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadThreads();
     const socket = connectSocket();
     const onNotification = (data: { title?: string }) => {

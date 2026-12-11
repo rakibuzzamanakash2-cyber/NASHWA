@@ -25,7 +25,7 @@ const SwitchToProfileButton = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const approvedShops = user?.owned_shops?.filter((s: any) => s.status === "approved") || [];
+  const approvedShops = user?.owned_shops?.filter((s) => s.status === "approved") || [];
 
   const handleSwitch = (shopUid: string | null) => {
     setIsOpen(false);
@@ -43,13 +43,13 @@ const SwitchToProfileButton = () => {
 
         if (response.ok) {
           addToast(result.message, "success");
-          const selectedShop = user?.owned_shops?.find((s: any) => s.shop_uid === shopUid) || null;
+          const selectedShop = user?.owned_shops?.find((s) => s.shop_uid === shopUid) || null;
           setActiveShop(selectedShop);
           router.replace(result.redirect);
         } else {
           addToast(result.message || "Switch failed", "error");
         }
-      } catch (error) {
+      } catch {
         addToast("Network error during switch", "error");
       }
     });
@@ -93,7 +93,7 @@ const SwitchToProfileButton = () => {
             <span className="truncate">My Profile (User Mode)</span>
           </button>
 
-          {approvedShops.map((shop: any) => {
+          {approvedShops.map((shop) => {
             const isCurrentShop = activeShop?.shop_uid === shop.shop_uid;
             return (
                <button
