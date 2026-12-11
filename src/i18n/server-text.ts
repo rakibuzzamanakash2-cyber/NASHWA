@@ -412,6 +412,8 @@ const TEXTS: [en: string, bn: string][] = [
   ["Open your shop first", "আগে আপনার দোকান খুলুন"],
   ["Keep the note under 200 characters", "নোট ২০০ অক্ষরের মধ্যে রাখুন"],
   ["Pick a date from today to one year ahead", "আজ থেকে এক বছরের মধ্যে একটি তারিখ বেছে নিন"],
+  // Events
+  ["Choose an institution from the list", "তালিকা থেকে একটি প্রতিষ্ঠান বেছে নিন"],
 ];
 
 const exact = new Map<string, string>();

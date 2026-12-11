@@ -33,6 +33,8 @@ interface UniversityShopsClientProps {
   shops: ShopRow[];
   shopImages: Record<string, string[]>;
   currentUid: string | null;
+  /** Events at this institution, drawn by the server */
+  events?: React.ReactNode;
 }
 
 export default function UniversityShopsClient({
@@ -40,6 +42,7 @@ export default function UniversityShopsClient({
   shops,
   shopImages,
   currentUid,
+  events,
 }: UniversityShopsClientProps) {
   const t = useT();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -68,6 +71,8 @@ export default function UniversityShopsClient({
         </div>
         {university.description && <p className="text-sm max-w-prose">{university.description}</p>}
       </header>
+
+      {events}
 
       {shops.length === 0 ? (
         <EmptyState title={t.lists.noShopsHere} text={t.lists.noShopsHereText} />

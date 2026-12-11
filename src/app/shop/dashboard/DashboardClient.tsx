@@ -1,6 +1,7 @@
 "use client";
 
 
+import Link from "next/link";
 import { taka } from "@/lib/taka";
 import { PlainPhoto } from "@/components/Photo";
 import EventCoverFallback from "@/components/EventCoverFallback";
@@ -136,6 +137,9 @@ interface CampusEvent {
   host_name: string;
   venue: string;
   ends_at: string;
+  product_count?: number;
+  waiting_count?: number;
+  interested_count?: number;
 }
 
 export default function DashboardClient({ shop, user, products = [], recentOrders = [], paymentInfo = null }: DashboardClientProps) {
@@ -683,9 +687,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       </div>
                       <div className="flex flex-1 flex-col gap-3 p-4">
                         <div>
-                          <h2 className="text-lg font-bold leading-tight">{event.title}</h2>
+                          <Link href={`/feasts-events/${event.event_uid}`} target="_blank" className="text-lg font-bold leading-tight hover:text-brand">{event.title}</Link>
                           <p className="text-sm text-muted">{[event.venue, event.host_name].filter(Boolean).join(", ")}</p>
                         </div>
+                        <p className="flex flex-wrap gap-x-4 text-xs text-muted">
+                          <span>{t.events.items(event.product_count ?? 0)}</span>
+                          {!!event.waiting_count && <span className="font-semibold text-amber-800">{t.events.waitingItems(event.waiting_count)}</span>}
+                          <span>{t.events.going(event.interested_count ?? 0)}</span>
+                        </p>
                         {event.description && <p className="line-clamp-2 text-sm">{event.description}</p>}
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                           <EventCountdown endsAt={event.ends_at} />

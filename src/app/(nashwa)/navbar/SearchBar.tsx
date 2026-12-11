@@ -134,7 +134,7 @@ export default function SearchBar() {
                   if (r.type === "product") router.push(`/product/${r.id}`);
                   else if (r.type === "shop") router.push(`/shop/${r.id}`);
                   else if (r.type === "university") router.push(`/university/${r.id}`);
-                  else if (r.type === "event") router.push(`/feasts-events`);
+                  else if (r.type === "event") router.push(`/feasts-events/${r.id}`);
                   else router.push(`/search?q=${encodeURIComponent(r.title)}`);
                 }}
                 className="flex items-center gap-2.5 w-full px-3 py-2 text-left bg-white border-b border-line last:border-b-0 hover:bg-[#f4f4f4] transition-colors cursor-pointer"

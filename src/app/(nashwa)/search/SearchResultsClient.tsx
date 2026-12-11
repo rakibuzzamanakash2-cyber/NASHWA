@@ -236,7 +236,7 @@ export default function SearchResultsClient() {
                     </div>
                     <div className="min-w-0 flex-1 flex flex-col justify-between">
                       <div>
-                        <h4 className="text-xs font-bold text-[#1a1a1a] line-clamp-1">{event.title}</h4>
+                        <Link href={`/feasts-events/${event.event_uid}`} className="block text-xs font-bold text-[#1a1a1a] line-clamp-1 hover:text-brand">{event.title}</Link>
                         <p className="text-2xs text-muted leading-none mt-0.5">{event.venue}</p>
                         {event.description && (
                           <p className="text-2xs text-muted mt-1 line-clamp-2 leading-relaxed">{event.description}</p>

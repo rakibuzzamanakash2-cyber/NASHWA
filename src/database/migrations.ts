@@ -145,6 +145,32 @@ const migrations: { id: string; sql: string }[] = [
       ALTER TABLE shop ADD COLUMN IF NOT EXISTS paused_until DATE;
     `,
   },
+  {
+    id: "010_events",
+    sql: `
+      -- which institution an event is at, and what kind of event it is
+      ALTER TABLE campus_event ADD COLUMN IF NOT EXISTS university_uid VARCHAR(50)
+        REFERENCES partner_university(university_uid) ON DELETE SET NULL;
+      ALTER TABLE campus_event ADD COLUMN IF NOT EXISTS event_kind VARCHAR(20) NOT NULL DEFAULT 'other';
+      ALTER TABLE campus_event DROP CONSTRAINT IF EXISTS campus_event_kind_check;
+      ALTER TABLE campus_event ADD CONSTRAINT campus_event_kind_check CHECK (event_kind IN
+        ('food_feast', 'pitha_utsob', 'carnival', 'fair', 'cultural', 'other'));
+      -- older events saved the university only as a name
+      UPDATE campus_event e SET university_uid = pu.university_uid
+        FROM partner_university pu
+        WHERE e.university_uid IS NULL AND e.host_name IS NOT NULL
+          AND lower(pu.university_name) = lower(e.host_name);
+      CREATE INDEX IF NOT EXISTS campus_event_university_idx ON campus_event (university_uid);
+      CREATE INDEX IF NOT EXISTS campus_event_ends_idx ON campus_event (ends_at);
+      -- people who plan to go
+      CREATE TABLE IF NOT EXISTS event_interest (
+        event_uid   VARCHAR(50) REFERENCES campus_event(event_uid) ON DELETE CASCADE,
+        user_uid    VARCHAR(50) REFERENCES users(uid) ON DELETE CASCADE,
+        created_at  TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (event_uid, user_uid)
+      );
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

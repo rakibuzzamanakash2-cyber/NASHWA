@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import UniversityShopsClient from "./UniversityShopsClient";
+import Link from "next/link";
+import EventCard, { type EventListItem } from "@/components/events/EventCard";
+import { dateLocale } from "@/i18n/types";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/shareMeta";
 import { getLang, getT } from "@/i18n/server";
@@ -129,6 +132,35 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
     console.error("Error loading university shops:", error);
   }
 
+  // Feasts and carnivals happening here now or soon
+  const eventRows: EventListItem[] = await pool.query(
+    `SELECT e.event_uid, e.title, e.description, e.image_url, e.venue, e.start_at, e.ends_at, e.event_kind,
+            COALESCE(pu.university_name, e.host_name) AS place,
+            (SELECT COUNT(DISTINCT ep.shop_uid)::int FROM event_product ep JOIN product p ON p.product_uid = ep.product_uid AND p.status = 'active'
+               WHERE ep.event_uid = e.event_uid AND ep.status = 'approved') AS stall_count,
+            (SELECT COUNT(*)::int FROM event_product ep JOIN product p ON p.product_uid = ep.product_uid AND p.status = 'active'
+               WHERE ep.event_uid = e.event_uid AND ep.status = 'approved') AS product_count,
+            (SELECT COUNT(*)::int FROM event_interest ei WHERE ei.event_uid = e.event_uid) AS going_count
+     FROM campus_event e
+     JOIN partner_university pu ON pu.university_uid = e.university_uid
+     LEFT JOIN shop s ON s.shop_uid = e.shop_uid
+     WHERE e.university_uid = $1 AND e.is_active = TRUE AND e.ends_at > NOW() AND (s.shop_uid IS NULL OR s.is_blocked = FALSE)
+     ORDER BY e.start_at ASC LIMIT 6`,
+    [university_uid],
+  ).then((r) => r.rows).catch(() => []);
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  const events = eventRows.length > 0 && (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-bold leading-tight">{t.events.atThisPlace}</h2>
+        <Link href={`/feasts-events?inst=${encodeURIComponent(university_uid)}`} className="shrink-0 text-sm text-brand hover:underline">{t.panel.seeAll}</Link>
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {eventRows.map((event) => <EventCard key={event.event_uid} event={event} t={t} locale={dateLocale(lang)} />)}
+      </div>
+    </section>
+  );
+
   return (
     <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar">
       <UniversityShopsClient
@@ -136,6 +168,7 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
         shops={shops}
         shopImages={shopImagesObj}
         currentUid={currentUid}
+        events={events}
       />
     </div>
   );

@@ -408,6 +408,10 @@ CREATE TABLE IF NOT EXISTS campus_event (
   description   TEXT,
   image_url     TEXT,
   host_name     VARCHAR(255) DEFAULT NULL,
+  -- the institution it is at (host_name keeps its name for older events)
+  university_uid VARCHAR(50) REFERENCES partner_university(university_uid) ON DELETE SET NULL,
+  event_kind    VARCHAR(20) NOT NULL DEFAULT 'other'
+                CHECK (event_kind IN ('food_feast', 'pitha_utsob', 'carnival', 'fair', 'cultural', 'other')),
   venue         VARCHAR(255) NOT NULL,
   start_at      TIMESTAMPTZ DEFAULT NOW(),
   ends_at       TIMESTAMPTZ NOT NULL,
@@ -428,6 +432,16 @@ CREATE TABLE IF NOT EXISTS event_product (
   reviewed_at   TIMESTAMPTZ DEFAULT NULL,
   created_at    TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (event_uid, product_uid)
+);
+`;
+
+// ---- EVENT INTEREST (people who plan to go) ----
+export const EventInterest = `
+CREATE TABLE IF NOT EXISTS event_interest (
+  event_uid   VARCHAR(50) REFERENCES campus_event(event_uid) ON DELETE CASCADE,
+  user_uid    VARCHAR(50) REFERENCES users(uid) ON DELETE CASCADE,
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY (event_uid, user_uid)
 );
 `;
 

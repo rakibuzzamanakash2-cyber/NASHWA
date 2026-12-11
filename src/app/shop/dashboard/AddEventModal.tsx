@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import InstitutionPicker from "@/components/institutions/InstitutionPicker";
+import AddInstitutionModal from "@/components/institutions/AddInstitutionModal";
+import { useInstitutions } from "@/components/institutions/useInstitutions";
+import type { Institution } from "@/lib/institutionTypes";
+import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import Field, { FIELD } from "@/components/Field";
 import ImageUpload from "@/components/ImageUpload";
 import Modal from "@/components/Modal";
@@ -18,21 +23,20 @@ interface AddEventModalProps {
 export default function AddEventModal({ shopUid, universityName, onClose, onCreated }: AddEventModalProps) {
   const t = useT();
   const addToast = useToastStore((s) => s.addToast);
-  const [universities, setUniversities] = useState<string[]>(universityName ? [universityName] : []);
-  const [form, setForm] = useState({ title: "", hostName: universityName ?? "", venue: "", startAt: "", endsAt: "", description: "" });
+  const [form, setForm] = useState({ title: "", venue: "", startAt: "", endsAt: "", description: "" });
+  const [kind, setKind] = useState<EventKind>("food_feast");
+  // Starts on the shop's own institution; undefined until the seller picks
+  const { institutions } = useInstitutions();
+  const [chosen, setChosen] = useState<Institution | null | undefined>(undefined);
+  const institution = chosen !== undefined ? chosen : institutions?.find((i) => i.university_name === universityName) ?? null;
+  const [addingInstitution, setAddingInstitution] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const set = (change: Partial<typeof form>) => setForm((prev) => ({ ...prev, ...change }));
 
-  useEffect(() => {
-    fetch("/api/universities")
-      .then((res) => res.json())
-      .then((data) => setUniversities((data.universities || []).map((item: { university_name: string }) => item.university_name)))
-      .catch(() => addToast(t.dash.couldnTLoadUniversities, "error"));
-  }, [addToast, t]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!institution) return addToast(t.events.pickInstitution, "error");
     if (new Date(form.endsAt) <= new Date(form.startAt)) return addToast(t.dash.eventMustEndAfter, "error");
     setSaving(true);
     try {
@@ -41,6 +45,8 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
         headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
         body: JSON.stringify({
           ...form,
+          kind,
+          universityUid: institution.university_uid,
           shopUid,
           imageUrl,
           startAt: new Date(form.startAt).toISOString(),
@@ -59,6 +65,10 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
     }
   };
 
+  if (addingInstitution) {
+    return <AddInstitutionModal loggedIn onClose={() => setAddingInstitution(false)} />;
+  }
+
   return (
     <Modal
       title={t.dash.addEvent2}
@@ -76,12 +86,20 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
         <Field label={t.dash.eventName}>
           <input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder={t.dash.winterPithaFeast} className={FIELD} />
         </Field>
-        <Field label={t.dash.university}>
-          <select required value={form.hostName} onChange={(e) => set({ hostName: e.target.value })} className={FIELD}>
-            <option value="" disabled>{t.dash.chooseUniversity}</option>
-            {universities.map((name) => <option key={name} value={name}>{name}</option>)}
+        <Field label={t.events.kindLabel}>
+          <select value={kind} onChange={(e) => setKind(e.target.value as EventKind)} className={FIELD}>
+            {EVENT_KINDS.map((k) => <option key={k} value={k}>{t.events.kinds[k]}</option>)}
           </select>
         </Field>
+        <div className="flex flex-col gap-1 text-sm">
+          <span className="font-semibold">{t.events.institution}</span>
+          <InstitutionPicker
+            label={t.events.institution}
+            value={institution}
+            onChange={setChosen}
+            onAddMissing={() => setAddingInstitution(true)}
+          />
+        </div>
         <Field label={t.dash.place}>
           <input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} placeholder={t.dash.auditoriumLobbyGroundFloor} className={FIELD} />
         </Field>
