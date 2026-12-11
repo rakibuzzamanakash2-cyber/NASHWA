@@ -105,7 +105,7 @@ const PasswordForm = ({ email, uid }: PasswordFormProps) => {
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="outline-none text-muted hover:text-brand cursor-pointer"
+          className="text-muted hover:text-brand cursor-pointer"
         >
           {showPassword ? (
             <EyeOff size={20} stroke={1.5} />

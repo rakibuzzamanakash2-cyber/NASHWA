@@ -49,6 +49,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           name="shopName"
           defaultValue={currentValues?.shopName || ""}
           placeholder={t.cshop.shopName}
+          aria-label={t.cshop.shopName}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -60,6 +61,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           name="shopEmail"
           defaultValue={currentValues?.shopEmail || ""}
           placeholder={t.cshop.shopEmail}
+          aria-label={t.cshop.shopEmail}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -76,6 +78,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           name="shopPhone"
           defaultValue={currentValues?.shopPhone || ""}
           placeholder={t.cshop.shopPhoneLike01712345678}
+          aria-label={t.cshop.shopPhoneLike01712345678}
           required
           minLength={11}
           maxLength={11}

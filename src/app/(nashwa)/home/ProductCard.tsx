@@ -394,7 +394,7 @@ export default function ProductCard({
               <h3 className="text-sm font-bold text-[#1a1a1a]">{t.card.report}</h3>
               <button
                 onClick={() => setShowReport(false)}
-                className="text-xl text-muted hover:text-gray-600 cursor-pointer outline-none"
+                className="text-xl text-muted hover:text-gray-600 cursor-pointer"
               >
                 ×
               </button>

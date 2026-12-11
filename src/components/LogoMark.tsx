@@ -1,14 +1,18 @@
+import { useId } from "react";
+
 // The Nashwa mark: a white N on a red tile with a corner of gamcha check.
 // The same drawing is the site icon (src/app/icon.svg).
 export default function LogoMark({ size = 36, className = "" }: { size?: number; className?: string }) {
+  // Each logo on the page needs its own clip id
+  const clip = `nashwa-tile-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
-        <clipPath id="nashwa-tile">
+        <clipPath id={clip}>
           <rect width="64" height="64" rx="14" />
         </clipPath>
       </defs>
-      <g clipPath="url(#nashwa-tile)">
+      <g clipPath={`url(#${clip})`}>
         <rect width="64" height="64" fill="#b3504a" />
         <rect x="49" y="0" width="6" height="64" fill="#ffffff" fillOpacity="0.22" />
         <rect x="57.5" y="0" width="1.5" height="64" fill="#ffffff" fillOpacity="0.5" />

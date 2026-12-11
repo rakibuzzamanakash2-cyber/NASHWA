@@ -1,6 +1,13 @@
+import { getT } from "@/i18n/server";
 import { redirect } from "next/navigation";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import ChatClient from "./ChatClient";
+
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.messages} - Nashwa`};
+}
 
 export const dynamic = "force-dynamic";
 

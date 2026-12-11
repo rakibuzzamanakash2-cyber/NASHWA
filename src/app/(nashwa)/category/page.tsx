@@ -6,12 +6,13 @@ import { CATEGORIES } from "@/lib/categories";
 import { getT } from "@/i18n/server";
 import { categoryName } from "@/i18n/category";
 
-export const dynamic = "force-dynamic";
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.categories} - Nashwa`, description: "Browse products from student shops by category." };
+}
 
-export const metadata = {
-  title: "Categories - Nashwa",
-  description: "Browse products from student shops by category.",
-};
+export const dynamic = "force-dynamic";
 
 type ProductRow = {
   product_uid: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { dayLabel, isToday, timeLabel } from "./types";
-import { useLang } from "@/i18n/client";
+import { useLang, useServerText } from "@/i18n/client";
 import { PlainPhoto } from "@/components/Photo";
 
 interface AvatarProps {
@@ -31,6 +31,8 @@ interface ThreadRowProps {
 // One person in the list of conversations
 export default function ThreadRow({ name, avatar, text, time, unread = 0, isActive, onClick }: ThreadRowProps) {
   const lang = useLang();
+  // Photo and order-form messages are saved with an English word as their text
+  const st = useServerText();
   const day = time ? dayLabel(time, lang) : "";
   return (
     <button
@@ -46,7 +48,7 @@ export default function ThreadRow({ name, avatar, text, time, unread = 0, isActi
           {time && <span className="shrink-0 text-xs text-muted">{isToday(time) ? timeLabel(time, lang) : day}</span>}
         </span>
         <span className="flex items-center justify-between gap-2">
-          <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "text-muted"}`}>{text}</span>
+          <span className={`truncate text-sm ${unread > 0 ? "font-semibold" : "text-muted"}`}>{st(text)}</span>
           {unread > 0 && <span className="min-w-5 shrink-0 rounded-full bg-brand px-1.5 py-1 text-center text-xs font-bold leading-none text-white">{unread}</span>}
         </span>
       </span>

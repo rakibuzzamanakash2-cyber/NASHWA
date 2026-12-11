@@ -7,12 +7,13 @@ import Photo from "@/components/Photo";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 
-export const dynamic = "force-dynamic";
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.shops} - Nashwa`, description: "Browse student entrepreneur shops on Nashwa." };
+}
 
-export const metadata = {
-  title: "Shops - Nashwa",
-  description: "Browse student entrepreneur shops on Nashwa.",
-};
+export const dynamic = "force-dynamic";
 
 type ShopRow = {
   shop_uid: string;

@@ -62,7 +62,7 @@ const SwitchToProfileButton = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label={t.dash.switchAccount}
-        className="flex items-center gap-2 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 text-sm font-medium rounded transition-colors cursor-pointer outline-none shadow-xs"
+        className="flex items-center gap-2 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 text-sm font-medium rounded transition-colors cursor-pointer shadow-xs"
       >
         <div className="w-5 h-5 bg-brand text-white text-xs font-bold rounded-full flex justify-center items-center">
           <p className="leading-none mb-0.5">

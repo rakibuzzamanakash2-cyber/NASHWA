@@ -109,6 +109,7 @@ const EmailForm = () => {
           type="email"
           name="email"
           placeholder={t.auth.enterEmail}
+          aria-label={t.auth.enterEmail}
           defaultValue={state?.values?.email || ""}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"

@@ -1,7 +1,12 @@
+import { getT } from "@/i18n/server";
 import InfoPage from "@/components/InfoPage";
 import { getLang } from "@/i18n/server";
 
-export const metadata = { title: "Terms & Conditions - Nashwa" };
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.terms} - Nashwa`};
+}
 
 const en = [
   {

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PlainPhoto } from "@/components/Photo";
 import { useToastStore } from "@/zustand/toastStore";
 import { useT } from "@/i18n/client";
+import type { Dict } from "@/i18n/en";
 import { connectSocket } from "@/lib/socket-client";
 import { Heart } from "@mynaui/icons-react";
 
@@ -31,12 +32,12 @@ interface Props {
   shopOwnerUid?: string;
 }
 
-function timeAgo(dateStr: string) {
+function timeAgo(dateStr: string, t: Dict) {
   const diff = Date.now() - new Date(dateStr).getTime();
-  if (diff < 60000) return "just now";
-  if (diff < 3600000) return `${Math.floor(diff / 60000)}m`;
-  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h`;
-  return `${Math.floor(diff / 86400000)}d`;
+  if (diff < 60000) return t.comments.justNow;
+  if (diff < 3600000) return t.comments.mins(Math.floor(diff / 60000));
+  if (diff < 86400000) return t.comments.hours(Math.floor(diff / 3600000));
+  return t.comments.days(Math.floor(diff / 86400000));
 }
 
 function Avatar({ name, url }: { name: string; url?: string | null }) {
@@ -75,7 +76,11 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
   }, [productUid]);
 
   const threads = useMemo<CommentNode[]>(() => {
-    const top = comments.filter(c => !c.parent_comment_uid);
+    // Newest conversations first, so a new comment shows right under the box.
+    // Replies inside a conversation stay oldest first, so they read in order.
+    const top = comments
+      .filter(c => !c.parent_comment_uid)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     return top.map(c => ({ ...c, replies: comments.filter(r => r.parent_comment_uid === c.comment_uid) }));
   }, [comments]);
 
@@ -139,6 +144,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
             onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); post(text); } }}
             placeholder={currentUserId ? t.comments.write : t.comments.signInPlaceholder}
+            aria-label={currentUserId ? t.comments.write : t.comments.signInPlaceholder}
             disabled={!currentUserId}
             style={{ flex: 1, padding: "7px 14px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none", background: currentUserId ? "#fff" : "var(--bg)", color: "var(--text-primary)" }}
           />
@@ -166,13 +172,13 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                         <span style={{ fontSize: 14, fontWeight: 700 }}>{comment.author_name}</span>
                         {isParentShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 6px", borderRadius: 99, fontWeight: 700 }}>{t.search.shop}</span>}
-                        <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(comment.created_at)}</span>
+                        <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(comment.created_at, t)}</span>
                       </div>
                       <p style={{ fontSize: 14, lineHeight: 1.5 }}>{comment.comment_text}</p>
                     </div>
                     {/* Actions */}
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4, paddingLeft: 4 }}>
-                      <button onClick={() => likeComment(comment.comment_uid)} style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: likedComments.has(comment.comment_uid) ? "#ef4444" : "var(--text-muted)" }}>
+                      <button onClick={() => likeComment(comment.comment_uid)} aria-label={comment.like_count > 0 ? t.comments.likeCount(comment.like_count) : t.comments.like} aria-pressed={likedComments.has(comment.comment_uid)} className="relative after:absolute after:-inset-3 after:content-['']" style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: likedComments.has(comment.comment_uid) ? "#ef4444" : "var(--text-muted)" }}>
                         <Heart size={14} fill={likedComments.has(comment.comment_uid) ? "#ef4444" : "none"} /> {comment.like_count > 0 && comment.like_count}
                       </button>
                       {canReply() && (
@@ -203,6 +209,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                         }
                       }}
                       placeholder={t.comments.replyTo(comment.author_name)}
+                      aria-label={t.comments.replyTo(comment.author_name)}
                       style={{ flex: 1, padding: "6px 12px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none" }}
                     />
                     <button
@@ -228,7 +235,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
                               <span style={{ fontSize: 14, fontWeight: 700 }}>{reply.author_name}</span>
                               {isReplyShopAuthor && <span style={{ fontSize: 12, background: "var(--brand-light)", color: "var(--brand)", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>{t.search.shop}</span>}
-                              <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(reply.created_at)}</span>
+                              <span style={{ fontSize: 13, color: "var(--text-muted)", marginLeft: "auto" }}>{timeAgo(reply.created_at, t)}</span>
                             </div>
                             {reply.reply_to_name && (
                               <p style={{ fontSize: 14 }}>
@@ -240,7 +247,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                             
                             {/* Actions for reply */}
                             <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
-                              <button onClick={() => likeComment(reply.comment_uid)} style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: likedComments.has(reply.comment_uid) ? "#ef4444" : "var(--text-muted)" }}>
+                              <button onClick={() => likeComment(reply.comment_uid)} aria-label={reply.like_count > 0 ? t.comments.likeCount(reply.like_count) : t.comments.like} aria-pressed={likedComments.has(reply.comment_uid)} className="relative after:absolute after:-inset-3 after:content-['']" style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 600, background: "none", border: "none", cursor: "pointer", color: likedComments.has(reply.comment_uid) ? "#ef4444" : "var(--text-muted)" }}>
                                 <Heart size={14} fill={likedComments.has(reply.comment_uid) ? "#ef4444" : "none"} /> {reply.like_count > 0 && reply.like_count}
                               </button>
                               {canReply() && (
@@ -270,6 +277,7 @@ export default function ProductCommentThread({ productUid, currentUserId, curren
                                   }
                                 }}
                                 placeholder={t.comments.replyTo(`@${activeReplyTo[comment.comment_uid]?.authorName ?? ""}`)}
+                                aria-label={t.comments.replyTo(`@${activeReplyTo[comment.comment_uid]?.authorName ?? ""}`)}
                                 style={{ flex: 1, padding: "6px 12px", fontSize: 14, borderRadius: 99, border: "1px solid var(--border)", outline: "none" }}
                               />
                               <button

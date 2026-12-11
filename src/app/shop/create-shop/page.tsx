@@ -12,6 +12,12 @@ import { verifyJWT } from "@/app/(authentication)/lib/jwtUtils";
 import { CreateShopPayload } from "./lib/utils";
 import { getT } from "@/i18n/server";
 
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.openShop} - Nashwa`};
+}
+
 const CreateShop = async () => {
   const t = await getT();
   const { user } = await authMe();
