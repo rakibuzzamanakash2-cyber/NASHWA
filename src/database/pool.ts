@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { attachDatabasePool } from "@vercel/functions";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -8,18 +9,22 @@ export const pool =
   globalForPg.pool ||
   new Pool({
     connectionString: process.env.DATABASE_URL,
-    // Hosted databases need SSL, a database on this computer doesn't
-    ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "")
-      ? false
-      : { rejectUnauthorized: false },
+    // Hosted databases (Neon) need SSL with a checked certificate; a database
+    // on this computer doesn't use SSL
+    ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "") ? false : true,
 
     // On Vercel every running function has its own pool, so keep each small;
     // Neon's pooled address (DATABASE_URL with "-pooler") shares them out.
     max: process.env.VERCEL ? 3 : 20,
-    idleTimeoutMillis: 30000,
+    // On Vercel, close idle connections soon so a finished function can sleep
+    idleTimeoutMillis: process.env.VERCEL ? 5000 : 30000,
     // Hosted databases can need a few seconds to wake up
     connectionTimeoutMillis: 15000,
   });
+
+// On Vercel (Fluid compute) this keeps a function alive just long enough to
+// close its idle connections cleanly. Elsewhere it does nothing.
+if (process.env.VERCEL) attachDatabasePool(pool);
 
 // Hosted databases close idle connections. Without this, that stops the server.
 if (pool.listenerCount("error") === 0) {
