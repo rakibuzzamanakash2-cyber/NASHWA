@@ -152,7 +152,9 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3.5 md:px-5">
                 <div className="min-w-0">
                   <h3 className="text-base font-bold leading-tight">{item.shop_name}</h3>
-                  <p>Wants to join {item.university_name}</p>
+                  <p>
+                    {item.status === "approved" ? "Joined" : item.status === "rejected" ? "Asked to join" : "Wants to join"} {item.university_name}
+                  </p>
                 </div>
                 <Status value={item.status} />
               </header>

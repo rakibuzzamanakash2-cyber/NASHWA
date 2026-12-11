@@ -12,13 +12,15 @@ interface ConversationProps {
   customerUid: string;
   asShop: boolean;
   emptyText: string;
+  // Shown on the order window, such as "Order from Test Craft Shop"
+  shopName?: string;
   // Extra button beside the message box, such as "Order form"
   action?: React.ReactNode;
   onSent?: () => void;
 }
 
 // The messages of one chat and the box to write in
-export default function Conversation({ shopUid, customerUid, asShop, emptyText, action, onSent }: ConversationProps) {
+export default function Conversation({ shopUid, customerUid, asShop, emptyText, shopName, action, onSent }: ConversationProps) {
   const addToast = useToastStore((s) => s.addToast);
   const { messages, loading, send } = useChatMessages({ shopUid, customerUid, asShop });
   const [text, setText] = useState("");
@@ -91,7 +93,7 @@ export default function Conversation({ shopUid, customerUid, asShop, emptyText, 
               <Fragment key={message.message_uid}>
                 {isNewDay && <p className="my-2 self-center text-xs font-semibold text-muted">{dayLabel(message.created_at)}</p>}
                 <div className={`flex max-w-[88%] flex-col md:max-w-[70%] ${isMine ? "items-end self-end" : "items-start self-start"}`}>
-                  <ChatBubble message={message} asShop={asShop} />
+                  <ChatBubble message={message} asShop={asShop} shopName={shopName} />
                   {endsGroup && <time className="mt-0.5 mb-2 px-1 text-xs text-muted">{timeLabel(message.created_at)}</time>}
                 </div>
               </Fragment>

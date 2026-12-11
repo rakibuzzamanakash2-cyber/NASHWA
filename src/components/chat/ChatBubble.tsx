@@ -10,15 +10,16 @@ import type { ChatMessage, OrderFormData } from "./types";
 interface ChatBubbleProps {
   message: ChatMessage;
   asShop: boolean;
+  shopName?: string;
 }
 
-export default function ChatBubble({ message, asShop }: ChatBubbleProps) {
+export default function ChatBubble({ message, asShop, shopName }: ChatBubbleProps) {
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const isMine = (message.sender_role === "seller") === asShop;
   const formData = typeof message.form_data === "string" ? JSON.parse(message.form_data) : message.form_data;
 
   if (message.message_type === "order_form" && formData) {
-    return <OrderFormCard messageUid={message.message_uid} shopUid={message.shop_uid} form={formData as OrderFormData} asShop={asShop} />;
+    return <OrderFormCard messageUid={message.message_uid} shopUid={message.shop_uid} form={formData as OrderFormData} asShop={asShop} shopName={shopName} />;
   }
 
   if (message.message_type === "image" && message.image_url) {

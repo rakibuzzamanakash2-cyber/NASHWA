@@ -15,13 +15,14 @@ interface OrderFormCardProps {
   shopUid: string;
   form: OrderFormData;
   asShop: boolean;
+  shopName?: string;
 }
 
 const JSON_HEADERS = { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" };
 
 // An order form inside a chat. The shop sends it, the customer fills it in,
 // then the same card shows how the order is going.
-export default function OrderFormCard({ messageUid, shopUid, form, asShop }: OrderFormCardProps) {
+export default function OrderFormCard({ messageUid, shopUid, form, asShop, shopName }: OrderFormCardProps) {
   const addToast = useToastStore((s) => s.addToast);
   const [isOpen, setIsOpen] = useState(false);
   const [sending, setSending] = useState(false);
@@ -147,7 +148,7 @@ export default function OrderFormCard({ messageUid, shopUid, form, asShop }: Ord
       {isOpen && (
         <OrderWindow
           title={form.product_title}
-          shopName="this shop"
+          shopName={shopName || "this shop"}
           options=""
           unitPrice={form.unit_price}
           quantity={form.quantity}

@@ -179,6 +179,7 @@ export default function ChatClient({ initialShopId, currentUserId }: ChatClientP
               shopUid={active.shop_uid}
               customerUid={currentUserId}
               asShop={false}
+              shopName={active.shop_name}
               emptyText={`Ask ${active.shop_name} about a product, a price or delivery.`}
               onSent={loadThreads}
             />
