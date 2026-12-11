@@ -1,3 +1,4 @@
+import AdminLogoutEverywhere from "@/app/admin/component/AdminLogoutEverywhere";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight } from "@mynaui/icons-react";
@@ -76,6 +77,8 @@ export default async function AdminDashboardPage() {
           ))}
         </dl>
       </section>
+
+      <AdminLogoutEverywhere />
     </>
   );
 }

@@ -44,6 +44,14 @@ const migrations: { id: string; sql: string }[] = [
       CREATE UNIQUE INDEX IF NOT EXISTS otp_one_per_purpose ON otp (user_uid, purpose);
     `,
   },
+  {
+    // Each admin login carries this number. Raising it ends every admin login
+    // made before, on all devices.
+    id: "004_admin_token_version",
+    sql: `
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_token_version INT NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

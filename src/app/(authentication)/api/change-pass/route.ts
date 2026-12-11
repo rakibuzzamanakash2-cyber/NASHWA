@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     transactionActive = true;
 
     const userUpdate = await client.query(
-      "UPDATE users SET password_hash = $1 WHERE uid = $2",
+      "UPDATE users SET password_hash = $1, admin_token_version = admin_token_version + 1 WHERE uid = $2",
       [hashedPassword, uid],
     );
 
