@@ -1,7 +1,12 @@
+import { getT } from "@/i18n/server";
 import InfoPage from "@/components/InfoPage";
 import { getLang } from "@/i18n/server";
 
-export const metadata = { title: "Privacy Policy - Nashwa" };
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.privacy} - Nashwa`};
+}
 
 // Describes what the app stores today. Update both languages whenever that changes.
 const en = [

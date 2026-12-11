@@ -6,6 +6,12 @@ import { Building } from "@mynaui/icons-react";
 import { profileData } from "@/app/(nashwa)/profile/lib/ProfileData";
 import { getT } from "@/i18n/server";
 
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.universities} - Nashwa`};
+}
+
 export const dynamic = "force-dynamic";
 
 type UniversityRow = {

@@ -109,6 +109,7 @@ export default function AIChatPanel() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
           placeholder={t.ai.placeholder}
+          aria-label={t.ai.placeholder}
           className="flex-1 px-3 py-1.5 text-xs border border-line outline-none bg-white focus:bg-white focus:border-brand transition-all text-[#1a1a1a] rounded-lg"
         />
         <button

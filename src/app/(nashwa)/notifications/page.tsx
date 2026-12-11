@@ -1,8 +1,15 @@
+import { getT } from "@/i18n/server";
 import type { ComponentProps } from "react";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { redirect } from "next/navigation";
 import NotificationsClient from "./NotificationsClient";
+
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.notifications} - Nashwa`};
+}
 
 export const dynamic = "force-dynamic";
 

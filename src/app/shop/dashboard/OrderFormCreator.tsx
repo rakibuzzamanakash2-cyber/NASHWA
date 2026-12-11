@@ -43,7 +43,7 @@ export default function OrderFormCreator({
         body: JSON.stringify({
           shopUid,
           receiverUid: customerUid,
-          messageText: t.dash.orderForm2,
+          messageText: "Order Form",
           messageType: "order_form",
           isShopMode: true,
           formData: { product_uid: productUid, quantity: Number(quantity), unit_price: Number(price) },

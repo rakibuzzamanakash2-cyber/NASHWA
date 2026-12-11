@@ -44,7 +44,7 @@ export default function ChatBubble({ message, asShop, shopName }: ChatBubbleProp
   if (message.message_type === "product_ref" && message.product_ref_uid) {
     return (
       <Link href={`/product/${message.product_ref_uid}`} className="card block px-4 py-3 text-sm hover:border-brand">
-        <span className="block font-semibold">{formData?.title || "Product"}</span>
+        <span className="block font-semibold">{formData?.title || t.common.product}</span>
         {formData?.price && <span className="block font-bold">{taka(formData.price)}</span>}
       </Link>
     );

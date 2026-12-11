@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: ShopProfileProps): Promise<Me
     [shopId],
   );
   const shop = res.rows[0];
-  if (!shop) return { title: "Shop not found - Nashwa" };
+  // A missing shop shows a friendly page, but search engines must not list it
+  if (!shop) return { title: `${(await getT()).titles.shopNotFound} - Nashwa`, robots: { index: false } };
   const place = shop.university_name ? ` at ${shop.university_name}` : "";
   return shareMeta({
     title: shop.shop_name,

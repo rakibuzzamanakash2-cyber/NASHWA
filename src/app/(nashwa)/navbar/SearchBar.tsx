@@ -103,6 +103,7 @@ export default function SearchBar() {
           onChange={(e) => handleChange(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder={t.search.placeholder}
+          aria-label={t.search.placeholder}
           required
         className="w-full px-2 py-1.5 outline-none placeholder:text-xs placeholder:text-[#787878] bg-transparent"
      />
@@ -114,7 +115,7 @@ export default function SearchBar() {
         <button
           type="submit"
           aria-label={t.search.searchButton}
-          className="p-1 rounded-full cursor-pointer text-brand hover:bg-brand hover:text-white transition-colors duration-300 flex items-center justify-center shrink-0"
+          className="relative after:absolute after:-inset-2 after:content-[''] p-1 rounded-full cursor-pointer text-brand hover:bg-brand hover:text-white transition-colors duration-300 flex items-center justify-center shrink-0"
         >
           <Search stroke={2} size={16} />
         </button>

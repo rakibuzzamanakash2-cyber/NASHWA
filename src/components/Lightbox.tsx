@@ -20,13 +20,14 @@ interface LightboxProps {
 
 export default function Lightbox({
   src,
-  alt = "Image",
+  alt,
   images,
   current = 0,
   onClose,
   onNavigate,
 }: LightboxProps) {
   const t = useT();
+  const label = alt || t.common.image;
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -61,7 +62,8 @@ export default function Lightbox({
             position: "absolute", top: 16, right: 16, padding: 8, borderRadius: "50%",
             backgroundColor: "rgba(255,255,255,0.1)", color: "#fff", cursor: "pointer", border: "1px solid rgba(255,255,255,0.2)"
           }}
-          title="Close"
+          title={t.a11y.close}
+          aria-label={t.a11y.close}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -76,7 +78,7 @@ export default function Lightbox({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
-            alt={alt}
+            alt={label}
             className="max-w-full max-h-[85vh] object-contain select-none"
             style={{ maxWidth: "100%", maxHeight: "85vh", objectFit: "contain" }}
           />

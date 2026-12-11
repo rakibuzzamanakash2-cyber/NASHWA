@@ -86,7 +86,7 @@ const AdminLoginForm = () => {
           type="button"
           onClick={() => setShowPassword(!showPassword)}
           aria-label={showPassword ? t.admin.hidePassword : t.admin.showPassword}
-          className="outline-none text-[#787878] hover:text-brand cursor-pointer"
+          className="text-[#787878] hover:text-brand cursor-pointer"
         >
           {showPassword ? (
             <EyeOff size={20} stroke={1.5} />

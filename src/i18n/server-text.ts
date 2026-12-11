@@ -236,6 +236,22 @@ const TEXTS: [en: string, bn: string][] = [
   ["Please keep the reason under 500 characters", "কারণ 500 অক্ষরের মধ্যে লিখুন"],
   ["You already reported this. Our team will check it.", "আপনি আগেই এটি রিপোর্ট করেছেন। আমাদের টিম দেখবে।"],
 
+  ["Choose a conversation first.", "আগে একটি কথোপকথন বেছে নিন।"],
+  ["Couldn't send the message.", "মেসেজ পাঠানো যায়নি।"],
+  ["No connection. Your message was not sent.", "ইন্টারনেট সংযোগ নেই। মেসেজ পাঠানো হয়নি।"],
+  // the text saved for photo and order-form messages, shown in chat lists
+  ["Photo", "ছবি"],
+  ["Order Form", "অর্ডার ফর্ম"],
+
+  // codes sent by email
+  ["Please enter the 6-digit code.", "6 অঙ্কের কোডটি দিন।"],
+  ["This code is no longer valid. Please request a new one.", "এই কোড আর কাজ করবে না। নতুন কোড চান।"],
+  ['This code has expired. Tap "Send a new code" to get another one.', 'এই কোডের মেয়াদ শেষ। নতুন কোড পেতে "নতুন কোড পাঠান"-এ চাপুন।'],
+  ["That code is not right. Check your email and try again.", "কোডটি সঠিক নয়। ইমেইল দেখে আবার চেষ্টা করুন।"],
+  ["This code was already used.", "এই কোড আগেই ব্যবহার হয়েছে।"],
+  ["Username must be 3+ characters", "ইউজারনেম কমপক্ষে 3 অক্ষরের হতে হবে"],
+  ["Password must be 6+ characters", "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে"],
+
   // AI chat
   ["You're sending messages too quickly. Please wait a minute.", "খুব দ্রুত মেসেজ পাঠাচ্ছেন। এক মিনিট অপেক্ষা করুন।"],
   ["Please type a message.", "একটি মেসেজ লিখুন।"],

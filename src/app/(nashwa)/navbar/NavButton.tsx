@@ -12,7 +12,8 @@ import { connectSocket } from "@/lib/socket-client";
 import { Bookmark, Bell, ChatMessages } from "@mynaui/icons-react";
 import { useNotificationStore } from "@/zustand/notificationStore";
 
-const ITEM = "text-2xs cursor-pointer hover:text-brand transition-colors flex flex-col items-center justify-center gap-1 outline-offset-4";
+// The ::after layer makes each icon a 40px tap target without changing the layout
+const ITEM = "relative after:absolute after:-inset-[9px] after:content-[''] text-2xs cursor-pointer hover:text-brand transition-colors flex flex-col items-center justify-center gap-1 outline-offset-4";
 
 interface NavItemProps {
   href: string;

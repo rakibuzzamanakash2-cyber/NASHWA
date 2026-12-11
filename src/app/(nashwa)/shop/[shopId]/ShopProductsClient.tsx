@@ -53,7 +53,7 @@ function SearchableDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full text-left text-xs border border-line bg-white px-3 py-2 outline-none flex justify-between items-center rounded-lg font-semibold text-[#1a1a1a]"
+        className="w-full text-left text-xs border border-line bg-white px-3 py-2 flex justify-between items-center rounded-lg font-semibold text-[#1a1a1a]"
       >
         <span className="truncate">{displayValue}</span>
         <svg

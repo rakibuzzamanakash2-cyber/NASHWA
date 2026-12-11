@@ -1,9 +1,16 @@
+import { getT } from "@/i18n/server";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import ProfileClient from "./ProfileClient";
 import { getLang } from "@/i18n/server";
 import { dateLocale } from "@/i18n/types";
+
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.profile} - Nashwa`};
+}
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +83,6 @@ async function loadProfile(uid: string, sessionId: string | undefined) {
     [uid]
   );
   const ownedShops = ownedShopsRes.rows;
-
 
   // 4. Fetch orders placed by this user (purchases) along with order items
   const ordersRes = await pool.query(

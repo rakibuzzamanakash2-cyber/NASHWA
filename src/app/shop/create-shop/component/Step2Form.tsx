@@ -55,6 +55,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
           name="location"
           defaultValue={currentValues?.location || ""}
           placeholder={t.cshop.whereIsYourShop}
+          aria-label={t.cshop.whereIsYourShop}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -75,6 +76,7 @@ const Step2Form = ({ defaultValues }: Step2FormProps) => {
             name="description"
             defaultValue={currentValues?.description || ""}
             placeholder={t.cshop.whatDoYouSell}
+            aria-label={t.cshop.whatDoYouSell}
             maxLength={300}
             required
             onChange={(e) => setDescLength(e.target.value.length)}

@@ -6,12 +6,13 @@ import PageShell from "@/components/PageShell";
 import SavedPostsClient from "./SavedPostsClient";
 import { getT } from "@/i18n/server";
 
-export const dynamic = "force-dynamic";
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.saved} - Nashwa`, description: "View all your bookmarked student products and posts." };
+}
 
-export const metadata = {
-  title: "Saved Posts - Nashwa",
-  description: "View all your bookmarked student products and posts.",
-};
+export const dynamic = "force-dynamic";
 
 export default async function SavedPostsPage() {
   const t = await getT();

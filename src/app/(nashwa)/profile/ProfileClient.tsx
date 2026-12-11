@@ -196,7 +196,7 @@ export default function ProfileClient({
         headers: { "X-Requested-With": "XMLHttpRequest" },
       });
       if (res.ok) {
-        addToast(`${type === "avatar" ? "Profile" : "Cover"} photo removed.`, "success");
+        addToast(t.profile.photoRemoved(type), "success");
         setUser((prev) => ({
           ...prev,
           [type === "avatar" ? "profile_photo_url" : ""]: null,
@@ -502,7 +502,7 @@ export default function ProfileClient({
                 <>
                   <PlainPhoto
                     src={user.profile_photo_url}
-                    alt="Profile"
+                    alt={t.profile.photoAlt}
                     className="w-full h-full object-cover"
                     fallback={<UserCircle size={40} stroke={1.5} className="text-brand" />}
                   />
@@ -764,7 +764,7 @@ export default function ProfileClient({
                         <Photo src={review.image_url} alt="" fill sizes="56px" className="object-cover" fallback={<Package size={22} stroke={1.5} />} />
                       </span>
                       <div className="min-w-0 text-sm">
-                        <Link href={`/product/${review.product_uid}`} className="font-semibold hover:text-brand">{review.product_title ?? "Product"}</Link>
+                        <Link href={`/product/${review.product_uid}`} className="font-semibold hover:text-brand">{review.product_title ?? t.common.product}</Link>
                         {review.shop_name && <p className="text-xs text-muted">{review.shop_name}</p>}
                         <Stars rating={review.rating} />
                         {review.review_text && <p className="mt-1 wrap-break-word">{review.review_text}</p>}
@@ -789,8 +789,9 @@ export default function ProfileClient({
 
                 <form onSubmit={handleSaveInfo} className="flex flex-col gap-4 text-xs">
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">{t.profile.username}</label>
+                    <label htmlFor="profile-field-1" className="font-semibold text-muted">{t.profile.username}</label>
                     <input
+                      id="profile-field-1"
                       type="text"
                       required
                       value={usernameInput}
@@ -800,8 +801,9 @@ export default function ProfileClient({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">{t.profile.email}</label>
+                    <label htmlFor="profile-field-2" className="font-semibold text-muted">{t.profile.email}</label>
                     <input
+                      id="profile-field-2"
                       type="email"
                       required
                       value={emailInput}
@@ -812,11 +814,12 @@ export default function ProfileClient({
 
                   {pendingEmail && (
                     <div className="flex flex-col gap-1.5 border border-[#f7e6e3] bg-[#fcf8f7] rounded-xl p-3">
-                      <label className="font-semibold text-muted">
+                      <label htmlFor="profile-field-3" className="font-semibold text-muted">
                         {t.profile.enterCode(pendingEmail)}
                       </label>
                       <div className="flex gap-2">
                         <input
+                          id="profile-field-3"
                           type="text"
                           inputMode="numeric"
                           maxLength={6}
@@ -838,8 +841,9 @@ export default function ProfileClient({
                   )}
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">{t.profile.phone}</label>
+                    <label htmlFor="profile-field-4" className="font-semibold text-muted">{t.profile.phone}</label>
                     <input
+                      id="profile-field-4"
                       type="text"
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
@@ -876,8 +880,9 @@ export default function ProfileClient({
                 <form onSubmit={handleSavePassword} className="flex flex-col gap-4 text-xs">
                   {hasPassword && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="font-semibold text-muted">{t.profile.currentPassword}</label>
+                      <label htmlFor="profile-field-5" className="font-semibold text-muted">{t.profile.currentPassword}</label>
                       <input
+                        id="profile-field-5"
                         type="password"
                         required
                         value={currentPassword}
@@ -888,8 +893,9 @@ export default function ProfileClient({
                   )}
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">{t.profile.newPassword}</label>
+                    <label htmlFor="profile-field-6" className="font-semibold text-muted">{t.profile.newPassword}</label>
                     <input
+                      id="profile-field-6"
                       type="password"
                       required
                       value={newPassword}
@@ -899,8 +905,9 @@ export default function ProfileClient({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-semibold text-muted">{t.profile.confirmPassword}</label>
+                    <label htmlFor="profile-field-7" className="font-semibold text-muted">{t.profile.confirmPassword}</label>
                     <input
+                      id="profile-field-7"
                       type="password"
                       required
                       value={confirmPassword}

@@ -1,6 +1,13 @@
+import { getT } from "@/i18n/server";
 import { Suspense } from "react";
 import SearchResultsClient from "./SearchResultsClient";
 import SiteFooter from "@/components/SiteFooter";
+
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.search} - Nashwa`};
+}
 
 export const dynamic = "force-dynamic";
 

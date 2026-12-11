@@ -1,8 +1,15 @@
+import { getT } from "@/i18n/server";
 import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { blockOverdueShops } from "@/lib/platformFees";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import DashboardClient from "./DashboardClient";
+
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.dashboard} - Nashwa`};
+}
 
 export const dynamic = "force-dynamic";
 

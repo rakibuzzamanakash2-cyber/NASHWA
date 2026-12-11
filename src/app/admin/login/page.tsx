@@ -3,10 +3,11 @@ import LogoMark from "@/components/LogoMark";
 import LanguageSwitch from "@/i18n/LanguageSwitch";
 import { getT } from "@/i18n/server";
 
-export const metadata = {
-  title: "Admin Login - Nashwa",
-  description: "Secure administrative login for Nashwa platform.",
-};
+// The browser tab title, in the visitor's language
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t.titles.adminLogin} - Nashwa`, description: "Secure administrative login for Nashwa platform." };
+}
 
 const AdminLoginPage = async () => {
   const t = await getT();
