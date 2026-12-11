@@ -29,6 +29,7 @@ interface EditableProduct {
   variants?: unknown;
   image_urls?: string[];
   product_details?: unknown;
+  stock_count?: number | null;
 }
 
 interface ProductFormProps {
@@ -120,6 +121,7 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
   const [campusCharge, setCampusCharge] = useState(numberText(product?.inside_delivery_charge));
   const [homeCharge, setHomeCharge] = useState(numberText(product?.outside_delivery_charge));
   const [freeCampus, setFreeCampus] = useState(!!product?.free_on_campus_delivery);
+  const [stock, setStock] = useState(product?.stock_count == null ? "" : String(product.stock_count));
   const [listing, setListing] = useState<ListingType>({ type: product?.product_type === "preorder" ? "preorder" : "regular", eventUid: "" });
   const [details, setDetails] = useState<Row[]>(() => readList(product?.product_details).map((row) => ({ name: String(row.name ?? ""), value: String(row.value ?? "") })));
   const [choices, setChoices] = useState<Row[]>(() =>
@@ -186,6 +188,7 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
         insideDeliveryCharge: Number(campusCharge) || 0,
         outsideDeliveryCharge: Number(homeCharge) || 0,
         freeOnCampusDelivery: freeCampus,
+        stockCount: stock.trim() === "" ? null : Number(stock),
         images,
         productDetails: details.map((row) => ({ name: row.name.trim(), value: row.value.trim() })).filter((row) => row.name && row.value),
         variants: choices
@@ -290,6 +293,10 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
               <input type="number" inputMode="numeric" min="0" max="99" step="1" placeholder="0" value={discount} onChange={(e) => setDiscount(e.target.value)} className={FIELD} />
             </Field>
           </div>
+          <Field label={t.controls.stockLabel}>
+            <input type="number" inputMode="numeric" min="0" max="100000" step="1" placeholder={t.controls.stockPlaceholder} value={stock} onChange={(e) => setStock(e.target.value)} className={FIELD} />
+          </Field>
+          <p className="-mt-1 text-xs text-muted">{t.controls.stockHint}</p>
           {percent > 0 && percent < 100 && fullPrice > 0 && (
             <p className="text-sm">
               Customers pay <span className="font-bold">{taka(salePrice)}</span> <span className="text-muted line-through">{taka(fullPrice)}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, Check, ChevronRight, PlusCircle } from "@mynaui/icons-react";
+import { Archive, ChartColumn, Check, ChevronRight, PlusCircle, UsersGroup } from "@mynaui/icons-react";
 import { orderDate } from "@/components/OrderCard";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
@@ -14,6 +14,7 @@ interface OverviewTabProps {
   revenue: number;
   debt: number;
   unreadMessages: number;
+  stock: { soldOut: number; few: number; hidden: number };
   setup: { label: string; done: boolean; tab: DashboardTab }[];
   onOpen: (tab: DashboardTab) => void;
   onAddProduct: () => void;
@@ -21,7 +22,7 @@ interface OverviewTabProps {
   onUpdateOrder: (orderUid: string, status: OrderAction) => void;
 }
 
-export default function OverviewTab({ shopName, orders, revenue, debt, unreadMessages, setup, onOpen, onAddProduct, onPayFee, onUpdateOrder }: OverviewTabProps) {
+export default function OverviewTab({ shopName, orders, revenue, debt, unreadMessages, stock, setup, onOpen, onAddProduct, onPayFee, onUpdateOrder }: OverviewTabProps) {
   const t = useT();
   const lang = useLang();
   const waiting = orders.filter((order) => order.status === "pending");
@@ -51,9 +52,14 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
           </div>
         ))}
       </dl>
-      <button type="button" onClick={() => onOpen("sales")} className="-mt-2 inline-flex w-fit items-center gap-1.5 text-sm text-brand hover:underline cursor-pointer">
-        <ChartColumn size={16} /> {t.sales.seeReport}
-      </button>
+      <div className="-mt-2 flex flex-wrap gap-x-5 gap-y-1">
+        <button type="button" onClick={() => onOpen("sales")} className="inline-flex w-fit items-center gap-1.5 text-sm text-brand hover:underline cursor-pointer">
+          <ChartColumn size={16} /> {t.sales.seeReport}
+        </button>
+        <button type="button" onClick={() => onOpen("customers")} className="inline-flex w-fit items-center gap-1.5 text-sm text-brand hover:underline cursor-pointer">
+          <UsersGroup size={16} /> {t.customers.seeAll}
+        </button>
+      </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className="card overflow-hidden">
@@ -90,6 +96,21 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
               {debt > 0 ? <button type="button" onClick={onPayFee} className={btnPrimary}>{t.dash.payFee}</button> : <p className="text-sm text-muted">{t.dash.nothingToPay}</p>}
             </div>
           </section>
+
+          {(stock.soldOut > 0 || stock.few > 0 || stock.hidden > 0) && (
+            <button type="button" onClick={() => onOpen("posts")} className="card flex items-start justify-between gap-3 p-4 text-left text-sm cursor-pointer hover:border-brand">
+              <span className="flex items-start gap-2.5">
+                <Archive size={20} className="mt-0.5 shrink-0 text-brand" />
+                <span>
+                  <span className="block font-semibold">{t.controls.checkStock}</span>
+                  {stock.soldOut > 0 && <span className="block text-red-700">{t.controls.soldOutCount(stock.soldOut)}</span>}
+                  {stock.few > 0 && <span className="block text-amber-800">{t.controls.fewCount(stock.few)}</span>}
+                  {stock.hidden > 0 && <span className="block text-muted">{t.controls.hiddenCount(stock.hidden)}</span>}
+                </span>
+              </span>
+              <ChevronRight size={18} className="mt-0.5 text-brand" />
+            </button>
+          )}
 
           {unreadMessages > 0 && (
             <button type="button" onClick={() => onOpen("messages")} className="card flex items-center justify-between gap-3 p-4 text-left text-sm font-semibold cursor-pointer hover:border-brand">

@@ -27,6 +27,9 @@ import SalesTab from "./SalesTab";
 import OrdersTab from "./OrdersTab";
 import ProductsTab from "./ProductsTab";
 import SettingsTab from "./SettingsTab";
+import CustomersTab from "./CustomersTab";
+import ShopPauseCard, { PausedBanner } from "./ShopPauseCard";
+import { stockState } from "@/lib/shopControls";
 import NotificationList, { type NotificationItem } from "@/components/NotificationList";
 import { connectSocket } from "@/lib/socket-client";
 import { EmptyState } from "@/components/PageShell";
@@ -54,6 +57,10 @@ interface DashboardClientProps {
     total_revenue?: string | number | null;
     instagram_url?: string | null;
     facebook_url?: string | null;
+    is_paused?: boolean | null;
+    pause_note?: string | null;
+    paused_until?: string | null;
+    paused_now?: boolean | null;
   };
   user: {
     uid: string;
@@ -78,6 +85,7 @@ interface DashboardClientProps {
     status?: string;
     variants?: unknown;
     image_urls?: string[];
+    stock_count?: number | null;
   }>;
   recentOrders: Array<{
     order_uid: string;
@@ -138,7 +146,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const [isPending, startTransition] = useTransition();
   const shopUnreadCount = useNotificationStore((store) => store.shopUnreadCount);
   const [isPayFeeOpen, setIsPayFeeOpen] = useState(false);
-  const liveProducts = products.filter((p) => p.status !== "event_pending");
+  // Only products customers can buy now go in a chat order form
+  const liveProducts = products.filter((p) => p.status === "active" && stockState(p.stock_count) !== "soldOut");
 
   // Image Upload / Cropping / Lightbox States
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
@@ -591,6 +600,8 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
             </div>
           )}
 
+          {activeTab !== "messages" && <PausedBanner shop={shop} />}
+
           {activeTab === "overview" && (
             <OverviewTab
               shopName={shop.shop_name}
@@ -598,6 +609,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               revenue={Number(shop.total_revenue || 0)}
               debt={Number(shop.platform_debt || 0)}
               unreadMessages={unreadMessages}
+              stock={{
+                soldOut: products.filter((p) => p.status === "active" && stockState(p.stock_count) === "soldOut").length,
+                few: products.filter((p) => p.status === "active" && stockState(p.stock_count) === "few").length,
+                hidden: products.filter((p) => p.status === "hidden").length,
+              }}
               setup={[
                 { label: t.dash.addProfilePhoto, done: !!shop.profile_photo_url, tab: "settings" },
                 { label: t.dash.addCoverPhoto, done: !!shop.cover_photo_url, tab: "settings" },
@@ -613,6 +629,16 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           )}
 
           {activeTab === "sales" && <SalesTab shopUid={shop.shop_uid} />}
+
+          {activeTab === "customers" && (
+            <CustomersTab
+              canMessage={(buyerUid) => threads.some((thread) => thread.customer_uid === buyerUid)}
+              onMessage={(buyerUid) => {
+                setActiveThreadUid(buyerUid);
+                setActiveTab("messages");
+              }}
+            />
+          )}
 
           {activeTab === "orders" && (
             <OrdersTab
@@ -789,6 +815,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               onSwitch={handleSwitchToCustomer}
             />
           )}
+          {activeTab === "settings" && <ShopPauseCard shop={shop} />}
           </div>
         </div>
       </div>

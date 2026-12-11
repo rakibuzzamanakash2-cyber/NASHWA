@@ -80,6 +80,17 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       );
     }
 
+    // A cancelled order puts its items back in stock (only counted products)
+    if (status === "cancelled" && order.stock_taken) {
+      await client.query(
+        `UPDATE product p SET stock_count = p.stock_count + i.quantity
+         FROM (SELECT product_uid, SUM(quantity)::int AS quantity
+               FROM order_request_item WHERE order_uid = $1 GROUP BY product_uid) i
+         WHERE p.product_uid = i.product_uid AND p.stock_count IS NOT NULL`,
+        [id],
+      );
+    }
+
     // If the order came from a chat order form, update the form too
     const formRes = await client.query(
       `UPDATE chat_message

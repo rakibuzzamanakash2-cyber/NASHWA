@@ -19,6 +19,7 @@ import ProductCommentThread from "../../home/ProductCommentThread";
 import ContactSellerWidget from "@/components/ContactSellerWidget";
 import Lightbox from "@/components/Lightbox";
 import OrderWindow from "@/components/OrderWindow";
+import { backOnText, stockState } from "@/lib/shopControls";
 import ProductTile from "@/components/ProductTile";
 import { Stars } from "../../profile/ItemReview";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
@@ -87,6 +88,10 @@ interface ProductDetailsClientProps {
     shop_profile_photo_url: string | null;
     shop_university_name: string | null;
     owner_uid: string;
+    stock_count?: number | null;
+    shop_paused?: boolean;
+    shop_pause_note?: string | null;
+    shop_paused_until?: string | null;
     // Saved as JSON text or already read, depending on where it comes from
     variants?: string | Variant[] | null;
     product_details?: string | Spec[] | null;
@@ -391,9 +396,14 @@ export default function ProductDetailsClient({
     ...parsedProductDetails.filter((detail) => detail?.name && detail?.value),
   ];
 
+  const stock = stockState(product.stock_count);
+  const cantBuy = product.shop_paused ? t.controls.shopOnBreak : stock === "soldOut" ? t.controls.soldOut : null;
+
   const buyButton = (look: string) =>
     isOwner ? (
       <Link href="/shop/dashboard?tab=posts" className={`${btnPlain} ${look}`}>{t.product.editInShop}</Link>
+    ) : cantBuy ? (
+      <button type="button" disabled className={`${btnPlain} ${look}`}>{cantBuy}</button>
     ) : currentUserId ? (
       <button type="button" onClick={() => setIsPurchaseModalOpen(true)} className={`${btnPrimary} ${look}`}>{t.product.buyNow}</button>
     ) : (
@@ -456,7 +466,7 @@ export default function ProductDetailsClient({
                 <Star size={15} fill={rating ? "currentColor" : "none"} className="text-amber-500" />
                 {rating && loadingReviews ? rating.toFixed(1) : rating ? t.product.ratingFrom(rating.toFixed(1), reviews.length) : t.product.noReviewsYet}
               </span>
-              {product.sold_count > 0 && <span>{product.sold_count} sold</span>}
+              {product.sold_count > 0 && <span>{t.controls.soldCount(product.sold_count)}</span>}
             </p>
           </div>
 
@@ -491,6 +501,21 @@ export default function ProductDetailsClient({
               </div>
             </div>
           ))}
+
+          {(stock === "few" || stock === "soldOut") && (
+            <p className={`-mt-2 text-sm font-semibold ${stock === "soldOut" ? "text-red-700" : "text-amber-800"}`}>
+              {stock === "soldOut" ? t.controls.soldOutBuyer : t.controls.onlyLeft(product.stock_count as number)}
+            </p>
+          )}
+
+          {product.shop_paused && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+              <p className="font-semibold">
+                {product.shop_paused_until ? t.controls.buyerBackOn(backOnText(product.shop_paused_until, lang)) : t.controls.buyerOnBreak}
+              </p>
+              {product.shop_pause_note && <p className="mt-0.5 wrap-break-word">{product.shop_pause_note}</p>}
+            </div>
+          )}
 
           <div className="hidden md:block">{buyButton("w-full py-3.5 text-base")}</div>
 

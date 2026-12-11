@@ -32,7 +32,7 @@ export default async function SavedPostsPage() {
         `SELECT p.product_uid, p.title, p.description, p.price, p.original_price,
                 p.discount_percent, p.currency, p.category, p.product_type,
                 p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
-                p.sold_count, p.like_count, p.avg_rating, p.variants, p.created_at,
+                p.sold_count, p.like_count, p.avg_rating, p.variants, p.created_at, p.stock_count,
                 (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1) AS image_url,
                 COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.position ASC, pi.id ASC) FROM product_image pi WHERE pi.product_uid = p.product_uid), '[]') AS image_urls,
                 (SELECT COUNT(*)::int FROM product_comment pc WHERE pc.product_uid = p.product_uid) AS comment_count,

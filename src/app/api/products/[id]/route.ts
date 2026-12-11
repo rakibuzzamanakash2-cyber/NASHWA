@@ -1,3 +1,4 @@
+import { readStock } from "@/lib/shopControls";
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
@@ -75,6 +76,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (numberError) return NextResponse.json({ error: numberError }, { status: 400 });
     const inputError = checkProductInput({ title, description, category, variants, productDetails, images, allowUploads: false });
     if (inputError) return NextResponse.json({ error: inputError }, { status: 400 });
+    // Left out by older pages: then the stock stays as it is
+    const stockGiven = "stockCount" in body;
+    const stock = readStock(body.stockCount);
+    if (!stock.ok) return NextResponse.json({ error: "Stock must be a whole number from 0" }, { status: 400 });
 
     // Verify ownership
     const checkRes = await pool.query(
@@ -102,7 +107,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
              inside_delivery_charge = $7, outside_delivery_charge = $8,
              free_on_campus_delivery = $9, variants = $10, product_details = $11,
              product_type = CASE WHEN product_type <> 'event' AND $13::text IN ('regular', 'preorder')
-                                 THEN $13::text ELSE product_type END
+                                 THEN $13::text ELSE product_type END,
+             stock_count = CASE WHEN $14::boolean THEN $15::int ELSE stock_count END
          WHERE product_uid = $12`,
         [
           title,
@@ -118,6 +124,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           JSON.stringify(productDetails),
           id,
           productType ?? null,
+          stockGiven,
+          stock.ok ? stock.stock : null,
         ]
       );
 

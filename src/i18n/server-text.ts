@@ -402,6 +402,16 @@ const TEXTS: [en: string, bn: string][] = [
   ['Your request for "{shop}" to join the "{uni}" community was rejected.', '"{uni}" কমিউনিটিতে "{shop}"-এর যুক্ত হওয়ার অনুরোধ বাতিল হয়েছে।'],
   ["{shop} is now part of {uni} on Nashwa.", "{shop} এখন নাশওয়ায় {uni}-এর অংশ।"],
   ["{shop} couldn't join {uni}. Check your student ID and send the request again.", "{shop} {uni}-এ যুক্ত হতে পারেনি। স্টুডেন্ট আইডি দেখে আবার অনুরোধ পাঠান।"],
+  // Shop controls: stock, holiday mode, customers
+  ["This shop is on a break and not taking orders right now", "দোকানটি এখন বিরতিতে আছে, অর্ডার নিচ্ছে না"],
+  ["{title} is sold out", "{title} শেষ হয়ে গেছে"],
+  ["Only {n} left of {title}", "{title} আর মাত্র {n}টি আছে"],
+  ["Sold out", "শেষ হয়ে গেছে"],
+  ["{title} is sold out. Add more stock to keep selling it.", "{title} শেষ হয়ে গেছে। বিক্রি চালু রাখতে স্টক বাড়ান।"],
+  ["Stock must be a whole number from 0", "স্টক ০ বা তার বেশি পূর্ণ সংখ্যা হতে হবে"],
+  ["Open your shop first", "আগে আপনার দোকান খুলুন"],
+  ["Keep the note under 200 characters", "নোট ২০০ অক্ষরের মধ্যে রাখুন"],
+  ["Pick a date from today to one year ahead", "আজ থেকে এক বছরের মধ্যে একটি তারিখ বেছে নিন"],
 ];
 
 const exact = new Map<string, string>();

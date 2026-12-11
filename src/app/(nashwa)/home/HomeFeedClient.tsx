@@ -17,6 +17,7 @@ export type FeedProduct = {
   currency: string;
   category: string | null;
   product_type: string;
+  stock_count?: number | null;
   inside_delivery_charge: string;
   outside_delivery_charge: string;
   free_on_campus_delivery: boolean;

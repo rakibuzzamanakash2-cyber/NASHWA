@@ -4,6 +4,7 @@ import pool from "@/database/pool";
 import { blockOverdueShops } from "@/lib/platformFees";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import DashboardClient from "./DashboardClient";
+import { pausedSql } from "@/lib/shopControls";
 
 // The browser tab title, in the visitor's language
 export async function generateMetadata() {
@@ -80,6 +81,8 @@ export default async function ShopDashboardPage() {
               s.shop_description, s.shop_bio, s.cover_photo_url, s.profile_photo_url,
               s.platform_debt, s.is_blocked, s.total_revenue,
               s.instagram_url, s.facebook_url,
+              s.is_paused, s.pause_note, to_char(s.paused_until, 'YYYY-MM-DD') AS paused_until,
+              ${pausedSql("s")} AS paused_now,
               pu.university_name, sju.status AS university_status
        FROM shop s
        LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid
@@ -96,6 +99,7 @@ export default async function ShopDashboardPage() {
       `SELECT p.product_uid, p.title, p.description, p.price, p.currency,
               p.inside_delivery_charge, p.outside_delivery_charge, p.free_on_campus_delivery,
               p.original_price, p.discount_percent, p.product_type, p.status, p.removed_reason, p.variants, p.category, p.product_details,
+              p.stock_count,
               COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.position ASC, pi.id ASC) FROM product_image pi WHERE pi.product_uid = p.product_uid), '[]') AS image_urls,
               (
                 SELECT pi.image_url
@@ -117,7 +121,7 @@ export default async function ShopDashboardPage() {
        FROM product p
        -- also the ones hidden for a check or taken down by Nashwa, so the seller knows why
        WHERE p.shop_uid = $1
-         AND (p.status IN ('active', 'event_pending', 'under_review') OR (p.status = 'removed' AND p.removed_by = 'admin'))
+         AND (p.status IN ('active', 'hidden', 'event_pending', 'under_review') OR (p.status = 'removed' AND p.removed_by = 'admin'))
        -- products that need the seller's attention come first
        ORDER BY (p.status IN ('under_review', 'removed')) DESC, p.created_at DESC`,
       [activeShopUid]
