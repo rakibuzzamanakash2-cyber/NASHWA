@@ -49,7 +49,6 @@ export default function ProductCard({
   const [showComments, setShowComments] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const [activeImg, setActiveImg] = useState(0);
   const [likeCount, setLikeCount] = useState(product.like_count || 0);
   const [reportText, setReportText] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
@@ -269,137 +268,102 @@ export default function ProductCard({
       </div>
       )}
 
-      {/* Content */}
+      {/* Content: the photo and the name both open the product */}
       <div className="p-3 pt-0">
         <div className="flex gap-4 flex-col sm:flex-row">
-          {/* Images */}
-          <div className="w-full sm:w-56 shrink-0">
-            <Link href={`/product/${product.product_uid}`}>
-              <div className="w-full h-56 sm:h-40 bg-[#eeecea] rounded-lg overflow-hidden relative cursor-pointer">
-                {isPreorder && (
-                  <span className="absolute top-2 left-2 z-10 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-2xs font-semibold leading-none">
-                    Pre-order
-                  </span>
-                )}
-                <ProductPhoto
-                  src={images[activeImg]}
-                  alt={product.title}
-                  sizes="(max-width: 768px) 60vw, 280px"
-                  className="object-cover transition-transform duration-300 hover:scale-105"
-                />
-              </div>
-            </Link>
-
-            {images.length > 1 && (
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                {images.slice(0, 3).map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActiveImg(i)}
-                    className={`relative h-14 border rounded overflow-hidden cursor-pointer transition-all ${
-                      activeImg === i ? "border-brand ring-1 ring-brand" : "border-line"
-                    }`}
-                  >
-                    <ProductPhoto src={img} alt={`Photo ${i + 1}`} sizes="96px" iconSize={18} />
-                    {i === 2 && images.length > 3 && (
-                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-2xs font-bold">
-                        +{images.length - 3}
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Details */}
-          <div className="flex flex-col flex-1 min-w-0 gap-3">
-            <div>
-              <Link
-                href={`/product/${product.product_uid}`}
-                className="text-base font-semibold leading-snug hover:text-brand line-clamp-2"
-              >
-                {product.title}
-              </Link>
-              <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                <span className="text-xl font-bold">{taka(discountedPrice)}</span>
-                {hasDiscount && originalPrice && (
-                  <>
-                    <span className="text-sm text-muted line-through">{taka(originalPrice)}</span>
-                    <span className="text-sm font-semibold text-emerald-700">
-                      {Number(product.discount_percent).toFixed(0)}% off
-                    </span>
-                  </>
-                )}
-              </p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <Star size={13} fill={Number(product.avg_rating) ? "#b3504a" : "none"} className="text-brand" />
-                  {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "No reviews"}
+          <Link href={`/product/${product.product_uid}`} className="block w-full sm:w-56 shrink-0">
+            <div className="w-full h-56 sm:h-44 bg-[#eeecea] rounded-lg overflow-hidden relative">
+              {isPreorder && (
+                <span className="absolute top-2 left-2 z-10 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-2xs font-semibold leading-none">
+                  Pre-order
                 </span>
-                {product.category && <span>{product.category}</span>}
-              </p>
+              )}
+              {images.length > 1 && (
+                <span className="absolute bottom-2 right-2 z-10 px-2 py-1 rounded-full bg-black/60 text-white text-2xs font-semibold leading-none">
+                  {images.length} photos
+                </span>
+              )}
+              <ProductPhoto
+                src={images[0]}
+                alt={product.title}
+                sizes="(max-width: 768px) 60vw, 280px"
+                className="object-cover transition-transform duration-300 hover:scale-105"
+              />
             </div>
+          </Link>
 
+          <div className="flex flex-col flex-1 min-w-0 gap-1">
             <Link
               href={`/product/${product.product_uid}`}
-              className="mt-auto w-full py-2.5 rounded-lg bg-brand text-white text-center text-sm font-semibold leading-none hover:bg-brand-dark transition-colors"
+              className="text-base font-semibold leading-snug hover:text-brand line-clamp-2"
             >
-              View product
+              {product.title}
             </Link>
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-xl font-bold">{taka(discountedPrice)}</span>
+              {hasDiscount && originalPrice && (
+                <>
+                  <span className="text-sm text-muted line-through">{taka(originalPrice)}</span>
+                  <span className="text-sm font-semibold text-emerald-700">
+                    {Number(product.discount_percent).toFixed(0)}% off
+                  </span>
+                </>
+              )}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
+              <span className="inline-flex items-center gap-1">
+                <Star size={13} fill={Number(product.avg_rating) ? "#b3504a" : "none"} className="text-brand" />
+                {Number(product.avg_rating) ? Number(product.avg_rating).toFixed(1) : "No reviews"}
+              </span>
+              {product.sold_count > 0 && <span>{product.sold_count} sold</span>}
+              {product.category && <span>{product.category}</span>}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="p-3 pt-0 text-2xs text-muted font-medium border-b border-line">
-        <p>
-          {likeCount} {likeCount === 1 ? "like" : "likes"} · {product.comment_count}{" "}
-          {product.comment_count === 1 ? "comment" : "comments"} · {product.sold_count} sold
-        </p>
-      </div>
-
-      {/* Footer */}
-      <footer className="flex justify-around text-muted py-2.5 shrink-0 bg-white">
+      {/* One row of actions; likes and comments show their counts */}
+      <footer className="flex items-center gap-1 border-t border-line px-2 py-1.5 text-sm text-muted">
         <button
           onClick={handleReact}
-          className={`flex items-center justify-center p-1.5 hover:text-brand transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             hasReacted ? "text-brand" : ""
           }`}
-          title="Like"
-          aria-label="Like"
+          aria-label={hasReacted ? "Unlike" : "Like"}
+          aria-pressed={hasReacted}
         >
-          <Heart size={20} fill={hasReacted ? "#b3504a" : "none"} />
+          <Heart size={19} fill={hasReacted ? "#b3504a" : "none"} />
+          {likeCount > 0 && <span>{likeCount}</span>}
         </button>
         <button
-          onClick={() => {
-            setShowComments(!showComments);
-          }}
-          className={`flex items-center justify-center p-1.5 hover:text-brand transition-colors cursor-pointer ${
+          onClick={() => setShowComments(!showComments)}
+          className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             showComments ? "text-brand" : ""
           }`}
-          title="Comment"
-          aria-label="Comment"
+          aria-label="Comments"
+          aria-expanded={showComments}
         >
-          <Message size={20} />
+          <Message size={19} />
+          {product.comment_count > 0 && <span>{product.comment_count}</span>}
         </button>
         <button
           onClick={handleShare}
-          className="flex items-center justify-center p-1.5 hover:text-brand transition-colors cursor-pointer"
+          className="ml-auto flex items-center rounded-lg p-2 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer"
           title="Share"
           aria-label="Share"
         >
-          <Share size={20} />
+          <Share size={19} />
         </button>
         <button
           onClick={handleSave}
-          className={`flex items-center justify-center p-1.5 hover:text-brand transition-colors cursor-pointer ${
+          className={`flex items-center rounded-lg p-2 hover:bg-brand/5 hover:text-brand transition-colors cursor-pointer ${
             isSaved ? "text-brand" : ""
           }`}
-          title="Save"
-          aria-label="Save"
+          title={isSaved ? "Saved" : "Save"}
+          aria-label={isSaved ? "Saved" : "Save"}
+          aria-pressed={isSaved}
         >
-          <Bookmark size={20} fill={isSaved ? "#b3504a" : "none"} />
+          <Bookmark size={19} fill={isSaved ? "#b3504a" : "none"} />
         </button>
       </footer>
 

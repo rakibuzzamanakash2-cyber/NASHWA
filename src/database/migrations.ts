@@ -52,6 +52,31 @@ const migrations: { id: string; sql: string }[] = [
       ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_token_version INT NOT NULL DEFAULT 0;
     `,
   },
+  {
+    // Older notifications get the same calm wording as new ones
+    id: "005_notification_wording",
+    sql: `
+      UPDATE notification SET title = 'Order confirmed', body = 'The shop confirmed your order and will deliver it soon.'
+        WHERE body = 'Your order has been confirmed! 🎉';
+      UPDATE notification SET title = 'Order delivered', body = 'Your order was delivered. You can now review it.'
+        WHERE body = 'Your order is completed! Thank you for your purchase.';
+      UPDATE notification SET body = 'The shop cancelled your order.'
+        WHERE body = 'Your order was cancelled.';
+      UPDATE notification SET title = 'New order' WHERE title = 'New Order Request';
+      UPDATE notification SET body = 'New order for ' || substr(body, 23) || '.'
+        WHERE body LIKE 'New order request for %';
+      UPDATE notification SET body = body || '.'
+        WHERE body LIKE '% cancelled an order of %' AND body NOT LIKE '%.';
+      UPDATE notification SET title = 'New follower' WHERE title = 'New Follower';
+      UPDATE notification SET title = 'Product removed' WHERE title = 'Product Removed';
+      UPDATE notification SET title = 'Thanks for your report' WHERE title = 'Report Resolved';
+      UPDATE notification SET title = 'Report checked' WHERE title = 'Report Reviewed';
+      UPDATE notification SET title = 'University request approved' WHERE title = 'Community Join Approved!';
+      UPDATE notification SET title = 'University request not approved' WHERE title = 'Community Join Rejected';
+      UPDATE notification SET title = 'Added to the event' WHERE title = 'Product Approved for Event!';
+      UPDATE notification SET title = 'Not added to the event' WHERE title = 'Product Rejected for Event';
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

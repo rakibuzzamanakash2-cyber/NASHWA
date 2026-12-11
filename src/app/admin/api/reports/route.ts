@@ -73,8 +73,8 @@ export async function POST(request: Request) {
         await sendNotification({
           userUid: seller_uid,
           type: "report_action_seller",
-          title: "Product Removed",
-          body: `Your product "${product_title || "Item"}" has been removed by administrators due to violations of community guidelines.`,
+          title: "Product removed",
+          body: `"${product_title || "Your product"}" was removed because it breaks Nashwa's rules.`,
           link: "/shop/dashboard",
         });
       }
@@ -83,8 +83,8 @@ export async function POST(request: Request) {
         await sendNotification({
           userUid: reporter_uid,
           type: "report_action_reporter",
-          title: "Report Resolved",
-          body: `The product "${product_title || "Item"}" you reported has been removed. Thank you for keeping Nashwa safe!`,
+          title: "Thanks for your report",
+          body: `We removed "${product_title || "the product"}" you reported.`,
           link: "/notifications",
         });
       }
@@ -94,8 +94,8 @@ export async function POST(request: Request) {
         await sendNotification({
           userUid: reporter_uid,
           type: "report_action_reporter",
-          title: "Report Reviewed",
-          body: `Your report regarding "${product_title || "Item"}" has been reviewed by admins and dismissed as it does not violate guidelines.`,
+          title: "Report checked",
+          body: `We checked "${product_title || "the product"}". It follows Nashwa's rules, so it stays up.`,
           link: "/notifications",
         });
       }

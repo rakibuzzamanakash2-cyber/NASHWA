@@ -41,7 +41,7 @@ export default function ShopProfileLeft({
     <div className="flex flex-col border border-line bg-white rounded-2xl overflow-hidden">
       {/* Cover Photo Container */}
       <div className="relative h-36 md:h-40 w-full bg-gray-100">
-        <Photo src={shop.cover_photo_url} alt="Cover" fill className="object-cover" priority fallback={<div className="gamcha w-full h-full" />} />
+        <Photo src={shop.cover_photo_url} alt="Cover" fill className="object-cover" priority fallback={<div className="cover-plain w-full h-full" />} />
 
         {/* Profile Photo Overlapping bottom-left */}
         <div className="absolute -bottom-8 left-4 h-20 w-20 rounded-full border-4 border-white bg-white overflow-hidden shrink-0 z-10 shadow-xs">
@@ -145,7 +145,7 @@ export default function ShopProfileLeft({
                 rel="noopener noreferrer"
                 className="hover:underline truncate text-gray-600 font-medium"
               >
-                {shop.instagram_url}
+                {shortLink(shop.instagram_url)}
               </a>
             </div>
           )}
@@ -170,7 +170,7 @@ export default function ShopProfileLeft({
                 rel="noopener noreferrer"
                 className="hover:underline truncate text-gray-600 font-medium"
               >
-                {shop.facebook_url}
+                {shortLink(shop.facebook_url)}
               </a>
             </div>
           )}
@@ -217,4 +217,9 @@ export default function ShopProfileLeft({
       </div>
     </div>
   );
+}
+
+// "https://www.instagram.com/myshop/" reads better as "instagram.com/myshop"
+function shortLink(url: string) {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 }

@@ -4,10 +4,11 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { broadcastChatMessage } from "@/lib/chat";
 import { canChangeStatus } from "@/lib/orderRules";
 
-const STATUS_MESSAGES: Record<string, string> = {
-  confirmed: "Your order has been confirmed! 🎉",
-  cancelled: "Your order was cancelled.",
-  completed: "Your order is completed! Thank you for your purchase.",
+// What the customer is told when the shop changes their order
+const STATUS_MESSAGES: Record<string, { title: string; body: (shop: string) => string }> = {
+  confirmed: { title: "Order confirmed", body: (shop) => `${shop} confirmed your order and will deliver it soon.` },
+  cancelled: { title: "Order cancelled", body: (shop) => `${shop} cancelled your order.` },
+  completed: { title: "Order delivered", body: (shop) => `Your order from ${shop} was delivered. You can now review it.` },
 };
 
 // PATCH — update order status. The shop owner can do every step; the customer
@@ -28,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     // Lock the order, so two clicks can't both complete it
     const orderRes = await client.query(
-      `SELECT o.*, s.owner_uid FROM order_request o
+      `SELECT o.*, s.owner_uid, s.shop_name FROM order_request o
        JOIN shop s ON s.shop_uid = o.shop_uid
        WHERE o.order_uid = $1
        FOR UPDATE OF o`,
@@ -92,12 +93,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (isCustomerCancelling && !isOwner) {
       await client.query(
         `INSERT INTO notification (notif_uid, user_uid, shop_uid, type, title, body, link) VALUES ($1,$2,$3,'order_update','Order cancelled',$4,'/shop/dashboard')`,
-        [crypto.randomUUID(), order.owner_uid, order.shop_uid, `${order.customer_name} cancelled an order of ৳${Number(order.total_amount).toFixed(0)}`],
+        [crypto.randomUUID(), order.owner_uid, order.shop_uid, `${order.customer_name} cancelled an order of ৳${Number(order.total_amount).toFixed(0)}.`],
       );
     } else if (order.buyer_uid) {
       await client.query(
         `INSERT INTO notification (notif_uid, user_uid, type, title, body, link) VALUES ($1,$2,'order_update',$3,$4,$5)`,
-        [crypto.randomUUID(), order.buyer_uid, `Order ${status}`, STATUS_MESSAGES[status], `/profile?tab=orders`],
+        [crypto.randomUUID(), order.buyer_uid, STATUS_MESSAGES[status].title, STATUS_MESSAGES[status].body(order.shop_name), `/profile?tab=orders`],
       );
     }
 
@@ -114,7 +115,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       global.io
         .to(`user:${toOwner ? order.owner_uid : order.buyer_uid}`)
         .emit("notification:new", {
-          title: toOwner ? "An order was cancelled" : STATUS_MESSAGES[status],
+          title: toOwner ? "Order cancelled" : STATUS_MESSAGES[status].title,
           unread: 1,
         });
     }

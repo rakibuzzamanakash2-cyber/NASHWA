@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Photo, { PlainPhoto } from "@/components/Photo";
+import EventCoverFallback from "@/components/EventCoverFallback";
 import { useRouter } from "next/navigation";
 import { Package, PlusCircle } from "@mynaui/icons-react";
 import { TabHeader } from "@/app/shop/dashboard/DashboardMenu";
@@ -117,8 +118,8 @@ export default function AdminEventsClient({ events, products }: { events: Campus
               const isOver = new Date(event.ends_at) < new Date();
               return (
                 <article key={event.event_uid} className="card flex flex-col overflow-hidden">
-                  <div className="gamcha relative h-32">
-                    <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="cover-plain relative h-32">
+                    <PlainPhoto src={event.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" fallback={<EventCoverFallback />} />
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
                     <div>

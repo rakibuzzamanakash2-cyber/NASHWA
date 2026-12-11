@@ -22,8 +22,12 @@ export default function FeastEventsPanel({ events }: { events: Event[] }) {
       {/* Events List */}
       <div className="flex flex-col overflow-y-auto custom-scrollbar divide-y divide-line">
         {events.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-xs text-muted">No upcoming events</p>
+          <div className="px-4 py-6 text-center">
+            <p className="text-sm font-semibold">No events coming up</p>
+            <p className="mt-1 text-xs text-muted">Pitha feasts and food stalls by student shops show here.</p>
+            <Link href="/feasts-events" className="mt-2 inline-block text-xs font-semibold text-brand hover:underline">
+              Host an event
+            </Link>
           </div>
         ) : (
           events.map((event) => {

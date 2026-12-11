@@ -53,7 +53,7 @@ export default function SettingsTab(props: SettingsTabProps) {
           type="button"
           onClick={() => openPhoto("cover", shop.cover_photo_url)}
           aria-label={shop.cover_photo_url ? "View cover photo" : "Add cover photo"}
-          className="gamcha relative block h-36 md:h-48 w-full !rounded-none cursor-pointer"
+          className="cover-plain relative block h-36 md:h-48 w-full !rounded-none cursor-pointer"
         >
           <Photo src={shop.cover_photo_url} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" className="object-cover" />
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold leading-none">
