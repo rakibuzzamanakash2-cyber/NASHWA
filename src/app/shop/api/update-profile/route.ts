@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
+import { isOurPhotoUrl } from "@/lib/inputRules";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 
 export async function POST(request: Request) {
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
     }
 
     const { imageUrl, shopUid } = await request.json();
-    if (!imageUrl) return NextResponse.json({ message: "Image URL required" }, { status: 400 });
+    if (!isOurPhotoUrl(imageUrl)) return NextResponse.json({ message: "The photo was not uploaded. Try again." }, { status: 400 });
 
     const { user } = await authMe();
     if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

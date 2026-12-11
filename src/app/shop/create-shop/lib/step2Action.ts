@@ -29,6 +29,13 @@ export async function Step2Action(_prevState: unknown, formData: FormData) {
     };
   }
 
+  if (location.length > 150) {
+    return {
+      error: "Location can be at most 150 characters.",
+      values: { location, description },
+    };
+  }
+
   if (description.length > 300) {
     return {
       error: "Description cannot exceed 300 characters.",

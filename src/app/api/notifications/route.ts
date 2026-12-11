@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const unreadOnly = searchParams.get("unread_only") === "true";
   const shopUid = searchParams.get("shopUid");
-  const page = parseInt(searchParams.get("page") || "1");
+  // A missing or broken page number means the first page
+  const page = Math.min(1000, Math.max(1, parseInt(searchParams.get("page") || "1") || 1));
   const limit = 20;
   const offset = (page - 1) * limit;
 

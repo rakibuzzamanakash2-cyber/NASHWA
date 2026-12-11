@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { isOurPhotoUrl, tooLong } from "@/lib/inputRules";
 
 // GET /api/events
 export async function GET(request: Request) {
@@ -48,6 +49,16 @@ export async function POST(request: Request) {
     if (!shopUid || !title || !hostName || !venue || !endsAt) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
     }
+    const lengthError = tooLong({
+      "Event name": [title, 120],
+      Description: [description, 1000],
+      Host: [hostName, 120],
+      Place: [venue, 150],
+    });
+    if (lengthError) return NextResponse.json({ message: lengthError }, { status: 400 });
+    if (imageUrl && !isOurPhotoUrl(imageUrl)) {
+      return NextResponse.json({ message: "The photo was not uploaded. Try again." }, { status: 400 });
+    }
 
     const start = startAt ? new Date(startAt) : new Date();
     const end = new Date(endsAt);
@@ -62,7 +73,7 @@ export async function POST(request: Request) {
 
     // Verify shop exists and that the user is the owner
     const shopRes = await pool.query(
-      `SELECT owner_uid FROM shop WHERE shop_uid = $1 LIMIT 1`,
+      `SELECT owner_uid, status, is_blocked FROM shop WHERE shop_uid = $1 LIMIT 1`,
       [shopUid]
     );
 
@@ -72,6 +83,10 @@ export async function POST(request: Request) {
 
     if (shopRes.rows[0].owner_uid !== user.uid) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
+    }
+    // Only an open shop can host an event that everyone sees
+    if (shopRes.rows[0].status !== "approved" || shopRes.rows[0].is_blocked) {
+      return NextResponse.json({ message: "Your shop must be approved and not blocked to add events." }, { status: 403 });
     }
 
     const eventUid = crypto.randomUUID();

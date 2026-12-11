@@ -4,6 +4,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { emailCheck as emailFormat } from "@/app/(authentication)/lib/inputValidation";
 import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
 import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
+import { tooLong } from "@/lib/inputRules";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,16 @@ export async function POST(request: Request) {
 
     const { username, email, phone } = await request.json();
 
-    if (!username?.trim() || !email?.trim()) {
+    if (typeof username !== "string" || typeof email !== "string" || !username.trim() || !email.trim()) {
       return NextResponse.json({ message: "Username and Email are required." }, { status: 400 });
+    }
+    if (phone != null && typeof phone !== "string") {
+      return NextResponse.json({ message: "Invalid phone number." }, { status: 400 });
+    }
+    const lengthError = tooLong({ Username: [username, 50], Email: [email, 254], Phone: [phone, 20] });
+    if (lengthError) return NextResponse.json({ message: lengthError }, { status: 400 });
+    if (phone?.trim() && !/^\+?[0-9 -]{6,20}$/.test(phone.trim())) {
+      return NextResponse.json({ message: "Enter a valid phone number." }, { status: 400 });
     }
 
     const newEmail = email.trim().toLowerCase();

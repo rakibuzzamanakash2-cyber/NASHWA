@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { checkProductNumbers } from "@/lib/orderRules";
+import { checkProductInput } from "@/lib/productInput";
+import { withTransaction } from "@/database/transaction";
 
 // GET /api/products/[id]
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -69,6 +71,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       price, originalPrice, discountPercent, insideDeliveryCharge, outsideDeliveryCharge,
     });
     if (numberError) return NextResponse.json({ error: numberError }, { status: 400 });
+    const inputError = checkProductInput({ title, description, category, variants, productDetails, images, allowUploads: false });
+    if (inputError) return NextResponse.json({ error: inputError }, { status: 400 });
 
     // Verify ownership
     const checkRes = await pool.query(
@@ -86,42 +90,44 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Update product info
-    await pool.query(
-      `UPDATE product
-       SET title = $1, description = $2, category = $3, price = $4,
-           original_price = $5, discount_percent = $6,
-           inside_delivery_charge = $7, outside_delivery_charge = $8,
-           free_on_campus_delivery = $9, variants = $10, product_details = $11,
-           product_type = CASE WHEN product_type <> 'event' AND $13::text IN ('regular', 'preorder')
-                               THEN $13::text ELSE product_type END
-       WHERE product_uid = $12`,
-      [
-        title,
-        description || null,
-        category || null,
-        price,
-        originalPrice || null,
-        discountPercent || 0,
-        insideDeliveryCharge || 0,
-        outsideDeliveryCharge || 0,
-        freeOnCampusDelivery,
-        JSON.stringify(variants),
-        JSON.stringify(productDetails),
-        id,
-        productType ?? null,
-      ]
-    );
-
-    // Sync product images: delete existing and insert new position list
-    await pool.query(`DELETE FROM product_image WHERE product_uid = $1`, [id]);
-    for (let i = 0; i < images.length; i++) {
-      await pool.query(
-        `INSERT INTO product_image (product_uid, image_url, position)
-         VALUES ($1, $2, $3)`,
-        [id, images[i], i]
+    // The details and the photo list change together, or not at all
+    await withTransaction(async (client) => {
+      await client.query(
+        `UPDATE product
+         SET title = $1, description = $2, category = $3, price = $4,
+             original_price = $5, discount_percent = $6,
+             inside_delivery_charge = $7, outside_delivery_charge = $8,
+             free_on_campus_delivery = $9, variants = $10, product_details = $11,
+             product_type = CASE WHEN product_type <> 'event' AND $13::text IN ('regular', 'preorder')
+                                 THEN $13::text ELSE product_type END
+         WHERE product_uid = $12`,
+        [
+          title,
+          description || null,
+          category || null,
+          price,
+          originalPrice || null,
+          discountPercent || 0,
+          insideDeliveryCharge || 0,
+          outsideDeliveryCharge || 0,
+          freeOnCampusDelivery === true,
+          JSON.stringify(variants),
+          JSON.stringify(productDetails),
+          id,
+          productType ?? null,
+        ]
       );
-    }
+
+      // Sync product images: delete existing and insert new position list
+      await client.query(`DELETE FROM product_image WHERE product_uid = $1`, [id]);
+      for (let i = 0; i < images.length; i++) {
+        await client.query(
+          `INSERT INTO product_image (product_uid, image_url, position)
+           VALUES ($1, $2, $3)`,
+          [id, images[i], i]
+        );
+      }
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

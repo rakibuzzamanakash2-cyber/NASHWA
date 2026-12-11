@@ -3,6 +3,7 @@ import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { checkProductNumbers } from "@/lib/orderRules";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { checkProductInput } from "@/lib/productInput";
 
 // GET /api/products — list shop's products (for dashboard)
 export async function GET(req: NextRequest) {
@@ -11,14 +12,19 @@ export async function GET(req: NextRequest) {
   if (!shopUid) return NextResponse.json({ error: "shopUid required" }, { status: 400 });
 
   try {
+    // The owner sees every listing, including ones still waiting for an admin.
+    // Everyone else sees only live products of an open shop.
+    const { user } = await authMe();
     const res = await pool.query(`
       SELECT p.*,
              COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.position ASC, pi.id ASC) FROM product_image pi WHERE pi.product_uid = p.product_uid), '[]') AS image_urls,
              (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC LIMIT 1) AS image_url
       FROM product p
+      JOIN shop s ON s.shop_uid = p.shop_uid
       WHERE p.shop_uid = $1 AND p.status != 'removed'
+        AND (s.owner_uid = $2 OR (p.status = 'active' AND s.status = 'approved' AND s.is_blocked = FALSE))
       ORDER BY p.created_at DESC
-    `, [shopUid]);
+    `, [shopUid, user?.uid ?? null]);
     return NextResponse.json({ products: res.rows });
   } catch (err) {
     console.error("Products GET error:", err);
@@ -45,6 +51,8 @@ export async function POST(req: NextRequest) {
     if (!shopUid || !title || !price) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
+    const inputError = checkProductInput({ title, description, category, variants, productDetails, images, allowUploads: true });
+    if (inputError) return NextResponse.json({ error: inputError }, { status: 400 });
     const numberError = checkProductNumbers({
       price, originalPrice, discountPercent, insideDeliveryCharge, outsideDeliveryCharge,
     });
@@ -89,8 +97,8 @@ export async function POST(req: NextRequest) {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
     `, [
       productUid, shopUid, title, description || null, category || null,
-      finalProductType, price, originalPrice || null, discountPercent || 0, currency,
-      insideDeliveryCharge, outsideDeliveryCharge, freeOnCampusDelivery,
+      finalProductType, price, originalPrice || null, discountPercent || 0, currency === "BDT" ? currency : "BDT",
+      insideDeliveryCharge, outsideDeliveryCharge, freeOnCampusDelivery === true,
       JSON.stringify(variants), JSON.stringify(productDetails), status,
     ]);
 

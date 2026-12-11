@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { adminAuthMe } from "@/app/admin/lib/adminAuthMe";
+import { isOurPhotoUrl } from "@/lib/inputRules";
 
 export async function GET() {
   try {
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
 
     const { name, description, logo_url } = await request.json();
 
+    if (logo_url && !isOurPhotoUrl(logo_url)) {
+      return NextResponse.json({ message: "The logo was not uploaded. Try again." }, { status: 400 });
+    }
     if (!name || !logo_url) {
       return NextResponse.json({ message: "Name and Logo URL are required." }, { status: 400 });
     }
@@ -82,6 +86,9 @@ export async function PATCH(request: Request) {
     const values: unknown[] = [];
     let counter = 1;
 
+    if (logo_url && !isOurPhotoUrl(logo_url)) {
+      return NextResponse.json({ message: "The logo was not uploaded. Try again." }, { status: 400 });
+    }
     if (logo_url !== undefined) {
       updates.push(`logo_url = $${counter++}`);
       values.push(logo_url);

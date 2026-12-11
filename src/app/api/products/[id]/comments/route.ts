@@ -36,8 +36,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const { commentText, parentCommentUid, replyToName } = await req.json();
-    if (!commentText?.trim()) return NextResponse.json({ error: "Comment text required" }, { status: 400 });
+    const { commentText, parentCommentUid } = await req.json();
+    if (typeof commentText !== "string" || !commentText.trim()) {
+      return NextResponse.json({ error: "Comment text required" }, { status: 400 });
+    }
+    if (commentText.trim().length > 1000) {
+      return NextResponse.json({ error: "A comment can be at most 1000 characters" }, { status: 400 });
+    }
+
+    // Only live products can get comments
+    const productRes = await pool.query(`SELECT 1 FROM product WHERE product_uid = $1 AND status = 'active'`, [id]);
+    if (productRes.rowCount === 0) return NextResponse.json({ error: "Product not found" }, { status: 404 });
 
     let author_role = "customer";
     let author_name = "";
@@ -62,15 +71,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       author_photo_url = userRes.rows[0].profile_photo_url || null;
     }
 
-    let reply_to_name: string | null = replyToName || null;
-    if (parentCommentUid && !reply_to_name) {
+    // A reply must be to a comment on the same product. The name shown is
+    // taken from that comment, never from the browser.
+    let reply_to_name: string | null = null;
+    if (parentCommentUid) {
       const parentRes = await pool.query(
         `SELECT author_name FROM product_comment WHERE comment_uid = $1 AND product_uid = $2`,
         [parentCommentUid, id]
       );
-      if (parentRes.rows[0]) {
-        reply_to_name = parentRes.rows[0].author_name;
-      }
+      if (!parentRes.rows[0]) return NextResponse.json({ error: "That comment was removed" }, { status: 404 });
+      reply_to_name = parentRes.rows[0].author_name;
     }
 
     const commentUid = crypto.randomUUID();

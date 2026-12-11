@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
+import { takeRequest } from "@/lib/rateLimit";
 
 // POST — toggle follow
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -9,18 +10,26 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const existing = await pool.query(`SELECT 1 FROM shop_follow WHERE shop_uid = $1 AND user_uid = $2`, [id, user.uid]);
-    if (existing.rowCount! > 0) {
-      await pool.query(`DELETE FROM shop_follow WHERE shop_uid = $1 AND user_uid = $2`, [id, user.uid]);
-      await pool.query(`UPDATE shop SET follower_count = GREATEST(0, follower_count - 1) WHERE shop_uid = $1`, [id]);
+    const shopRes = await pool.query(`SELECT owner_uid, shop_name FROM shop WHERE shop_uid = $1 AND status = 'approved'`, [id]);
+    if (!shopRes.rows[0]) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+    if (shopRes.rows[0].owner_uid === user.uid) {
+      return NextResponse.json({ error: "You can't follow your own shop" }, { status: 400 });
+    }
+    // The count is worked out again each time, so it can't drift
+    const recount = () =>
+      pool.query(`UPDATE shop SET follower_count = (SELECT COUNT(*) FROM shop_follow WHERE shop_uid = $1) WHERE shop_uid = $1`, [id]);
+
+    const removed = await pool.query(`DELETE FROM shop_follow WHERE shop_uid = $1 AND user_uid = $2`, [id, user.uid]);
+    if (removed.rowCount! > 0) {
+      await recount();
       return NextResponse.json({ following: false });
     } else {
-      await pool.query(`INSERT INTO shop_follow (shop_uid, user_uid) VALUES ($1, $2)`, [id, user.uid]);
-      await pool.query(`UPDATE shop SET follower_count = follower_count + 1 WHERE shop_uid = $1`, [id]);
+      await pool.query(`INSERT INTO shop_follow (shop_uid, user_uid) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [id, user.uid]);
+      await recount();
 
-      // Notification to shop owner
-      const shopRes = await pool.query(`SELECT owner_uid, shop_name FROM shop WHERE shop_uid = $1`, [id]);
-      if (shopRes.rows[0]) {
+      // Tell the owner, but only once a day per follower, so following and
+      // unfollowing again and again can't flood them with notifications
+      if (takeRequest(`follow-notice:${user.uid}:${id}`, 1, 24 * 60)) {
         const notifUid = crypto.randomUUID();
         const userRes = await pool.query(`SELECT username FROM users WHERE uid = $1`, [user.uid]);
         const followerName = userRes.rows[0]?.username || "Someone";
