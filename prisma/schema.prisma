@@ -1,0 +1,548 @@
+// NASHWA's database. Prisma owns the tables from now on: change this file,
+// then run `npx prisma migrate dev --name what-changed` to make a migration.
+//
+// Field names match the table columns (snake_case), so rows from Prisma and
+// from the older raw SQL queries look the same in the code.
+//
+// Not shown here, but kept in prisma/migrations/0_init/migration.sql:
+//   - CHECK rules (allowed statuses, rating 1 to 5, stock >= 0 and so on)
+//   - two indexes on lower(...): partner_university_name_unique and
+//     platform_payment_reference. Prisma 7 can't describe these yet. When you
+//     make a migration, read its SQL and make sure it doesn't drop them.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  uid                 String    @id @db.VarChar(50)
+  profile_photo_url   String?
+  cover_photo_url     String?
+  username            String    @db.VarChar(50)
+  email               String    @unique @db.VarChar(255)
+  phone               String?   @db.VarChar(20)
+  role                String?   @default("customer") @db.VarChar(20)
+  auth_type           String?   @default("local") @db.VarChar(20)
+  password_hash       String?
+  google_id           String?   @unique @db.VarChar(255)
+  is_verified         Boolean?  @default(false)
+  bio                 String?
+  address             String?
+  city                String?   @db.VarChar(100)
+  postal_code         String?   @db.VarChar(20)
+  last_login          DateTime? @db.Timestamptz(6)
+  created_at          DateTime? @default(now()) @db.Timestamptz(6)
+  admin_token_version Int       @default(0)
+
+  sessions            Session[]
+  otps                Otp[]
+  shops               Shop[]
+  follows             ShopFollow[]
+  favorite_places     UniversityFavorite[]
+  requested_places    PartnerUniversity[]
+  reactions           ProductReaction[]
+  saves               ProductSave[]
+  comments            ProductComment[]
+  comment_likes       CommentReaction[]
+  reviews             ProductReview[]
+  orders              OrderRequest[]
+  sent_messages       ChatMessage[]        @relation("message_sender")
+  received_messages   ChatMessage[]        @relation("message_receiver")
+  notifications       Notification[]
+  admin_events        CampusEvent[]
+  event_interests     EventInterest[]
+  reports             Report[]
+  reviewed_payments   PlatformPayment[]
+
+  @@map("users")
+}
+
+model Session {
+  session_id      String    @id @db.VarChar(50)
+  user_uid        String?   @db.VarChar(50)
+  active_shop_uid String?   @db.VarChar(50)
+  token_hash      String    @unique
+  expires_at      DateTime  @db.Timestamptz(6)
+  is_revoked      Boolean?  @default(false)
+  device_type     String?   @db.VarChar(255)
+  device_ip       String?   @db.Inet
+  browser_name    String?   @db.VarChar(255)
+  os_name         String?   @db.VarChar(255)
+  created_at      DateTime? @default(now()) @db.Timestamptz(6)
+
+  user        User? @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+  active_shop Shop? @relation(fields: [active_shop_uid], references: [shop_uid], onDelete: SetNull)
+
+  @@map("session")
+}
+
+model Otp {
+  otp_id     Int      @id @default(autoincrement())
+  user_uid   String?  @db.VarChar(50)
+  email      String   @db.VarChar(255)
+  otp_hash   String
+  purpose    String   @db.VarChar(30)
+  expires_at DateTime @db.Timestamptz(6)
+  attempts   Int      @default(0)
+
+  user User? @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@unique([user_uid, purpose], map: "otp_one_per_purpose")
+  @@map("otp")
+}
+
+model PartnerUniversity {
+  university_uid   String    @id @db.VarChar(50)
+  university_name  String    @db.VarChar(255)
+  subtitle         String?   @db.VarChar(255)
+  description      String?
+  logo_url         String?
+  cover_url        String?
+  institution_type String    @default("other") @db.VarChar(30)
+  short_name       String?   @db.VarChar(30)
+  city             String?   @db.VarChar(60)
+  status           String    @default("approved") @db.VarChar(10)
+  requested_by     String?   @db.VarChar(50)
+  created_at       DateTime? @default(now()) @db.Timestamptz(6)
+
+  requester User?                @relation(fields: [requested_by], references: [uid], onDelete: SetNull)
+  shops     ShopJoinUniversity[]
+  favorites UniversityFavorite[]
+  events    CampusEvent[]
+
+  @@map("partner_university")
+}
+
+model Shop {
+  shop_uid           String    @id @db.VarChar(50)
+  owner_uid          String?   @db.VarChar(50)
+  shop_name          String    @db.VarChar(100)
+  shop_email         String    @db.VarChar(255)
+  shop_phone         String    @db.VarChar(20)
+  shop_location      String
+  shop_description   String
+  shop_bio           String?
+  cover_photo_url    String?
+  profile_photo_url  String?
+  nid_pdf_url        String
+  instagram_url      String?
+  facebook_url       String?
+  whatsapp           String?   @db.VarChar(30)
+  status             String?   @default("pending") @db.VarChar(20)
+  avg_rating         Decimal?  @default(0) @db.Decimal(3, 2)
+  follower_count     Int?      @default(0)
+  total_sales        Int?      @default(0)
+  total_revenue      Decimal?  @default(0) @db.Decimal(14, 2)
+  platform_debt      Decimal?  @default(0) @db.Decimal(14, 2)
+  last_payment_at    DateTime? @db.Timestamptz(6)
+  is_blocked         Boolean?  @default(false)
+  // this shop's Nashwa fee in percent; empty means the site default
+  commission_percent Decimal?  @db.Decimal(5, 2)
+  is_paused          Boolean   @default(false)
+  pause_note         String?   @db.VarChar(200)
+  paused_until       DateTime? @db.Date
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+  approved_at        DateTime? @db.Timestamptz(6)
+  debt_since         DateTime? @db.Timestamptz(6)
+
+  owner              User?               @relation(fields: [owner_uid], references: [uid], onDelete: Cascade)
+  university         ShopJoinUniversity?
+  followers          ShopFollow[]
+  products           Product[]
+  orders             OrderRequest[]
+  messages           ChatMessage[]
+  notifications      Notification[]
+  events             CampusEvent[]
+  event_products     EventProduct[]
+  payments           PlatformPayment[]
+  commission_changes CommissionChange[]
+  active_in_sessions Session[]
+
+  @@map("shop")
+}
+
+model ShopFollow {
+  shop_uid   String    @db.VarChar(50)
+  user_uid   String    @db.VarChar(50)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  shop Shop @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  user User @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@id([shop_uid, user_uid])
+  @@map("shop_follow")
+}
+
+model ShopJoinUniversity {
+  id             Int       @id @default(autoincrement())
+  shop_uid       String?   @unique @db.VarChar(50)
+  university_uid String?   @db.VarChar(50)
+  student_id     String?   @db.VarChar(100)
+  sid_pdf_url    String
+  status         String?   @default("pending") @db.VarChar(20)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+  approved_at    DateTime? @db.Timestamptz(6)
+
+  shop       Shop?              @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  university PartnerUniversity? @relation(fields: [university_uid], references: [university_uid], onDelete: Cascade)
+
+  @@map("shop_join_university")
+}
+
+model UniversityFavorite {
+  university_uid String    @db.VarChar(50)
+  user_uid       String    @db.VarChar(50)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+
+  university PartnerUniversity @relation(fields: [university_uid], references: [university_uid], onDelete: Cascade)
+  user       User              @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@id([university_uid, user_uid])
+  @@map("university_favorite")
+}
+
+model Product {
+  product_uid             String    @id @db.VarChar(50)
+  shop_uid                String?   @db.VarChar(50)
+  title                   String    @db.VarChar(255)
+  description             String?
+  category                String?   @db.VarChar(100)
+  product_type            String?   @default("regular") @db.VarChar(20)
+  price                   Decimal   @default(0) @db.Decimal(12, 2)
+  original_price          Decimal?  @db.Decimal(12, 2)
+  discount_percent        Decimal?  @default(0) @db.Decimal(5, 2)
+  currency                String?   @default("BDT") @db.VarChar(10)
+  inside_delivery_charge  Decimal?  @default(0) @db.Decimal(10, 2)
+  outside_delivery_charge Decimal?  @default(0) @db.Decimal(10, 2)
+  free_on_campus_delivery Boolean?  @default(false)
+  variants                Json?     @default("[]") @db.JsonB
+  product_details         Json?     @default("[]") @db.JsonB
+  status                  String?   @default("active") @db.VarChar(20)
+  // what the product was before reports hid it, to put it back if it is fine
+  status_before_review    String?   @db.VarChar(20)
+  // 'owner' (the seller deleted it) or 'admin' (Nashwa took it down)
+  removed_by              String?   @db.VarChar(10)
+  removed_reason          String?
+  removed_at              DateTime? @db.Timestamptz(6)
+  // empty means the seller doesn't count stock
+  stock_count             Int?
+  sold_count              Int?      @default(0)
+  share_count             Int?      @default(0)
+  like_count              Int?      @default(0)
+  avg_rating              Decimal?  @default(0) @db.Decimal(3, 2)
+  created_at              DateTime? @default(now()) @db.Timestamptz(6)
+
+  shop           Shop?              @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  images         ProductImage[]
+  reactions      ProductReaction[]
+  saves          ProductSave[]
+  comments       ProductComment[]
+  reviews        ProductReview[]
+  order_items    OrderRequestItem[]
+  chat_refs      ChatMessage[]
+  event_products EventProduct[]
+  reports        Report[]
+
+  @@map("product")
+}
+
+model ProductImage {
+  id          Int     @id @default(autoincrement())
+  product_uid String? @db.VarChar(50)
+  image_url   String
+  position    Int?    @default(0)
+
+  product Product? @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+
+  @@map("product_image")
+}
+
+model ProductReaction {
+  reaction_uid  String    @id @db.VarChar(50)
+  product_uid   String?   @db.VarChar(50)
+  user_uid      String?   @db.VarChar(50)
+  reaction_type String    @default("like") @db.VarChar(20)
+  created_at    DateTime? @default(now()) @db.Timestamptz(6)
+
+  product Product? @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+  user    User?    @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@unique([product_uid, user_uid])
+  @@map("product_reaction")
+}
+
+model ProductSave {
+  product_uid String    @db.VarChar(50)
+  user_uid    String    @db.VarChar(50)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  product Product @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+  user    User    @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@id([product_uid, user_uid])
+  @@map("product_save")
+}
+
+model ProductComment {
+  comment_uid        String    @id @db.VarChar(50)
+  product_uid        String?   @db.VarChar(50)
+  author_uid         String?   @db.VarChar(50)
+  author_role        String    @default("customer") @db.VarChar(20)
+  author_name        String    @db.VarChar(255)
+  author_photo_url   String?
+  comment_text       String
+  parent_comment_uid String?   @db.VarChar(50)
+  reply_to_name      String?   @db.VarChar(255)
+  like_count         Int?      @default(0)
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+
+  product   Product?          @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+  author    User?             @relation(fields: [author_uid], references: [uid], onDelete: SetNull)
+  parent    ProductComment?   @relation("comment_replies", fields: [parent_comment_uid], references: [comment_uid], onDelete: Cascade)
+  replies   ProductComment[]  @relation("comment_replies")
+  reactions CommentReaction[]
+
+  @@map("product_comment")
+}
+
+model CommentReaction {
+  comment_uid String    @db.VarChar(50)
+  user_uid    String    @db.VarChar(50)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  comment ProductComment @relation(fields: [comment_uid], references: [comment_uid], onDelete: Cascade)
+  user    User           @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@id([comment_uid, user_uid])
+  @@map("comment_reaction")
+}
+
+model ProductReview {
+  review_uid  String    @id @db.VarChar(50)
+  product_uid String?   @db.VarChar(50)
+  order_uid   String?   @db.VarChar(50)
+  user_uid    String?   @db.VarChar(50)
+  rating      Int
+  review_text String?
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  product Product? @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+  user    User?    @relation(fields: [user_uid], references: [uid], onDelete: SetNull)
+
+  @@unique([product_uid, user_uid])
+  @@map("product_review")
+}
+
+model OrderRequest {
+  order_uid        String    @id @db.VarChar(50)
+  shop_uid         String?   @db.VarChar(50)
+  buyer_uid        String?   @db.VarChar(50)
+  customer_name    String    @db.VarChar(100)
+  customer_email   String    @db.VarChar(255)
+  customer_phone   String    @db.VarChar(30)
+  delivery_address String
+  city             String?   @db.VarChar(100)
+  postal_code      String?   @db.VarChar(20)
+  note             String?
+  delivery_type    String?   @default("standard") @db.VarChar(30)
+  payment_method   String?   @default("cod") @db.VarChar(30)
+  subtotal         Decimal   @default(0) @db.Decimal(12, 2)
+  delivery_charge  Decimal   @default(0) @db.Decimal(12, 2)
+  total_amount     Decimal   @default(0) @db.Decimal(12, 2)
+  platform_fee     Decimal   @default(0) @db.Decimal(12, 2)
+  // the fee rate this order was charged
+  fee_percent      Decimal?  @db.Decimal(5, 2)
+  currency         String?   @default("BDT") @db.VarChar(10)
+  // items came out of stock, so a cancel puts them back
+  stock_taken      Boolean   @default(false)
+  status           String?   @default("pending") @db.VarChar(20)
+  created_at       DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime? @default(now()) @db.Timestamptz(6)
+
+  shop  Shop?              @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  buyer User?              @relation(fields: [buyer_uid], references: [uid], onDelete: SetNull)
+  items OrderRequestItem[]
+
+  @@index([shop_uid, created_at], map: "order_request_shop_created")
+  @@map("order_request")
+}
+
+model OrderRequestItem {
+  id            Int     @id @default(autoincrement())
+  order_uid     String? @db.VarChar(50)
+  product_uid   String? @db.VarChar(50)
+  product_title String  @db.VarChar(255)
+  variant       String? @db.VarChar(255)
+  unit_price    Decimal @db.Decimal(12, 2)
+  quantity      Int     @default(1)
+  line_total    Decimal @default(0) @db.Decimal(12, 2)
+
+  order   OrderRequest? @relation(fields: [order_uid], references: [order_uid], onDelete: Cascade)
+  product Product?      @relation(fields: [product_uid], references: [product_uid], onDelete: SetNull)
+
+  @@index([order_uid], map: "order_request_item_order")
+  @@map("order_request_item")
+}
+
+model ChatMessage {
+  message_uid     String    @id @db.VarChar(50)
+  sender_uid      String?   @db.VarChar(50)
+  receiver_uid    String?   @db.VarChar(50)
+  shop_uid        String?   @db.VarChar(50)
+  sender_role     String    @default("customer") @db.VarChar(20)
+  product_ref_uid String?   @db.VarChar(50)
+  message_type    String?   @default("text") @db.VarChar(30)
+  message_text    String
+  image_url       String?
+  form_data       Json?     @db.JsonB
+  is_read         Boolean?  @default(false)
+  created_at      DateTime? @default(now()) @db.Timestamptz(6)
+
+  sender      User?    @relation("message_sender", fields: [sender_uid], references: [uid], onDelete: Cascade)
+  receiver    User?    @relation("message_receiver", fields: [receiver_uid], references: [uid], onDelete: Cascade)
+  shop        Shop?    @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  product_ref Product? @relation(fields: [product_ref_uid], references: [product_uid], onDelete: SetNull)
+
+  @@map("chat_message")
+}
+
+model Notification {
+  notif_uid  String    @id @db.VarChar(50)
+  user_uid   String?   @db.VarChar(50)
+  shop_uid   String?   @db.VarChar(50)
+  type       String    @db.VarChar(50)
+  title      String    @db.VarChar(255)
+  body       String
+  link       String?
+  image_url  String?
+  is_read    Boolean?  @default(false)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  user User? @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+  shop Shop? @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+
+  @@map("notification")
+}
+
+model CampusEvent {
+  event_uid      String    @id @db.VarChar(50)
+  admin_uid      String?   @db.VarChar(50)
+  shop_uid       String?   @db.VarChar(50)
+  title          String    @db.VarChar(255)
+  description    String?
+  image_url      String?
+  host_name      String?   @db.VarChar(255)
+  // the institution it is at (host_name keeps its name for older events)
+  university_uid String?   @db.VarChar(50)
+  event_kind     String    @default("other") @db.VarChar(20)
+  venue          String    @db.VarChar(255)
+  start_at       DateTime? @default(now()) @db.Timestamptz(6)
+  ends_at        DateTime  @db.Timestamptz(6)
+  is_active      Boolean?  @default(true)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+
+  admin      User?              @relation(fields: [admin_uid], references: [uid], onDelete: SetNull)
+  shop       Shop?              @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  university PartnerUniversity? @relation(fields: [university_uid], references: [university_uid], onDelete: SetNull)
+  products   EventProduct[]
+  interested EventInterest[]
+
+  @@index([ends_at], map: "campus_event_ends_idx")
+  @@index([university_uid], map: "campus_event_university_idx")
+  @@map("campus_event")
+}
+
+model EventProduct {
+  id          Int       @id @default(autoincrement())
+  event_uid   String?   @db.VarChar(50)
+  product_uid String?   @db.VarChar(50)
+  shop_uid    String?   @db.VarChar(50)
+  status      String?   @default("pending") @db.VarChar(20)
+  reviewed_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  event   CampusEvent? @relation(fields: [event_uid], references: [event_uid], onDelete: Cascade)
+  product Product?     @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+  shop    Shop?        @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+
+  @@unique([event_uid, product_uid])
+  @@map("event_product")
+}
+
+// People who plan to go to an event
+model EventInterest {
+  event_uid  String    @db.VarChar(50)
+  user_uid   String    @db.VarChar(50)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  event CampusEvent @relation(fields: [event_uid], references: [event_uid], onDelete: Cascade)
+  user  User        @relation(fields: [user_uid], references: [uid], onDelete: Cascade)
+
+  @@id([event_uid, user_uid])
+  @@map("event_interest")
+}
+
+model Report {
+  report_uid   String    @id @db.VarChar(50)
+  reporter_uid String?   @db.VarChar(50)
+  product_uid  String?   @db.VarChar(50)
+  reason       String
+  status       String?   @default("pending") @db.VarChar(20)
+  action_taken String?
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+
+  reporter User?    @relation(fields: [reporter_uid], references: [uid], onDelete: SetNull)
+  product  Product? @relation(fields: [product_uid], references: [product_uid], onDelete: Cascade)
+
+  @@index([product_uid], map: "report_open_by_product", where: raw("((status)::text = 'pending'::text)"))
+  @@map("report")
+}
+
+model PlatformPayment {
+  payment_uid String    @id @db.VarChar(50)
+  shop_uid    String    @db.VarChar(50)
+  amount      Decimal   @db.Decimal(14, 2)
+  method      String    @db.VarChar(20)
+  reference   String    @db.VarChar(100)
+  status      String    @default("pending") @db.VarChar(20)
+  reviewed_by String?   @db.VarChar(50)
+  reviewed_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  shop     Shop  @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+  reviewer User? @relation(fields: [reviewed_by], references: [uid], onDelete: SetNull)
+
+  // one payment waiting per shop
+  @@unique([shop_uid], map: "platform_payment_one_pending", where: raw("((status)::text = 'pending'::text)"))
+  @@map("platform_payment")
+}
+
+// Site-wide settings, like the default Nashwa fee
+model PlatformSetting {
+  key        String    @id @db.VarChar(60)
+  value      String
+  updated_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  @@map("platform_setting")
+}
+
+// Who changed which fee rate, and when (shop_uid empty = the default rate)
+model CommissionChange {
+  id          Int       @id @default(autoincrement())
+  shop_uid    String?   @db.VarChar(50)
+  old_percent Decimal?  @db.Decimal(5, 2)
+  new_percent Decimal?  @db.Decimal(5, 2)
+  changed_by  String?   @db.VarChar(50)
+  note        String?   @db.VarChar(200)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  shop Shop? @relation(fields: [shop_uid], references: [shop_uid], onDelete: Cascade)
+
+  @@map("commission_change")
+}
