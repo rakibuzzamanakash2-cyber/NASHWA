@@ -38,3 +38,12 @@ test("older notification wordings saved in the database are covered", () => {
   assert.equal(serverText("bn", "New order for ৳500."), "৳500-এর নতুন অর্ডার।");
   assert.equal(serverText("bn", "Test Buyer started following your shop."), "Test Buyer আপনার দোকান ফলো করা শুরু করেছেন।");
 });
+
+test("Nashwa's quick reasons for taking a product down read in Bangla", () => {
+  assert.equal(serverText("bn", "This item is not allowed on Nashwa."), "এই জিনিস নাশওয়ায় বিক্রি করা যায় না।");
+  assert.equal(
+    serverText("bn", 'Nashwa removed "Red shawl". Reason: It is fake or misleading.'),
+    'নাশওয়া "Red shawl" সরিয়ে দিয়েছে। কারণ: এটি ভুয়া বা বিভ্রান্তিকর।',
+  );
+  assert.equal(serverText("bn", "Something the admin typed"), "Something the admin typed");
+});

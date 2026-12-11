@@ -8,6 +8,8 @@ import { withTransaction } from "@/database/transaction";
 // GET /api/products/[id]
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Everyone sees a showing product; its owner also sees one waiting for a check or an event
+  const { user } = await authMe();
   try {
     const res = await pool.query(`
       SELECT p.*,
@@ -29,8 +31,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       JOIN users u ON u.uid = s.owner_uid
       LEFT JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
       LEFT JOIN partner_university pu ON pu.university_uid = sju.university_uid
-      WHERE p.product_uid = $1 AND p.status != 'removed'
-    `, [id]);
+      WHERE p.product_uid = $1 AND p.status != 'removed' AND (p.status = 'active' OR s.owner_uid = $2)
+    `, [id, user?.uid ?? null]);
 
     if (!res.rows[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ product: res.rows[0] });
@@ -76,14 +78,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     // Verify ownership
     const checkRes = await pool.query(
-      `SELECT s.owner_uid
+      `SELECT s.owner_uid, p.status
        FROM product p
        JOIN shop s ON s.shop_uid = p.shop_uid
        WHERE p.product_uid = $1`,
       [id]
     );
 
-    if (!checkRes.rows[0]) {
+    // A deleted product, or one Nashwa took down, can't be edited back
+    if (!checkRes.rows[0] || checkRes.rows[0].status === "removed") {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
     if (checkRes.rows[0].owner_uid !== user.uid) {
@@ -159,9 +162,10 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Soft delete product by setting status to removed
+    // Soft delete: the product stays for old orders, marked as the seller's own deletion
     await pool.query(
-      `UPDATE product SET status = 'removed' WHERE product_uid = $1`,
+      `UPDATE product SET status = 'removed', removed_by = COALESCE(removed_by, 'owner'), removed_at = COALESCE(removed_at, NOW())
+       WHERE product_uid = $1`,
       [id]
     );
 

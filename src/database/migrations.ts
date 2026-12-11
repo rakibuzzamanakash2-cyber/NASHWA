@@ -86,6 +86,26 @@ const migrations: { id: string; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS order_request_item_order ON order_request_item (order_uid);
     `,
   },
+  {
+    // Product moderation: a product with 3 reports is hidden until an admin
+    // checks it ("under_review"), and an admin can terminate any product.
+    // removed_by tells a product its seller deleted from one Nashwa took down.
+    id: "007_product_moderation",
+    sql: `
+      ALTER TABLE product DROP CONSTRAINT IF EXISTS product_status_check;
+      ALTER TABLE product ADD CONSTRAINT product_status_check
+        CHECK (status IN ('active', 'removed', 'blocked', 'event_pending', 'under_review'));
+      ALTER TABLE product ADD COLUMN IF NOT EXISTS status_before_review VARCHAR(20);
+      ALTER TABLE product ADD COLUMN IF NOT EXISTS removed_by VARCHAR(10);
+      ALTER TABLE product ADD COLUMN IF NOT EXISTS removed_reason TEXT;
+      ALTER TABLE product ADD COLUMN IF NOT EXISTS removed_at TIMESTAMPTZ;
+      UPDATE product SET removed_by = 'admin'
+        WHERE status = 'removed' AND removed_by IS NULL
+          AND product_uid IN (SELECT product_uid FROM report WHERE action_taken = 'removed_post');
+      UPDATE product SET removed_by = 'owner' WHERE status = 'removed' AND removed_by IS NULL;
+      CREATE INDEX IF NOT EXISTS report_open_by_product ON report (product_uid) WHERE status = 'pending';
+    `,
+  },
 ];
 
 export async function runMigrations(client: PoolClient) {

@@ -35,6 +35,13 @@ const WORDS: Record<string, string> = {
   "the product": "পণ্যটি",
   Shop: "দোকান",
   "The shop": "দোকানটি",
+  // the reason an admin gives by default when removing a reported product
+  "It breaks Nashwa's rules.": "এটি নাশওয়ার নিয়ম ভাঙে।",
+  // the admin's quick reasons for taking a product down (saved in English)
+  "It is fake or misleading.": "এটি ভুয়া বা বিভ্রান্তিকর।",
+  "This item is not allowed on Nashwa.": "এই জিনিস নাশওয়ায় বিক্রি করা যায় না।",
+  "The photos belong to someone else.": "ছবিগুলো অন্য কারও।",
+  "It is spam or posted many times.": "এটি স্প্যাম বা বারবার পোস্ট করা।",
   // admin results
   approved: "অনুমোদিত",
   rejected: "বাতিল",
@@ -339,6 +346,18 @@ const TEXTS: [en: string, bn: string][] = [
   ['We checked "{product}". It follows Nashwa\'s rules, so it stays up.', 'আমরা "{product}" দেখেছি। এটি নাশওয়ার নিয়ম মেনে চলে, তাই থাকছে।'],
   ["University request approved", "বিশ্ববিদ্যালয়ের অনুরোধ অনুমোদন হয়েছে"],
   ["University request not approved", "বিশ্ববিদ্যালয়ের অনুরোধ অনুমোদন হয়নি"],
+  // product checks and removal
+  ["Product hidden for a check", "যাচাইয়ের জন্য পণ্য লুকানো হয়েছে"],
+  ['Several people reported "{product}", so it is hidden until Nashwa checks it.', 'কয়েকজন "{product}" রিপোর্ট করেছেন, তাই নাশওয়া যাচাই না করা পর্যন্ত এটি লুকানো থাকবে।'],
+  ['Nashwa removed "{product}". Reason: {reason}', 'নাশওয়া "{product}" সরিয়ে দিয়েছে। কারণ: {reason}'],
+  ["Product is back", "পণ্যটি আবার দেখা যাচ্ছে"],
+  ['"{product}" is showing on Nashwa again.', '"{product}" আবার নাশওয়ায় দেখা যাচ্ছে।'],
+  ["This product is already off Nashwa.", "এই পণ্য আগেই নাশওয়া থেকে সরানো হয়েছে।"],
+  ["Only a product Nashwa took down can be brought back.", "শুধু নাশওয়ার সরানো পণ্যই ফিরিয়ে আনা যায়।"],
+  ["Write why the product is removed. The seller sees it.", "পণ্যটি কেন সরানো হচ্ছে লিখুন। বিক্রেতা এটি দেখবেন।"],
+  ["Please keep the reason under 300 characters", "কারণ 300 অক্ষরের মধ্যে লিখুন"],
+  ["You can't report your own product.", "নিজের পণ্য রিপোর্ট করা যায় না।"],
+
   // older wordings still saved in the database
   ["New order request!", "নতুন অর্ডারের অনুরোধ!"],
   ["New order request for ৳{amount}", "৳{amount}-এর নতুন অর্ডারের অনুরোধ"],
@@ -398,7 +417,7 @@ export function serverText(lang: Lang, text: string | null | undefined): string 
 export function serverText(lang: Lang, text: string | null | undefined) {
   if (lang !== "bn" || !text) return text;
   const trimmed = text.trim();
-  const hit = exact.get(trimmed);
+  const hit = exact.get(trimmed) ?? WORDS[trimmed];
   if (hit) return hit;
   for (const { re, names, bn } of patterns) {
     const m = trimmed.match(re);
