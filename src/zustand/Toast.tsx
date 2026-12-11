@@ -2,9 +2,13 @@
 
 import { useToastStore } from "./toastStore";
 import { CheckCircle, DangerCircle, X } from "@mynaui/icons-react";
+import { useServerText, useT } from "@/i18n/client";
 
 export function Toast() {
   const { activeToast, removeToast } = useToastStore();
+  // Messages from server actions arrive in English; show them in the page language
+  const st = useServerText();
+  const t = useT();
 
   if (!activeToast) return null;
 
@@ -23,11 +27,12 @@ export function Toast() {
           </div>
 
           <span className="text-sm flex-1 wrap-break-word leading-normal text-emerald-600">
-            {activeToast.message}
+            {st(activeToast.message)}
           </span>
 
           <button
             onClick={removeToast}
+            aria-label={t.a11y.close}
             className="shrink-0 text-[#1a1a1a] cursor-pointer hover:opacity-70 transition-opacity"
           >
             <X stroke={1} size={20} />
@@ -44,11 +49,12 @@ export function Toast() {
           </div>
 
           <span className="text-sm flex-1 wrap-break-word leading-normal text-red-600">
-            {activeToast.message}
+            {st(activeToast.message)}
           </span>
 
           <button
             onClick={removeToast}
+            aria-label={t.a11y.close}
             className="shrink-0 text-[#1a1a1a] cursor-pointer hover:opacity-70 transition-opacity"
           >
             <X stroke={1} size={20} />

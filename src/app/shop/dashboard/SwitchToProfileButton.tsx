@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { User, Store } from "@mynaui/icons-react";
 import { useToastStore } from "@/zustand/toastStore";
 import { useAuthStore } from "@/zustand/authStore";
+import { useT } from "@/i18n/client";
 
 const SwitchToProfileButton = () => {
+  const t = useT();
   const { user, activeShop, setActiveShop } = useAuthStore();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
@@ -47,10 +49,10 @@ const SwitchToProfileButton = () => {
           setActiveShop(selectedShop);
           router.replace(result.redirect);
         } else {
-          addToast(result.message || "Switch failed", "error");
+          addToast(result.message || t.dash.switchFailed, "error");
         }
       } catch {
-        addToast("Network error during switch", "error");
+        addToast(t.dash.networkErrorDuringSwitch, "error");
       }
     });
   };
@@ -59,7 +61,7 @@ const SwitchToProfileButton = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Switch account"
+        aria-label={t.dash.switchAccount}
         className="flex items-center gap-2 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 text-sm font-medium rounded transition-colors cursor-pointer outline-none shadow-xs"
       >
         <div className="w-5 h-5 bg-brand text-white text-xs font-bold rounded-full flex justify-center items-center">
@@ -67,13 +69,13 @@ const SwitchToProfileButton = () => {
             {user?.username?.charAt(0).toUpperCase() || "U"}
           </p>
         </div>
-        <p className="leading-none font-semibold hidden md:block">{activeShop ? activeShop.shop_name : "My Account"}</p>
+        <p className="leading-none font-semibold hidden md:block">{activeShop ? activeShop.shop_name : t.dash.myAccount}</p>
       </button>
 
       {isOpen && (
         <div className="absolute right-0 top-11 w-56 bg-white border border-line shadow-lg rounded p-2 flex flex-col gap-1 z-50 animate-fadeIn text-[#333]">
           <div className="text-2xs font-bold text-muted px-2 py-1 border-b border-line mb-1">
-            Quick Switch
+            {t.dash.quickSwitch}
           </div>
           <button
             onClick={() => {
@@ -90,7 +92,7 @@ const SwitchToProfileButton = () => {
             }`}
           >
             <User size={16} stroke={1.5} />
-            <span className="truncate">My Profile (User Mode)</span>
+            <span className="truncate">{t.dash.myProfileUserMode}</span>
           </button>
 
           {approvedShops.map((shop) => {

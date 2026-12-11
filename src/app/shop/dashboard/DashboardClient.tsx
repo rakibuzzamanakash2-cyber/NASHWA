@@ -33,6 +33,7 @@ import { useNotificationStore } from "@/zustand/notificationStore";
 import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import OrderFormCreator from "./OrderFormCreator";
 import { ArrowLeft, PlusCircle, ListCheck, ChatMessages } from "@mynaui/icons-react";
+import { useT } from "@/i18n/client";
 
 interface DashboardClientProps {
   shop: {
@@ -129,6 +130,7 @@ interface CampusEvent {
 }
 
 export default function DashboardClient({ shop, user, products = [], recentOrders = [], paymentInfo = null }: DashboardClientProps) {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const { setActiveShop } = useAuthStore();
@@ -148,7 +150,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const profileInputRef = useRef<HTMLInputElement>(null);
 
   const handleRemovePhoto = async (type: "cover" | "profile") => {
-    if (!confirm(`Are you sure you want to remove the shop's ${type} photo?`)) return;
+    if (!confirm(t.dash.removeShopPhotoQ(type))) return;
     setLightboxSrc(null);
     setLightboxType(null);
 
@@ -163,14 +165,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         body: JSON.stringify({ shopUid: shop.shop_uid }),
       });
       if (res.ok) {
-        addToast(`Shop ${type} photo removed.`, "success");
+        addToast(t.dash.shopPhotoRemoved(type), "success");
         router.refresh();
       } else {
         const d = await res.json();
-        addToast(d.message || "Failed to remove photo", "error");
+        addToast(d.message || t.dash.failedToRemovePhoto, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.dash.networkError, "error");
     }
   };
 
@@ -205,14 +207,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           body: JSON.stringify({ imageUrl: url, shopUid: shop.shop_uid }),
         });
         if (res.ok) {
-          addToast("Cover photo updated successfully!", "success");
+          addToast(t.dash.coverPhotoUpdatedSuccessfully, "success");
           router.refresh();
         } else {
           const d = await res.json();
-          addToast(d.message || "Failed to save cover photo", "error");
+          addToast(d.message || t.dash.failedToSaveCover, "error");
         }
       } catch (err) {
-        addToast((err instanceof Error && err.message) || "Failed to upload cover photo", "error");
+        addToast((err instanceof Error && err.message) || t.dash.failedToUploadCover, "error");
       } finally {
         setIsCoverUploading(false);
         if (coverInputRef.current) coverInputRef.current.value = "";
@@ -230,14 +232,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           body: JSON.stringify({ imageUrl: url, shopUid: shop.shop_uid }),
         });
         if (res.ok) {
-          addToast("Profile photo updated successfully!", "success");
+          addToast(t.dash.profilePhotoUpdatedSuccessfully, "success");
           router.refresh();
         } else {
           const d = await res.json();
-          addToast(d.message || "Failed to save profile photo", "error");
+          addToast(d.message || t.dash.failedToSaveProfile, "error");
         }
       } catch (err) {
-        addToast((err instanceof Error && err.message) || "Failed to upload profile photo", "error");
+        addToast((err instanceof Error && err.message) || t.dash.failedToUploadProfile, "error");
       } finally {
         setIsProfileUploading(false);
         if (profileInputRef.current) profileInputRef.current.value = "";
@@ -328,9 +330,9 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
   const handleUpdateOrderStatus = async (orderUid: string, newStatus: "confirmed" | "completed" | "cancelled") => {
     const question = {
-      confirmed: "Confirm this order? The customer will be told.",
-      completed: "Mark this order as delivered? You can't change it after this.",
-      cancelled: "Cancel this order? You can't undo it.",
+      confirmed: t.dash.confirmThisOrderCustomer,
+      completed: t.dash.markThisOrderAs,
+      cancelled: t.dash.cancelThisOrderYou,
     }[newStatus];
     if (!confirm(question)) return;
 
@@ -346,7 +348,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast(newStatus === "completed" ? "Order marked as delivered" : `Order ${newStatus}`, "success");
+        addToast(newStatus === "completed" ? t.dash.orderMarkedAsDelivered : t.dash.orderStatusChanged(newStatus), "success");
         setOrdersList((prev) =>
           prev.map((order) =>
             order.order_uid === orderUid ? { ...order, status: newStatus } : order
@@ -354,10 +356,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         );
         router.refresh();
       } else {
-        addToast(data.error || "Failed to update order status", "error");
+        addToast(data.error || t.dash.failedToUpdateOrder, "error");
       }
     } catch {
-      addToast("Network error. Failed to update order status.", "error");
+      addToast(t.dash.networkErrorFailedTo, "error");
     }
   };
 
@@ -463,14 +465,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         const result = await response.json();
 
         if (response.ok) {
-          addToast("Switched to Customer Mode", "success");
+          addToast(t.dash.switchedToCustomerMode, "success");
           setActiveShop(null);
           router.replace(result.redirect || "/profile");
         } else {
-          addToast(result.redirect || "Failed to switch mode", "error");
+          addToast(result.redirect || t.dash.failedToSwitchMode, "error");
         }
       } catch {
-        addToast("Network error! Please try again.", "error");
+        addToast(t.dash.networkErrorPleaseTry, "error");
       }
     });
   };
@@ -478,15 +480,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
   const handleSaveBio = async () => {
     const res = await updateShopBio(shop.shop_uid, bioText);
     if (res.success) {
-      addToast("Saved", "success");
+      addToast(t.dash.saved, "success");
       setIsEditingBio(false);
     } else {
-      addToast(res.error || "Failed to update bio", "error");
+      addToast(res.error || t.dash.failedToUpdateBio, "error");
     }
   };
 
   const handleDeleteEvent = async (eventUid: string) => {
-    if (!confirm("Delete this event? Products sent to it are removed from it.")) return;
+    if (!confirm(t.dash.deleteThisEventProducts)) return;
     try {
       const res = await fetch(`/api/events?eventUid=${encodeURIComponent(eventUid)}`, {
         method: "DELETE",
@@ -494,13 +496,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Event deleted", "success");
+        addToast(t.dash.eventDeleted, "success");
         setMyEvents((prev) => prev.filter((e) => e.event_uid !== eventUid));
       } else {
-        addToast(data.message || "Failed to delete event", "error");
+        addToast(data.message || t.dash.failedToDeleteEvent, "error");
       }
     } catch {
-      addToast("Network error", "error");
+      addToast(t.dash.networkError, "error");
     }
   };
 
@@ -523,15 +525,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
        facebook_url: infoFacebook,
      });
      if (res.success) {
-       addToast("Saved", "success");
+       addToast(t.dash.saved, "success");
        setIsEditingInfo(false);
      } else {
-       addToast(res.error || "Failed to update information", "error");
+       addToast(res.error || t.dash.failedToUpdateInformation, "error");
      }
   };
 
   const handleDeleteProduct = async (productUid: string) => {
-    if (!confirm("Delete this product? You can't undo it.")) return;
+    if (!confirm(t.dash.deleteThisProductYou)) return;
     try {
       const res = await fetch(`/api/products/${productUid}`, {
         method: "DELETE",
@@ -539,13 +541,13 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Product deleted", "success");
+        addToast(t.dash.productDeleted, "success");
         router.refresh();
       } else {
-        addToast(data.error || "Failed to delete product", "error");
+        addToast(data.error || t.dash.failedToDeleteProduct, "error");
       }
     } catch {
-      addToast("Network error. Failed to delete product.", "error");
+      addToast(t.dash.networkErrorFailedTo2, "error");
     }
   };
 
@@ -581,10 +583,10 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           {shop.is_blocked && (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-red-900">
               <div>
-                <p className="font-bold">Customers can&apos;t see your shop right now</p>
-                <p>Pay the Nashwa fee of {taka(shop.platform_debt)} to open it again.</p>
+                <p className="font-bold">{t.dash.customersCanTSee}</p>
+                <p>{t.dash.payFeeToOpen(taka(shop.platform_debt))}</p>
               </div>
-              <button type="button" onClick={() => setIsPayFeeOpen(true)} className={btnPrimary}>Pay fee</button>
+              <button type="button" onClick={() => setIsPayFeeOpen(true)} className={btnPrimary}>{t.dash.payFee}</button>
             </div>
           )}
 
@@ -596,11 +598,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
               debt={Number(shop.platform_debt || 0)}
               unreadMessages={unreadMessages}
               setup={[
-                { label: "Add a profile photo", done: !!shop.profile_photo_url, tab: "settings" },
-                { label: "Add a cover photo", done: !!shop.cover_photo_url, tab: "settings" },
-                { label: "Write about your shop", done: !!shop.shop_bio, tab: "settings" },
-                { label: "Join your university", done: !!shop.university_name && shop.university_status !== "rejected", tab: "settings" },
-                { label: "Add your first product", done: products.length > 0, tab: "posts" },
+                { label: t.dash.addProfilePhoto, done: !!shop.profile_photo_url, tab: "settings" },
+                { label: t.dash.addCoverPhoto, done: !!shop.cover_photo_url, tab: "settings" },
+                { label: t.dash.writeAboutYourShop, done: !!shop.shop_bio, tab: "settings" },
+                { label: t.dash.joinYourUniversity, done: !!shop.university_name && shop.university_status !== "rejected", tab: "settings" },
+                { label: t.dash.addYourFirstProduct, done: products.length > 0, tab: "posts" },
               ]}
               onOpen={setActiveTab}
               onAddProduct={() => setIsAddProductOpen(true)}
@@ -634,15 +636,15 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {activeTab === "events" && (
             <>
-              <TabHeader title="Events" text="Host a feast, food stall or fair and add your products to it.">
+              <TabHeader title={t.dash.events} text={t.dash.hostFeastFoodStall}>
                 <button type="button" onClick={() => setIsAddEventOpen(true)} className={btnPrimary}>
-                  <PlusCircle size={18} /> Add event
+                  <PlusCircle size={18} /> {t.dash.addEvent}
                 </button>
               </TabHeader>
               {loadingEvents ? (
                 <div className="skeleton h-56" />
               ) : myEvents.length === 0 ? (
-                <EmptyState title="You have no events yet" text="Give it a name, a place and a date. It shows on the Feasts & events page." />
+                <EmptyState title={t.dash.youHaveNoEvents} text={t.dash.giveItNamePlace} />
               ) : (
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {myEvents.map((event) => (
@@ -658,7 +660,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                         {event.description && <p className="line-clamp-2 text-sm">{event.description}</p>}
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                           <EventCountdown endsAt={event.ends_at} />
-                          <button type="button" onClick={() => handleDeleteEvent(event.event_uid)} className={btnDanger}>Delete event</button>
+                          <button type="button" onClick={() => handleDeleteEvent(event.event_uid)} className={btnDanger}>{t.dash.deleteEvent}</button>
                         </div>
                       </div>
                     </article>
@@ -672,14 +674,14 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           {activeTab === "messages" && (
             <div className="flex-1 min-h-0 flex overflow-hidden bg-white md:rounded-2xl md:border md:border-line">
               <aside className={`${activeThread ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-line md:w-64 md:border-r xl:w-80`}>
-                <h1 className="border-b border-line px-4 py-3.5 text-xl font-bold leading-tight">Messages</h1>
+                <h1 className="border-b border-line px-4 py-3.5 text-xl font-bold leading-tight">{t.dash.messages}</h1>
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
                   {loadingThreads ? (
                     <div className="flex flex-col gap-3 p-4">
                       {[1, 2, 3].map((i) => <div key={i} className="skeleton h-12" />)}
                     </div>
                   ) : threads.length === 0 ? (
-                    <p className="px-6 py-10 text-center text-sm text-muted">No messages yet. Customers can write to you from your shop page.</p>
+                    <p className="px-6 py-10 text-center text-sm text-muted">{t.dash.noMessagesYetCustomers}</p>
                   ) : (
                     threads.map((thread) => (
                       <ThreadRow
@@ -704,7 +706,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 {activeThread ? (
                   <>
                     <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2.5 md:px-5">
-                      <button type="button" onClick={() => setActiveThreadUid(null)} aria-label="Back to conversations" className="-ml-1 p-2 cursor-pointer md:hidden">
+                      <button type="button" onClick={() => setActiveThreadUid(null)} aria-label={t.dash.backToConversations} className="-ml-1 p-2 cursor-pointer md:hidden">
                         <ArrowLeft size={22} />
                       </button>
                       <ChatAvatar name={activeThread.customer_name} url={activeThread.customer_avatar} size="h-10 w-10 text-base" />
@@ -715,18 +717,18 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                       shopUid={shop.shop_uid}
                       customerUid={activeThread.customer_uid}
                       asShop
-                      emptyText="No messages yet."
+                      emptyText={t.dash.noMessagesYet}
                       onSent={() => fetchThreads(false)}
                       action={
                         <button
                           type="button"
                           onClick={() => setIsOrderFormOpen(true)}
                           disabled={liveProducts.length === 0}
-                          title={liveProducts.length === 0 ? "Add a product first" : "Send an order form"}
+                          title={liveProducts.length === 0 ? t.dash.addProductFirst : t.dash.sendOrderForm}
                           className="flex h-11 shrink-0 items-center gap-1.5 border border-brand px-3 text-sm font-semibold text-brand cursor-pointer hover:bg-brand hover:text-white disabled:opacity-40"
                         >
                           <ListCheck size={19} />
-                          <span className="sr-only sm:not-sr-only">Order form</span>
+                          <span className="sr-only sm:not-sr-only">{t.dash.orderForm}</span>
                         </button>
                       }
                     />
@@ -734,7 +736,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
                 ) : (
                   <div className="m-auto flex flex-col items-center gap-2 p-8 text-center text-sm text-muted">
                     <ChatMessages size={36} stroke={1.25} className="text-brand" />
-                    <p>Choose a customer to read and reply.</p>
+                    <p>{t.dash.chooseCustomerToRead}</p>
                   </div>
                 )}
               </section>
@@ -743,11 +745,11 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
           {activeTab === "notifications" && (
             <>
-              <TabHeader title="Notifications" text="New orders, followers and comments." />
+              <TabHeader title={t.dash.notifications} text={t.dash.newOrdersFollowersAnd} />
               {loadingNotifications ? (
                 <div className="skeleton h-40" />
               ) : notifications.length === 0 ? (
-                <EmptyState title="No notifications yet" text="New orders and followers will show here." />
+                <EmptyState title={t.dash.noNotificationsYet} text={t.dash.newOrdersAndFollowers} />
               ) : (
                 <NotificationList
                   items={notifications}
@@ -794,30 +796,30 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
       {isEditingInfo && (
         <Modal
-          title="Contact details"
-          text="Customers see these on your shop page."
+          title={t.dash.contactDetails}
+          text={t.dash.customersSeeTheseOn}
           onClose={cancelInfo}
           footer={
             <>
-              <button type="button" onClick={cancelInfo} className={btnPlain}>Cancel</button>
-              <button type="submit" form="info-form" className={btnPrimary}>Save</button>
+              <button type="button" onClick={cancelInfo} className={btnPlain}>{t.dash.cancel}</button>
+              <button type="submit" form="info-form" className={btnPrimary}>{t.dash.save}</button>
             </>
           }
         >
           <form id="info-form" onSubmit={handleSaveInfo} className="flex flex-col gap-4">
-            <Field label="Email">
+            <Field label={t.dash.email}>
               <input required type="email" value={infoEmail} onChange={(e) => setInfoEmail(e.target.value)} className={FIELD} />
             </Field>
-            <Field label="Phone">
+            <Field label={t.dash.phone}>
               <input required type="tel" value={infoPhone} onChange={(e) => setInfoPhone(e.target.value)} className={FIELD} />
             </Field>
-            <Field label="Location">
+            <Field label={t.dash.location}>
               <input required value={infoLocation} onChange={(e) => setInfoLocation(e.target.value)} className={FIELD} />
             </Field>
-            <Field label="Instagram (optional)">
+            <Field label={t.dash.instagramOptional}>
               <input type="text" inputMode="url" autoComplete="url" value={infoInstagram} onChange={(e) => setInfoInstagram(e.target.value)} placeholder="https://instagram.com/yourshop" className={FIELD} />
             </Field>
-            <Field label="Facebook (optional)">
+            <Field label={t.dash.facebookOptional}>
               <input type="text" inputMode="url" autoComplete="url" value={infoFacebook} onChange={(e) => setInfoFacebook(e.target.value)} placeholder="https://facebook.com/yourshop" className={FIELD} />
             </Field>
           </form>
@@ -851,7 +853,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
           src={cropImageSrc}
           round={cropType === "profile"}
           aspect={cropType === "cover" ? 2.5 : 1}
-          title={cropType === "cover" ? "Crop your cover" : "Crop your photo"}
+          title={cropType === "cover" ? t.dash.cropYourCover : t.dash.cropYourPhoto}
           onClose={() => {
             setCropImageSrc(null);
             setCropType(null);
@@ -862,7 +864,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
 
       {lightboxSrc && lightboxType && (
         <PhotoWindow
-          title={lightboxType === "cover" ? "Cover photo" : "Profile photo"}
+          title={lightboxType === "cover" ? t.dash.coverPhoto : t.dash.profilePhoto}
           src={lightboxSrc}
           onChange={() => {
             (lightboxType === "cover" ? coverInputRef : profileInputRef).current?.click();
@@ -881,7 +883,7 @@ export default function DashboardClient({ shop, user, products = [], recentOrder
         <OrderFormCreator
           shopUid={shop.shop_uid}
           customerUid={activeThreadUid}
-          customerName={threads.find((t) => t.customer_uid === activeThreadUid)?.customer_name || "The customer"}
+          customerName={threads.find((th) => th.customer_uid === activeThreadUid)?.customer_name || t.dash.customer}
           products={liveProducts}
           onClose={() => setIsOrderFormOpen(false)}
           onSent={() => fetchThreads(false)}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FIELD } from "@/components/Field";
+import { useT } from "@/i18n/client";
 
 export interface ListingType {
   type: "regular" | "preorder" | "event";
@@ -16,9 +17,9 @@ interface CampusEvent {
 }
 
 const CHOICES = [
-  { type: "regular", label: "Ready to sell", hint: "You have it now" },
-  { type: "preorder", label: "Pre-order", hint: "Made after the customer orders" },
-  { type: "event", label: "For an event", hint: "An admin checks it first" },
+  { type: "regular", label: "regular", hint: "regularHint" },
+  { type: "preorder", label: "preorder", hint: "preorderHint" },
+  { type: "event", label: "event", hint: "eventHint" },
 ] as const;
 
 export default function ListingTypeField({
@@ -30,6 +31,7 @@ export default function ListingTypeField({
   onChange: (value: ListingType) => void;
   allowEvent?: boolean;
 }) {
+  const t = useT();
   const [events, setEvents] = useState<CampusEvent[] | null>(null);
   const needsEvents = value.type === "event";
 
@@ -66,26 +68,26 @@ export default function ListingTypeField({
                 : "border-line bg-white hover:border-brand"
             }`}
           >
-            <span className="block text-sm font-semibold leading-snug">{choice.label}</span>
-            <span className="block text-xs text-muted">{choice.hint}</span>
+            <span className="block text-sm font-semibold leading-snug">{t.listing[choice.label]}</span>
+            <span className="block text-xs text-muted">{t.listing[choice.hint]}</span>
           </button>
         ))}
       </div>
 
       {value.type === "event" &&
         (events === null ? (
-          <p className="text-sm text-muted">Loading events...</p>
+          <p className="text-sm text-muted">{t.dash.loadingEvents}</p>
         ) : events.length === 0 ? (
-          <p className="text-sm text-muted">There are no upcoming events right now.</p>
+          <p className="text-sm text-muted">{t.dash.thereAreNoUpcoming}</p>
         ) : (
           <select
             required
-            aria-label="Choose an event"
+            aria-label={t.dash.chooseEvent}
             value={value.eventUid}
             onChange={(e) => onChange({ type: "event", eventUid: e.target.value })}
             className={FIELD}
           >
-            <option value="" disabled>Choose an event</option>
+            <option value="" disabled>{t.dash.chooseEvent}</option>
             {events.map((event) => (
               <option key={event.event_uid} value={event.event_uid}>
                 {event.title} ({event.venue})

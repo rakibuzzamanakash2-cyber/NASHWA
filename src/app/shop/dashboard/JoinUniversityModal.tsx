@@ -7,6 +7,7 @@ import Field, { FIELD } from "@/components/Field";
 import Modal from "@/components/Modal";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
 
 interface University {
   university_uid: string;
@@ -19,6 +20,7 @@ interface JoinUniversityModalProps {
 }
 
 export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversityModalProps) {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,22 +41,22 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
         if (res.ok && data.success) {
           setUniversities(data.universities || []);
         } else {
-          addToast("Failed to load universities", "error");
+          addToast(t.dash.failedToLoadUniversities, "error");
         }
       } catch (err) {
         console.error(err);
-        addToast("Error loading universities", "error");
+        addToast(t.dash.errorLoadingUniversities, "error");
       } finally {
         setLoadingUnis(false);
       }
     };
     fetchUnis();
-  }, [addToast]);
+  }, [addToast, t]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
-      if (file.size > 10 * 1024 * 1024) return addToast("Choose a file smaller than 10 MB.", "error");
+      if (file.size > 10 * 1024 * 1024) return addToast(t.dash.chooseFileSmallerThan, "error");
       setDocumentFile(file);
     }
   };
@@ -62,9 +64,9 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!selectedUni) return addToast("Choose your university.", "error");
-    if (!studentId.trim()) return addToast("Enter your student ID number.", "error");
-    if (!documentFile) return addToast("Choose a photo or PDF of your student ID.", "error");
+    if (!selectedUni) return addToast(t.dash.chooseYourUniversity, "error");
+    if (!studentId.trim()) return addToast(t.dash.enterYourStudentId, "error");
+    if (!documentFile) return addToast(t.dash.choosePhotoOrPdf, "error");
 
     setIsSubmitting(true);
 
@@ -90,15 +92,15 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
       const data = await res.json();
 
       if (res.ok) {
-        addToast("Request sent. An admin will check it.", "success");
+        addToast(t.dash.requestSentAdminWill, "success");
         onClose();
         router.refresh();
       } else {
-        addToast(data.message || "Failed to submit request.", "error");
+        addToast(data.message || t.dash.failedToSubmitRequest, "error");
       }
     } catch (err) {
       console.error(err);
-      addToast((err instanceof Error && err.message) || "Error submitting request. Please try again.", "error");
+      addToast((err instanceof Error && err.message) || t.dash.errorSubmittingRequestPlease, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -106,36 +108,36 @@ export default function JoinUniversityModal({ shopUid, onClose }: JoinUniversity
 
   return (
     <Modal
-      title="Join a university"
-      text="An admin checks your student ID first."
+      title={t.dash.joinUniversity}
+      text={t.dash.adminChecksYourStudent}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
+          <button type="button" onClick={onClose} className={btnPlain}>{t.dash.cancel}</button>
           <button type="submit" form="join-form" disabled={isSubmitting || loadingUnis} className={btnPrimary}>
-            {isSubmitting ? "Sending..." : "Send request"}
+            {isSubmitting ? t.dash.sending : t.dash.sendRequest}
           </button>
         </>
       }
     >
       <form id="join-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Field label="University">
+        <Field label={t.dash.university}>
           <select required disabled={loadingUnis} value={selectedUni} onChange={(e) => setSelectedUni(e.target.value)} className={FIELD}>
-            <option value="" disabled>{loadingUnis ? "Loading..." : "Choose your university"}</option>
+            <option value="" disabled>{loadingUnis ? t.dash.loading : t.dash.chooseYourUniversity2}</option>
             {universities.map((uni) => <option key={uni.university_uid} value={uni.university_uid}>{uni.university_name}</option>)}
           </select>
         </Field>
-        <Field label="Student ID number">
+        <Field label={t.dash.studentIdNumber}>
           <input required value={studentId} onChange={(e) => setStudentId(e.target.value)} className={FIELD} />
         </Field>
         <div className="flex flex-col gap-1 text-sm">
-          <span className="font-semibold">Student ID card</span>
+          <span className="font-semibold">{t.dash.studentIdCard}</span>
           <button type="button" onClick={() => fileInputRef.current?.click()} className={`${btnPlain} w-full !justify-between overflow-hidden`}>
-            <span className="truncate">{documentFile ? documentFile.name : "Choose a photo or PDF"}</span>
-            <span className="text-brand">Browse</span>
+            <span className="truncate">{documentFile ? documentFile.name : t.dash.choosePhotoOrPdf2}</span>
+            <span className="text-brand">{t.dash.browse}</span>
           </button>
-          <span className="text-xs text-muted">Only admins can see it. Up to 10 MB.</span>
-          <input ref={fileInputRef} type="file" accept="image/*,application/pdf" aria-label="Student ID card" onChange={handleFileChange} className="hidden" />
+          <span className="text-xs text-muted">{t.dash.onlyAdminsCanSee}</span>
+          <input ref={fileInputRef} type="file" accept="image/*,application/pdf" aria-label={t.dash.studentIdCard} onChange={handleFileChange} className="hidden" />
         </div>
       </form>
     </Modal>

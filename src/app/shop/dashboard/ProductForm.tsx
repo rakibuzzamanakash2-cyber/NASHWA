@@ -10,6 +10,7 @@ import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import { taka } from "@/lib/taka";
 import { useToastStore } from "@/zustand/toastStore";
 import ListingTypeField, { type ListingType } from "./ListingTypeField";
+import { useT } from "@/i18n/client";
 
 const MAX_PHOTOS = 4;
 
@@ -83,14 +84,15 @@ interface RowsProps {
 }
 
 function Rows({ rows, onChange, addLabel, nameHint, valueHint }: RowsProps) {
+  const t = useT();
   const update = (index: number, change: Partial<Row>) => onChange(rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
   return (
     <>
       {rows.map((row, index) => (
         <div key={index} className="flex items-center gap-2">
-          <input aria-label={`Name, ${nameHint}`} placeholder={nameHint} value={row.name} onChange={(e) => update(index, { name: e.target.value })} className={`${FIELD} !w-2/5`} />
-          <input aria-label={`Value, ${valueHint}`} placeholder={valueHint} value={row.value} onChange={(e) => update(index, { value: e.target.value })} className={`${FIELD} min-w-0 flex-1`} />
-          <button type="button" aria-label="Remove this line" onClick={() => onChange(rows.filter((_, i) => i !== index))} className="p-2 text-muted cursor-pointer hover:text-red-700">
+          <input aria-label={t.dash.nameX(nameHint)} placeholder={nameHint} value={row.name} onChange={(e) => update(index, { name: e.target.value })} className={`${FIELD} !w-2/5`} />
+          <input aria-label={t.dash.valueX(valueHint)} placeholder={valueHint} value={row.value} onChange={(e) => update(index, { value: e.target.value })} className={`${FIELD} min-w-0 flex-1`} />
+          <button type="button" aria-label={t.dash.removeThisLine} onClick={() => onChange(rows.filter((_, i) => i !== index))} className="p-2 text-muted cursor-pointer hover:text-red-700">
             <Trash size={19} />
           </button>
         </div>
@@ -104,6 +106,7 @@ function Rows({ rows, onChange, addLabel, nameHint, valueHint }: RowsProps) {
 
 // The window to add a new product or edit an old one
 export default function ProductForm({ shopUid, product, onClose, onSaved }: ProductFormProps) {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const photoRef = useRef<HTMLInputElement>(null);
   const isEventProduct = product?.product_type === "event";
@@ -135,7 +138,7 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
   const addPhotos = (files: FileList | null) => {
     const chosen = Array.from(files ?? []).filter((file) => file.type.startsWith("image/"));
     const room = MAX_PHOTOS - photos.length;
-    if (chosen.length > room) addToast(`A product can have ${MAX_PHOTOS} photos.`, "error");
+    if (chosen.length > room) addToast(t.dash.productCanHaveX(MAX_PHOTOS), "error");
     setPhotos([...photos, ...chosen.slice(0, room).map((file) => ({ key: crypto.randomUUID(), url: URL.createObjectURL(file), file }))]);
     if (photoRef.current) photoRef.current.value = "";
   };
@@ -151,8 +154,8 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (photos.length === 0) return addToast("Add at least one photo.", "error");
-    if (listing.type === "event" && !listing.eventUid) return addToast("Choose an event.", "error");
+    if (photos.length === 0) return addToast(t.dash.addAtLeastOne, "error");
+    if (listing.type === "event" && !listing.eventUid) return addToast(t.dash.chooseEvent2, "error");
 
     setSaving(true);
     try {
@@ -165,13 +168,13 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
           continue;
         }
         uploaded += 1;
-        setProgress(`Uploading photo ${uploaded} of ${newPhotos}`);
+        setProgress(t.dash.uploadingPhotoXOf(uploaded, newPhotos));
         const url = await uploadImageToCloudinary(photo.file, "nashwa_products");
         images.push(url);
         // Keep the address, so trying again doesn't upload the photo twice
         setPhotos((prev) => prev.map((item) => (item.key === photo.key ? { key: item.key, url } : item)));
       }
-      setProgress("Saving");
+      setProgress(t.dash.saving);
 
       const body = {
         title: title.trim(),
@@ -197,13 +200,13 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok) return addToast(data.error || "Couldn't save the product. Try again.", "error");
+      if (!res.ok) return addToast(data.error || t.dash.couldnTSaveProduct, "error");
 
-      addToast(product ? "Changes saved" : listing.type === "event" ? "Sent. An admin checks it before it shows." : "Product added", "success");
+      addToast(product ? t.dash.changesSaved : listing.type === "event" ? t.dash.sentAdminChecksIt : t.dash.productAdded, "success");
       onSaved();
       onClose();
     } catch (err) {
-      addToast(err instanceof Error && err.message ? err.message : "No connection. Try again.", "error");
+      addToast(err instanceof Error && err.message ? err.message : t.dash.noConnectionTryAgain, "error");
     } finally {
       setSaving(false);
       setProgress("");
@@ -212,25 +215,25 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
 
   return (
     <Modal
-      title={product ? "Edit product" : "Add a product"}
+      title={product ? t.dash.editProduct : t.dash.addProduct2}
       onClose={() => !saving && onClose()}
       size="lg"
       footer={
         <>
           <p className="mr-auto text-sm text-muted" role="status">{progress && `${progress}...`}</p>
-          <button type="button" onClick={onClose} disabled={saving} className={btnPlain}>Cancel</button>
-          <button type="submit" form="product-form" disabled={saving} className={btnPrimary}>{product ? "Save changes" : "Add product"}</button>
+          <button type="button" onClick={onClose} disabled={saving} className={btnPlain}>{t.dash.cancel}</button>
+          <button type="submit" form="product-form" disabled={saving} className={btnPrimary}>{product ? t.dash.saveChanges : t.dash.addProduct}</button>
         </>
       }
     >
       <form id="product-form" onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <Section title="Photos" text="Up to 4. The first one is what people see in lists.">
+        <Section title={t.dash.photos} text={t.dash.upTo4First}>
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {photos.map((photo, index) => (
               <div key={photo.key} className="relative aspect-square overflow-hidden rounded-lg border border-line bg-page">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={`Photo ${index + 1}`} className="h-full w-full object-cover" />
-                <button type="button" onClick={() => removePhoto(photo)} aria-label={`Remove photo ${index + 1}`} className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center !rounded-full bg-black/65 text-white cursor-pointer hover:bg-black">
+                <img src={photo.url} alt={t.dash.photoX(index + 1)} className="h-full w-full object-cover" />
+                <button type="button" onClick={() => removePhoto(photo)} aria-label={t.dash.removePhotoX(index + 1)} className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center !rounded-full bg-black/65 text-white cursor-pointer hover:bg-black">
                   <X size={15} />
                 </button>
                 {index > 0 && (
@@ -239,7 +242,7 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
                     onClick={() => setPhotos([photo, ...photos.filter((item) => item.key !== photo.key)])}
                     className="absolute inset-x-0 bottom-0 !rounded-none bg-black/65 py-1.5 text-xs font-semibold leading-none text-white cursor-pointer hover:bg-black"
                   >
-                    Make first
+                    {t.dash.makeFirst}
                   </button>
                 )}
               </div>
@@ -256,34 +259,34 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
                 className={`flex flex-col items-center justify-center gap-1 border border-dashed border-[#a09b97] text-sm font-semibold text-muted cursor-pointer hover:border-brand hover:text-brand ${photos.length === 0 ? "col-span-4 h-32" : "aspect-square"}`}
               >
                 <ImageIcon size={24} stroke={1.5} />
-                {photos.length === 0 ? "Add photos" : "Add"}
+                {photos.length === 0 ? t.dash.addPhotos : t.dash.add}
               </button>
             )}
           </div>
-          <input ref={photoRef} type="file" multiple accept="image/*" aria-label="Choose photos" onChange={(e) => addPhotos(e.target.files)} className="hidden" />
+          <input ref={photoRef} type="file" multiple accept="image/*" aria-label={t.dash.choosePhotos} onChange={(e) => addPhotos(e.target.files)} className="hidden" />
         </Section>
 
-        <Section title="What it is">
-          <Field label="Name">
+        <Section title={t.dash.whatItIs}>
+          <Field label={t.dash.name}>
             <input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} className={FIELD} />
           </Field>
-          <Field label="Category">
+          <Field label={t.dash.category}>
             <select required value={category} onChange={(e) => setCategory(e.target.value)} className={FIELD}>
-              <option value="" disabled>Choose a category</option>
+              <option value="" disabled>{t.dash.chooseCategory}</option>
               {CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </Field>
-          <Field label="Description">
-            <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What is it made of? How long does it take to make?" className={`${FIELD} resize-none`} />
+          <Field label={t.dash.description}>
+            <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t.dash.whatIsItMade} className={`${FIELD} resize-none`} />
           </Field>
         </Section>
 
-        <Section title="Price">
+        <Section title={t.dash.price}>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Price (৳)">
+            <Field label={t.dash.price2}>
               <input required type="number" inputMode="decimal" min="1" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={FIELD} />
             </Field>
-            <Field label="Discount (%)">
+            <Field label={t.dash.discount}>
               <input type="number" inputMode="numeric" min="0" max="99" step="1" placeholder="0" value={discount} onChange={(e) => setDiscount(e.target.value)} className={FIELD} />
             </Field>
           </div>
@@ -294,33 +297,33 @@ export default function ProductForm({ shopUid, product, onClose, onSaved }: Prod
           )}
         </Section>
 
-        <Section title="Delivery charge">
+        <Section title={t.dash.deliveryCharge}>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="On campus (৳)">
+            <Field label={t.dash.onCampus}>
               <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" disabled={freeCampus} value={freeCampus ? "" : campusCharge} onChange={(e) => setCampusCharge(e.target.value)} className={FIELD} />
             </Field>
-            <Field label="Home delivery (৳)">
+            <Field label={t.dash.homeDelivery}>
               <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={homeCharge} onChange={(e) => setHomeCharge(e.target.value)} className={FIELD} />
             </Field>
           </div>
           <label className="flex w-fit items-center gap-2 text-sm cursor-pointer">
             <input type="checkbox" checked={freeCampus} onChange={(e) => setFreeCampus(e.target.checked)} className="h-4.5 w-4.5 accent-brand" />
-            Free delivery on campus
+            {t.dash.freeDeliveryOnCampus}
           </label>
         </Section>
 
         {!isEventProduct && (
-          <Section title="How you sell it">
+          <Section title={t.dash.howYouSellIt}>
             <ListingTypeField value={listing} onChange={setListing} allowEvent={!product} />
           </Section>
         )}
 
-        <Section title="Choices" text="Things the customer picks, like size or color. Put a comma between them.">
-          <Rows rows={choices} onChange={setChoices} addLabel="Add a choice" nameHint="Size" valueHint="S, M, L" />
+        <Section title={t.dash.choices} text={t.dash.thingsCustomerPicksLike}>
+          <Rows rows={choices} onChange={setChoices} addLabel={t.dash.addChoice} nameHint={t.dash.size} valueHint="S, M, L" />
         </Section>
 
-        <Section title="Details" text="Facts about the product, like fabric or weight.">
-          <Rows rows={details} onChange={setDetails} addLabel="Add a detail" nameHint="Fabric" valueHint="Cotton" />
+        <Section title={t.dash.details} text={t.dash.factsAboutProductLike}>
+          <Rows rows={details} onChange={setDetails} addLabel={t.dash.addDetail} nameHint={t.dash.fabric} valueHint={t.dash.cotton} />
         </Section>
       </form>
     </Modal>

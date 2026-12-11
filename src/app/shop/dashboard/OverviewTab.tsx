@@ -6,6 +6,7 @@ import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
 import { DashboardTab, TabHeader } from "./DashboardMenu";
 import type { OrderAction, ShopOrder } from "./OrdersTab";
+import { useLang, useT } from "@/i18n/client";
 
 interface OverviewTabProps {
   shopName: string;
@@ -21,22 +22,24 @@ interface OverviewTabProps {
 }
 
 export default function OverviewTab({ shopName, orders, revenue, debt, unreadMessages, setup, onOpen, onAddProduct, onPayFee, onUpdateOrder }: OverviewTabProps) {
+  const t = useT();
+  const lang = useLang();
   const waiting = orders.filter((order) => order.status === "pending");
   const toDeliver = orders.filter((order) => order.status === "confirmed").length;
   const delivered = orders.filter((order) => order.status === "completed").length;
   const setupLeft = setup.filter((step) => !step.done).length;
 
   const numbers = [
-    { label: "To deliver", value: toDeliver },
-    { label: "Delivered", value: delivered },
-    { label: "Total sales", value: taka(revenue) },
+    { label: t.dash.toDeliver, value: toDeliver },
+    { label: t.dash.delivered, value: delivered },
+    { label: t.dash.totalSales, value: taka(revenue) },
   ];
 
   return (
     <>
       <TabHeader title={shopName}>
         <button type="button" onClick={onAddProduct} className={btnPrimary}>
-          <PlusCircle size={18} /> Add product
+          <PlusCircle size={18} /> {t.dash.addProduct}
         </button>
       </TabHeader>
 
@@ -52,11 +55,11 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <h2 className="text-base font-bold">{waiting.length > 0 ? `${waiting.length} new ${waiting.length === 1 ? "order" : "orders"} to answer` : "New orders"}</h2>
-            <button type="button" onClick={() => onOpen("orders")} className="text-sm text-brand hover:underline cursor-pointer">All orders</button>
+            <h2 className="text-base font-bold">{waiting.length > 0 ? t.dash.newOrdersToAnswer(waiting.length) : t.dash.newOrders}</h2>
+            <button type="button" onClick={() => onOpen("orders")} className="text-sm text-brand hover:underline cursor-pointer">{t.dash.allOrders}</button>
           </div>
           {waiting.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted">You have answered every order.</p>
+            <p className="px-4 py-8 text-center text-sm text-muted">{t.dash.youHaveAnsweredEvery}</p>
           ) : (
             <ul className="divide-y divide-line">
               {waiting.slice(0, 5).map((order) => (
@@ -64,9 +67,9 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
                   <div className="min-w-0 text-sm">
                     <p className="font-semibold">{order.customer_name}, {taka(order.total_amount)}</p>
                     <p className="truncate">{order.items.map((item) => `${item.quantity} × ${item.product_title}`).join(", ")}</p>
-                    <p className="text-xs text-muted">{orderDate(order.created_at)}</p>
+                    <p className="text-xs text-muted">{orderDate(order.created_at, lang)}</p>
                   </div>
-                  <button type="button" onClick={() => onUpdateOrder(order.order_uid, "confirmed")} className={btnPlain}>Confirm</button>
+                  <button type="button" onClick={() => onUpdateOrder(order.order_uid, "confirmed")} className={btnPlain}>{t.dash.confirm}</button>
                 </li>
               ))}
             </ul>
@@ -76,32 +79,32 @@ export default function OverviewTab({ shopName, orders, revenue, debt, unreadMes
         <div className="flex flex-col gap-4">
           <section className="card flex flex-col gap-3 p-4">
             <div>
-              <h2 className="text-base font-bold">Nashwa fee</h2>
-              <p className="text-sm text-muted">5% of the products in each delivered order.</p>
+              <h2 className="text-base font-bold">{t.dash.nashwaFee}</h2>
+              <p className="text-sm text-muted">{t.dash.n5OfProductsIn}</p>
             </div>
             <div className="flex items-center justify-between gap-3">
               <p className="text-2xl font-bold leading-none">{taka(debt)}</p>
-              {debt > 0 ? <button type="button" onClick={onPayFee} className={btnPrimary}>Pay fee</button> : <p className="text-sm text-muted">Nothing to pay</p>}
+              {debt > 0 ? <button type="button" onClick={onPayFee} className={btnPrimary}>{t.dash.payFee}</button> : <p className="text-sm text-muted">{t.dash.nothingToPay}</p>}
             </div>
           </section>
 
           {unreadMessages > 0 && (
             <button type="button" onClick={() => onOpen("messages")} className="card flex items-center justify-between gap-3 p-4 text-left text-sm font-semibold cursor-pointer hover:border-brand">
-              {unreadMessages} unread {unreadMessages === 1 ? "message" : "messages"}
+              {t.dash.unreadMessages(unreadMessages)}
               <ChevronRight size={18} className="text-brand" />
             </button>
           )}
 
           {setupLeft > 0 && (
             <section className="card p-4">
-              <h2 className="text-base font-bold">Finish your shop</h2>
-              <p className="text-sm text-muted">People trust a shop that is filled in.</p>
+              <h2 className="text-base font-bold">{t.dash.finishYourShop}</h2>
+              <p className="text-sm text-muted">{t.dash.peopleTrustShopThat}</p>
               <ul className="mt-2 flex flex-col text-sm">
                 {setup.map((step) => (
                   <li key={step.label}>
                     <button type="button" disabled={step.done} onClick={() => onOpen(step.tab)} className="flex w-full items-center gap-2.5 py-1.5 text-left enabled:cursor-pointer enabled:hover:text-brand">
                       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${step.done ? "border-brand bg-brand text-white" : "border-[#a09b97]"}`}>
-                        {step.done && <Check size={13} stroke={3} aria-label="Done" />}
+                        {step.done && <Check size={13} stroke={3} aria-label={t.dash.done} />}
                       </span>
                       <span className={step.done ? "text-muted line-through" : ""}>{step.label}</span>
                     </button>

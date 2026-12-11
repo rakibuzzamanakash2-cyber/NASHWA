@@ -6,9 +6,11 @@ import { Logout } from "@mynaui/icons-react";
 import Modal from "@/components/Modal";
 import { btnDanger, btnPlain } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 // Ends the admin login on every phone and computer, including this one
 export default function AdminLogoutEverywhere() {
+  const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [isAsking, setIsAsking] = useState(false);
@@ -23,13 +25,13 @@ export default function AdminLogoutEverywhere() {
         });
         const result = await response.json();
         if (!response.ok) {
-          addToast(result.message || "Couldn't log out on all devices", "error");
+          addToast(result.message || t.admin.couldnTLogOut, "error");
           return;
         }
         addToast(result.message, "success");
         router.replace(result.redirect);
       } catch {
-        addToast("Network error. Please try again.", "error");
+        addToast(t.admin.networkErrorPleaseTry, "error");
       }
     });
   };
@@ -37,32 +39,31 @@ export default function AdminLogoutEverywhere() {
   return (
     <section className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5">
       <div>
-        <h2 className="text-base font-bold">Your admin login</h2>
+        <h2 className="text-base font-bold">{t.admin.yourAdminLogin}</h2>
         <p className="text-sm text-muted">
-          Lost a phone or used a shared computer? Log out everywhere, then log in again here.
+          {t.admin.lostPhoneOrUsed}
         </p>
       </div>
       <button type="button" onClick={() => setIsAsking(true)} className={`${btnPlain} shrink-0`}>
         <Logout size={18} stroke={1.5} />
-        Log out on all devices
+        {t.admin.logOutOnAll}
       </button>
 
       {isAsking && (
         <Modal
-          title="Log out on all devices?"
+          title={t.admin.logOutOnAll2}
           onClose={() => setIsAsking(false)}
           footer={
             <>
-              <button type="button" onClick={() => setIsAsking(false)} className={btnPlain}>Cancel</button>
+              <button type="button" onClick={() => setIsAsking(false)} className={btnPlain}>{t.admin.cancel}</button>
               <button type="button" onClick={logOutEverywhere} disabled={isPending} className={btnDanger}>
-                {isPending ? "Logging out..." : "Log out everywhere"}
+                {isPending ? t.admin.loggingOut : t.admin.logOutEverywhere}
               </button>
             </>
           }
         >
           <p className="text-sm">
-            Every phone and computer logged in to the admin panel is logged out, including this one. You can log in
-            again straight away.
+            {t.admin.everyDeviceLoggedOut}
           </p>
         </Modal>
       )}

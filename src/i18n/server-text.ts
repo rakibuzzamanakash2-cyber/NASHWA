@@ -1,0 +1,405 @@
+// Bangla for the English texts that come from the server: API error and
+// success messages, and saved notifications (which stay English in the
+// database). The server keeps speaking English; the screen translates.
+//
+// A text with {name} parts is matched as a pattern, and each matched part is
+// itself translated when it is one of the WORDS below (a field name, a status).
+// A text that is not in this list is shown as it is.
+
+import type { Lang } from "./types";
+
+const WORDS: Record<string, string> = {
+  // field names used in "... can be at most N characters"
+  Username: "ইউজারনেম",
+  Email: "ইমেইল",
+  Phone: "ফোন",
+  Location: "লোকেশন",
+  Name: "নাম",
+  Address: "ঠিকানা",
+  City: "শহর",
+  "Postal code": "পোস্টাল কোড",
+  Note: "নোট",
+  "Event name": "ইভেন্টের নাম",
+  Description: "বিবরণ",
+  Host: "আয়োজক",
+  Place: "স্থান",
+  Title: "শিরোনাম",
+  Category: "ক্যাটাগরি",
+  // order statuses
+  pending: "অপেক্ষমাণ",
+  confirmed: "নিশ্চিত",
+  delivered: "ডেলিভারি হওয়া",
+  cancelled: "বাতিল",
+  // fallbacks the server puts inside sentences
+  "Your product": "আপনার পণ্য",
+  "the product": "পণ্যটি",
+  Shop: "দোকান",
+  "The shop": "দোকানটি",
+  Item: "পণ্য",
+  A: "একজন ক্রেতা",
+};
+
+const TEXTS: [en: string, bn: string][] = [
+  // sign in and account
+  ["Unauthorized", "আগে লগ ইন করুন"],
+  ["Forbidden", "এটি করার অনুমতি নেই"],
+  ["Unauthorized. Please log in.", "আগে লগ ইন করুন।"],
+  ["Unauthorized: Session expired", "সেশনের মেয়াদ শেষ। আবার লগ ইন করুন।"],
+  ["Unauthorized admin access.", "এটি শুধু অ্যাডমিনের জন্য।"],
+  ["Unauthorized shop access", "এই দোকানে আপনার প্রবেশাধিকার নেই"],
+  ["Invalid or unauthorized session", "সেশনটি সঠিক নয়। আবার চেষ্টা করুন।"],
+  ["Invalid session", "সেশনটি সঠিক নয়"],
+  ["Invalid session or user", "সেশন বা ব্যবহারকারী সঠিক নয়"],
+  ["Invalid token", "লগ ইন সঠিক নয়। আবার লগ ইন করুন।"],
+  ["Token mismatch", "লগ ইন মিলছে না। আবার লগ ইন করুন।"],
+  ["Token refreshed", "লগ ইন নবায়ন হয়েছে"],
+  ["Session expired", "সেশনের মেয়াদ শেষ"],
+  ["Session expired. Please restart.", "সেশনের মেয়াদ শেষ। আবার শুরু করুন।"],
+  ["Session expired or incomplete data. Please restart.", "সেশনের মেয়াদ শেষ বা তথ্য অসম্পূর্ণ। আবার শুরু করুন।"],
+  ["Your session has expired. Please start again.", "আপনার সেশনের মেয়াদ শেষ। আবার শুরু করুন।"],
+  ["Session not found", "সেশন পাওয়া যায়নি"],
+  ["Session not found in database", "সেশন পাওয়া যায়নি"],
+  ["Session has been revoked", "এই সেশন থেকে লগ আউট করা হয়েছে"],
+  ["Session ID is required.", "সেশন বেছে নিন।"],
+  ["Session not found or unauthorized.", "সেশন পাওয়া যায়নি।"],
+  ["Session revoked successfully.", "সেই ডিভাইস থেকে লগ আউট করা হয়েছে।"],
+  ["Logged out of all other sessions.", "অন্য সব ডিভাইস থেকে লগ আউট করা হয়েছে।"],
+  ["Logged out on all devices.", "সব ডিভাইস থেকে লগ আউট করা হয়েছে।"],
+  ["Logged out successfully", "লগ আউট হয়েছে"],
+  ["Security check", "নিরাপত্তা যাচাই"],
+  ["Security check failed", "নিরাপত্তা যাচাই হয়নি। পাতাটি রিফ্রেশ করে আবার চেষ্টা করুন।"],
+  ["Security check failed.", "নিরাপত্তা যাচাই হয়নি। পাতাটি রিফ্রেশ করে আবার চেষ্টা করুন।"],
+  ["Please sign in with Google.", "Google দিয়ে সাইন ইন করুন।"],
+  ["Google did not return a confirmed email", "Google থেকে যাচাই করা ইমেইল পাওয়া যায়নি"],
+  ["Invalid credentials", "ইমেইল বা পাসওয়ার্ড ভুল"],
+  ["Please verify your account.", "আগে আপনার অ্যাকাউন্ট যাচাই করুন।"],
+  ["Login successful!", "লগ ইন হয়েছে!"],
+  ["Account verified successfully!", "অ্যাকাউন্ট যাচাই হয়েছে!"],
+  ["Code accepted. You can now set a new password.", "কোড সঠিক। এখন নতুন পাসওয়ার্ড দিন।"],
+  ["Registration successful! Verify your account.", "নিবন্ধন হয়েছে! এখন অ্যাকাউন্ট যাচাই করুন।"],
+  ["This email already has an account. Please log in.", "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগ ইন করুন।"],
+  ["A new code has been sent to your email!", "আপনার ইমেইলে নতুন কোড পাঠানো হয়েছে!"],
+  ["Failed to resend code", "কোড আবার পাঠানো যায়নি"],
+  ["Password reset code sent to your email!", "পাসওয়ার্ড বদলানোর কোড আপনার ইমেইলে পাঠানো হয়েছে!"],
+  ["Failed to process request. Please try again later.", "অনুরোধটি সম্পন্ন হয়নি। পরে আবার চেষ্টা করুন।"],
+  ["Password updated! Please log in with your new password.", "পাসওয়ার্ড বদলেছে! নতুন পাসওয়ার্ড দিয়ে লগ ইন করুন।"],
+  ["Password updated. You were logged out on your other devices.", "পাসওয়ার্ড বদলেছে। অন্য ডিভাইসগুলো থেকে লগ আউট করা হয়েছে।"],
+  ["Password must be at least 6 characters long.", "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে।"],
+  ["Current password is required.", "বর্তমান পাসওয়ার্ড দিন।"],
+  ["Incorrect current password.", "বর্তমান পাসওয়ার্ড ভুল।"],
+  ["Too many codes requested. Please wait 10 minutes and try again.", "অনেকবার কোড চাওয়া হয়েছে। 10 মিনিট পর আবার চেষ্টা করুন।"],
+  ["Too many failed attempts. Please wait 15 minutes and try again.", "অনেকবার ভুল হয়েছে। 15 মিনিট পর আবার চেষ্টা করুন।"],
+  ["Too many wrong codes. Please request a new one.", "অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন কোড চান।"],
+  ["Switched to shop dashboard", "দোকানের ড্যাশবোর্ডে যাওয়া হয়েছে"],
+  ["Switched to user profile", "আপনার প্রোফাইলে ফেরা হয়েছে"],
+  ["Shop not found or not approved.", "দোকান পাওয়া যায়নি বা এখনো অনুমোদিত নয়।"],
+  ["Invalid admin credentials.", "অ্যাডমিনের ইমেইল বা পাসওয়ার্ড ভুল।"],
+  ["Admin login successful!", "অ্যাডমিন লগ ইন হয়েছে!"],
+  ["All fields are required.", "সব ঘর পূরণ করুন।"],
+
+  // profile
+  ["Username and Email are required.", "ইউজারনেম ও ইমেইল দিন।"],
+  ["Invalid phone number.", "ফোন নম্বর সঠিক নয়।"],
+  ["Enter a valid phone number.", "সঠিক ফোন নম্বর দিন।"],
+  ["Enter a valid phone number", "সঠিক ফোন নম্বর দিন"],
+  ["Invalid email format", "ইমেইল সঠিক নয়"],
+  ["Enter a valid email", "সঠিক ইমেইল দিন"],
+  ["Email is already in use by another account.", "এই ইমেইল অন্য একটি অ্যাকাউন্টে ব্যবহার হচ্ছে।"],
+  ["Phone number is already in use by another account.", "এই ফোন নম্বর অন্য একটি অ্যাকাউন্টে ব্যবহার হচ্ছে।"],
+  ["User not found", "ব্যবহারকারী পাওয়া যায়নি"],
+  ["User not found.", "ব্যবহারকারী পাওয়া যায়নি।"],
+  ["User update failed: User not found", "তথ্য বদলানো যায়নি: ব্যবহারকারী পাওয়া যায়নি"],
+  ["Profile information updated successfully.", "প্রোফাইলের তথ্য বদলানো হয়েছে।"],
+  ["We sent a code to {email}. Enter it to finish changing your email.", "{email}-এ একটি কোড পাঠানো হয়েছে। ইমেইল বদলানো শেষ করতে কোডটি দিন।"],
+  ["Email address updated.", "ইমেইল ঠিকানা বদলানো হয়েছে।"],
+  ["Profile photo updated", "প্রোফাইল ছবি বদলানো হয়েছে"],
+  ["Profile photo removed", "প্রোফাইল ছবি সরানো হয়েছে"],
+  ["Cover photo updated", "কভার ছবি বদলানো হয়েছে"],
+  ["Cover photo removed", "কভার ছবি সরানো হয়েছে"],
+  ["The photo was not uploaded. Try again.", "ছবিটি আপলোড হয়নি। আবার চেষ্টা করুন।"],
+  ["A photo was not uploaded. Try again.", "একটি ছবি আপলোড হয়নি। আবার চেষ্টা করুন।"],
+  ["The logo was not uploaded. Try again.", "লোগো আপলোড হয়নি। আবার চেষ্টা করুন।"],
+  ["Unknown Browser", "অজানা ব্রাউজার"],
+  ["Unknown OS", "অজানা সিস্টেম"],
+
+  // uploads
+  ["Invalid document type", "ডকুমেন্টের ধরন সঠিক নয়"],
+  ["Uploads are not set up", "আপলোড এখনো চালু করা হয়নি"],
+  ["Too many uploads. Please try again later.", "অনেকবার আপলোড হয়েছে। পরে আবার চেষ্টা করুন।"],
+  ["You can't upload here", "এখানে আপলোড করতে পারবেন না"],
+  ["Couldn't start the upload", "আপলোড শুরু করা যায়নি"],
+  ["Document upload failed", "ডকুমেন্ট আপলোড হয়নি"],
+  ["Document not found.", "ডকুমেন্ট পাওয়া যায়নি।"],
+
+  // general
+  ["Something went wrong. Please try again.", "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।"],
+  ["Internal server error", "সার্ভারে সমস্যা হয়েছে"],
+  ["Internal server error.", "সার্ভারে সমস্যা হয়েছে।"],
+  ["Server error", "সার্ভারে সমস্যা হয়েছে"],
+  ["Not found", "পাওয়া যায়নি"],
+  ["Invalid request.", "অনুরোধটি সঠিক নয়।"],
+  ["Invalid action.", "কাজটি সঠিক নয়।"],
+  ["Missing fields", "কিছু তথ্য বাকি আছে"],
+  ["Missing required fields", "দরকারি সব তথ্য দিন"],
+  ["Missing required fields.", "দরকারি সব তথ্য দিন।"],
+  ["No fields to update.", "বদলানোর মতো কিছু নেই।"],
+  ["Please log in first.", "আগে লগ ইন করুন।"],
+  ["{label} can be at most {max} characters", "{label} সর্বোচ্চ {max} অক্ষরের হতে পারে"],
+
+  // shop and products
+  ["Shop not found", "দোকান পাওয়া যায়নি"],
+  ["Shop UID required", "দোকান বেছে নিন"],
+  ["shopUid required", "দোকান বেছে নিন"],
+  ["Shop not approved", "দোকান এখনো অনুমোদিত নয়"],
+  ["Shop is blocked due to unpaid platform fees", "প্ল্যাটফর্ম ফি বাকি থাকায় দোকান বন্ধ আছে"],
+  ["This shop is currently unavailable", "এই দোকান এখন বন্ধ আছে"],
+  ["Choose a valid listing type", "সঠিক পোস্টের ধরন বেছে নিন"],
+  ["This event is over or no longer available", "এই ইভেন্ট শেষ হয়ে গেছে বা আর নেই"],
+  ["Title is required", "শিরোনাম দিন"],
+  ["Too many choices, or a choice is too long", "অপশন অনেক বেশি, বা কোনো অপশন খুব লম্বা"],
+  ["Too many details, or a detail is too long", "বিবরণ অনেক বেশি, বা কোনো বিবরণ খুব লম্বা"],
+  ["Add at most {n} photos", "সর্বোচ্চ {n}টি ছবি দিন"],
+  ["Price must be more than 0", "দাম 0-এর বেশি হতে হবে"],
+  ["The original price can't be lower than the sale price", "আসল দাম বিক্রির দামের চেয়ে কম হতে পারে না"],
+  ["Discount must be between 0 and 99%", "ছাড় 0 থেকে 99%-এর মধ্যে হতে হবে"],
+  ["Delivery charge can't be negative", "ডেলিভারি চার্জ শূন্যের কম হতে পারে না"],
+  ["Product not found", "পণ্য পাওয়া যায়নি"],
+  ["This product is not available", "এই পণ্যটি এখন পাওয়া যাচ্ছে না"],
+  ["About can be at most 500 characters", "পরিচিতি সর্বোচ্চ 500 অক্ষরের হতে পারে"],
+  ["Email, phone and location are required", "ইমেইল, ফোন ও লোকেশন দিন"],
+  ["Use a link to your Instagram page, starting with https://", "https:// দিয়ে শুরু হওয়া আপনার Instagram পাতার লিংক দিন"],
+  ["Use a link to your Facebook page, starting with https://", "https:// দিয়ে শুরু হওয়া আপনার Facebook পাতার লিংক দিন"],
+  ["NID document is required.", "জাতীয় পরিচয়পত্রের ছবি দিন।"],
+  ["Store limit reached (Max 2).", "সর্বোচ্চ 2টি দোকান খোলা যায়।"],
+  ["Shop opening requested successfully!", "দোকান খোলার অনুরোধ পাঠানো হয়েছে!"],
+  ["Failed to submit request.", "অনুরোধ পাঠানো যায়নি।"],
+  ["Please upload your student ID document.", "আপনার স্টুডেন্ট আইডির ছবি দিন।"],
+  ["Invalid university selection.", "সঠিক বিশ্ববিদ্যালয় বেছে নিন।"],
+  ["University join request submitted successfully.", "বিশ্ববিদ্যালয়ে যুক্ত হওয়ার অনুরোধ পাঠানো হয়েছে।"],
+  ["You can't follow your own shop", "নিজের দোকান ফলো করা যায় না"],
+
+  // platform fee
+  ["Choose how you paid", "কীভাবে টাকা দিয়েছেন তা বেছে নিন"],
+  ["Enter the transaction ID", "ট্রানজেকশন আইডি দিন"],
+  ["Enter an amount between 1 and {n}", "1 থেকে {n}-এর মধ্যে টাকার পরিমাণ দিন"],
+  ["Payment sent for checking. Your balance updates once an admin approves it.", "পেমেন্ট যাচাইয়ের জন্য পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে আপনার বাকি হালনাগাদ হবে।"],
+  ["You already have a payment waiting, or this transaction ID was used before.", "আপনার একটি পেমেন্ট আগেই অপেক্ষায় আছে, অথবা এই ট্রানজেকশন আইডি আগে ব্যবহার হয়েছে।"],
+
+  // events
+  ["The event must end after it starts, and not in the past.", "ইভেন্ট শুরুর পরে এবং ভবিষ্যতে শেষ হতে হবে।"],
+  ["Your shop must be approved and not blocked to add events.", "ইভেন্ট যোগ করতে দোকানটি অনুমোদিত ও চালু থাকতে হবে।"],
+  ["eventUid is required", "ইভেন্ট বেছে নিন"],
+  ["Event not found", "ইভেন্ট পাওয়া যায়নি"],
+  ["Event not found.", "ইভেন্ট পাওয়া যায়নি।"],
+  ["Event deleted successfully", "ইভেন্ট মুছে ফেলা হয়েছে"],
+  ["Failed to load events", "ইভেন্ট লোড করা যায়নি"],
+  ["Failed to create event", "ইভেন্ট তৈরি করা যায়নি"],
+  ["Failed to delete event", "ইভেন্ট মোছা যায়নি"],
+  ["Failed to fetch feed", "পোস্ট লোড করা যায়নি"],
+
+  // orders
+  ["Invalid delivery type", "ডেলিভারির ধরন সঠিক নয়"],
+  ["Invalid order details", "অর্ডারের তথ্য সঠিক নয়"],
+  ["You can't order from your own shop", "নিজের দোকান থেকে অর্ডার করা যায় না"],
+  ["Order form not found", "অর্ডার ফর্ম পাওয়া যায়নি"],
+  ["This order form was already used", "এই অর্ডার ফর্ম আগেই ব্যবহার হয়েছে"],
+  ["Add at least one product", "অন্তত একটি পণ্য যোগ করুন"],
+  ["Enter a valid quantity", "সঠিক পরিমাণ দিন"],
+  ["Invalid status", "অবস্থা সঠিক নয়"],
+  ["Order not found", "অর্ডার পাওয়া যায়নি"],
+  ["A {from} order can't be changed to {to}", "{from} অর্ডারকে {to} করা যায় না"],
+
+  // chat
+  ["Message is too long (2000 characters max)", "মেসেজ খুব লম্বা (সর্বোচ্চ 2000 অক্ষর)"],
+  ["Invalid message type", "মেসেজের ধরন সঠিক নয়"],
+  ["You can't send messages for this shop", "এই দোকানের হয়ে মেসেজ পাঠাতে পারবেন না"],
+  ["Only the shop can send an order form", "শুধু দোকান অর্ডার ফর্ম পাঠাতে পারে"],
+  ["receiverUid is required", "কাকে পাঠাবেন তা বেছে নিন"],
+  ["Customer not found", "ক্রেতা পাওয়া যায়নি"],
+  ["Quantity must be between 1 and 1000", "পরিমাণ 1 থেকে 1000-এর মধ্যে হতে হবে"],
+  ["Enter a valid price", "সঠিক দাম দিন"],
+  ["New message from {name}", "{name}-এর কাছ থেকে নতুন মেসেজ"],
+
+  // comments, reviews, reports
+  ["Comment not found", "মন্তব্য পাওয়া যায়নি"],
+  ["Comment text required", "মন্তব্য লিখুন"],
+  ["A comment can be at most 1000 characters", "মন্তব্য সর্বোচ্চ 1000 অক্ষরের হতে পারে"],
+  ["That comment was removed", "মন্তব্যটি মুছে ফেলা হয়েছে"],
+  ["Failed to load reactors", "কারা লাইক দিয়েছে তা লোড করা যায়নি"],
+  ["Failed to fetch reviews", "রিভিউ লোড করা যায়নি"],
+  ["Invalid rating", "রেটিং সঠিক নয়"],
+  ["A review can be at most 1000 characters", "রিভিউ সর্বোচ্চ 1000 অক্ষরের হতে পারে"],
+  ["You can't review your own product.", "নিজের পণ্যের রিভিউ দেওয়া যায় না।"],
+  ["You can review a product after your order is completed.", "অর্ডার সম্পন্ন হলে পণ্যের রিভিউ দিতে পারবেন।"],
+  ["Review submitted successfully!", "রিভিউ জমা হয়েছে!"],
+  ["Failed to submit review", "রিভিউ জমা দেওয়া যায়নি"],
+  ["Please keep the reason under 500 characters", "কারণ 500 অক্ষরের মধ্যে লিখুন"],
+  ["You already reported this. Our team will check it.", "আপনি আগেই এটি রিপোর্ট করেছেন। আমাদের টিম দেখবে।"],
+
+  // AI chat
+  ["You're sending messages too quickly. Please wait a minute.", "খুব দ্রুত মেসেজ পাঠাচ্ছেন। এক মিনিট অপেক্ষা করুন।"],
+  ["Please type a message.", "একটি মেসেজ লিখুন।"],
+  ["AI chat is not configured.", "AI চ্যাট এখনো চালু করা হয়নি।"],
+  ["I'm having trouble right now. Please try again later.", "এখন একটু সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।"],
+  ["I couldn't generate a response.", "উত্তর তৈরি করা যায়নি।"],
+
+  // admin
+  ["Submission not found.", "জমা দেওয়া পণ্য পাওয়া যায়নি।"],
+  ["Product submission successfully approved.", "পণ্যটি ইভেন্টে যোগ করা হয়েছে।"],
+  ["Product submission successfully rejected.", "পণ্যটি ইভেন্টে নেওয়া হয়নি।"],
+  ["Title, Banner Image, Venue, Start Time, and End Time are required.", "শিরোনাম, ব্যানার ছবি, স্থান, শুরুর ও শেষের সময় দিন।"],
+  ['Event "{title}" created successfully.', '"{title}" ইভেন্ট তৈরি হয়েছে।'],
+  ["This payment was already reviewed.", "এই পেমেন্ট আগেই দেখা হয়েছে।"],
+  ["Payment approved.", "পেমেন্ট অনুমোদন করা হয়েছে।"],
+  ["Payment rejected.", "পেমেন্ট বাতিল করা হয়েছে।"],
+  ["Report not found.", "রিপোর্ট পাওয়া যায়নি।"],
+  ["Report resolved successfully with action: removed_post.", "রিপোর্ট নিষ্পত্তি হয়েছে: পোস্ট সরানো হয়েছে।"],
+  ["Report resolved successfully with action: dismissed.", "রিপোর্ট নিষ্পত্তি হয়েছে: পোস্ট রাখা হয়েছে।"],
+  ["Shop request not found.", "দোকানের অনুরোধ পাওয়া যায়নি।"],
+  ["Rejection reasoning is required.", "বাতিলের কারণ লিখুন।"],
+  ["This shop is already approved.", "এই দোকান আগেই অনুমোদিত।"],
+  ['Shop "{name}" approved successfully.', '"{name}" দোকান অনুমোদন করা হয়েছে।'],
+  ['Shop request for "{name}" rejected and removed.', '"{name}" দোকানের অনুরোধ বাতিল করে সরানো হয়েছে।'],
+  ["Name and Logo URL are required.", "নাম ও লোগো দিন।"],
+  ['Community "{name}" created successfully.', '"{name}" কমিউনিটি তৈরি হয়েছে।'],
+  ["University UID is required.", "বিশ্ববিদ্যালয় বেছে নিন।"],
+  ["University not found.", "বিশ্ববিদ্যালয় পাওয়া যায়নি।"],
+  ["University details updated successfully.", "বিশ্ববিদ্যালয়ের তথ্য বদলানো হয়েছে।"],
+  ["Request not found.", "অনুরোধ পাওয়া যায়নি।"],
+  ["Request successfully approved.", "অনুরোধ অনুমোদন করা হয়েছে।"],
+  ["Request successfully rejected.", "অনুরোধ বাতিল করা হয়েছে।"],
+
+  // server actions (shop setup, shop settings, account)
+  ["Shop name can be at most 80 characters.", "দোকানের নাম সর্বোচ্চ 80 অক্ষরের হতে পারে।"],
+  ["Enter a valid shop email.", "দোকানের সঠিক ইমেইল দিন।"],
+  ["Phone number must be exactly 11 digits.", "ফোন নম্বর ঠিক 11 অঙ্কের হতে হবে।"],
+  ["Failed to save shop information. Please try again.", "দোকানের তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"],
+  ["Session expired. Please start over.", "সেশনের মেয়াদ শেষ। আবার শুরু করুন।"],
+  ["Location can be at most 150 characters.", "লোকেশন সর্বোচ্চ 150 অক্ষরের হতে পারে।"],
+  ["Description cannot exceed 300 characters.", "বিবরণ 300 অক্ষরের বেশি হতে পারে না।"],
+  ["Failed to save location & description.", "লোকেশন ও বিবরণ সংরক্ষণ করা যায়নি।"],
+  ["Failed to delete account: auth error.", "অ্যাকাউন্ট মোছা যায়নি: লগ ইনে সমস্যা।"],
+  ["Your shop owes ৳{amount} in platform fees. Please pay it before deleting your account.", "আপনার দোকানের ৳{amount} প্ল্যাটফর্ম ফি বাকি। অ্যাকাউন্ট মোছার আগে তা পরিশোধ করুন।"],
+  ["Your shop has open orders. Deliver or cancel them before deleting your account.", "আপনার দোকানে চলমান অর্ডার আছে। অ্যাকাউন্ট মোছার আগে সেগুলো ডেলিভারি বা বাতিল করুন।"],
+  ["An admin account can't be deleted here.", "অ্যাডমিন অ্যাকাউন্ট এখান থেকে মোছা যায় না।"],
+  ["Account permanently deleted.", "অ্যাকাউন্ট চিরতরে মুছে ফেলা হয়েছে।"],
+  ["Failed to delete account.", "অ্যাকাউন্ট মোছা যায়নি।"],
+  ["Failed to Logout: auth error.", "লগ আউট করা যায়নি: লগ ইনে সমস্যা।"],
+
+  // notifications (titles and bodies saved in the database)
+  ["New order", "নতুন অর্ডার"],
+  ["{name} ordered for ৳{amount}.", "{name} ৳{amount}-এর অর্ডার করেছেন।"],
+  ["Order confirmed", "অর্ডার নিশ্চিত হয়েছে"],
+  ["Order cancelled", "অর্ডার বাতিল হয়েছে"],
+  ["Order delivered", "অর্ডার ডেলিভারি হয়েছে"],
+  ["{shop} confirmed your order and will deliver it soon.", "{shop} আপনার অর্ডার নিশ্চিত করেছে, শিগগিরই ডেলিভারি দেবে।"],
+  ["{shop} cancelled your order.", "{shop} আপনার অর্ডার বাতিল করেছে।"],
+  ["Your order from {shop} was delivered. You can now review it.", "{shop} থেকে আপনার অর্ডার ডেলিভারি হয়েছে। এখন রিভিউ দিতে পারেন।"],
+  ["{name} cancelled an order of ৳{amount}.", "{name} ৳{amount}-এর একটি অর্ডার বাতিল করেছেন।"],
+  ["New follower", "নতুন ফলোয়ার"],
+  ["{name} started following your shop", "{name} আপনার দোকান ফলো করা শুরু করেছেন"],
+  ["Added to the event", "ইভেন্টে যোগ হয়েছে"],
+  ["Not added to the event", "ইভেন্টে যোগ হয়নি"],
+  ['"{product}" from {shop} is now part of {event}.', '{shop}-এর "{product}" এখন {event}-এর অংশ।'],
+  ['"{product}" wasn\'t accepted for {event}. It is now listed as a regular product.', '"{product}" {event}-এ নেওয়া হয়নি। এটি এখন সাধারণ পণ্য হিসেবে আছে।'],
+  ["Payment approved", "পেমেন্ট অনুমোদন হয়েছে"],
+  ["Payment not approved", "পেমেন্ট অনুমোদন হয়নি"],
+  ['Your payment of ৳{amount} for "{shop}" was approved.', '"{shop}"-এর জন্য আপনার ৳{amount} পেমেন্ট অনুমোদন হয়েছে।'],
+  ['We couldn\'t confirm your payment of ৳{amount} for "{shop}". Please check the transaction ID and send it again.', '"{shop}"-এর জন্য আপনার ৳{amount} পেমেন্ট নিশ্চিত করা যায়নি। ট্রানজেকশন আইডি দেখে আবার পাঠান।'],
+  ["Product removed", "পণ্য সরানো হয়েছে"],
+  ['"{product}" was removed because it breaks Nashwa\'s rules.', '"{product}" নাশওয়ার নিয়ম ভাঙায় সরানো হয়েছে।'],
+  ["Thanks for your report", "রিপোর্টের জন্য ধন্যবাদ"],
+  ['We removed "{product}" you reported.', 'আপনার রিপোর্ট করা "{product}" আমরা সরিয়ে দিয়েছি।'],
+  ["Report checked", "রিপোর্ট দেখা হয়েছে"],
+  ['We checked "{product}". It follows Nashwa\'s rules, so it stays up.', 'আমরা "{product}" দেখেছি। এটি নাশওয়ার নিয়ম মেনে চলে, তাই থাকছে।'],
+  ["University request approved", "বিশ্ববিদ্যালয়ের অনুরোধ অনুমোদন হয়েছে"],
+  ["University request not approved", "বিশ্ববিদ্যালয়ের অনুরোধ অনুমোদন হয়নি"],
+  // older wordings still saved in the database
+  ["New order request!", "নতুন অর্ডারের অনুরোধ!"],
+  ["New order request for ৳{amount}", "৳{amount}-এর নতুন অর্ডারের অনুরোধ"],
+  ["New order for ৳{amount}.", "৳{amount}-এর নতুন অর্ডার।"],
+  ["An order was cancelled", "একটি অর্ডার বাতিল হয়েছে"],
+  ["{name} cancelled an order of ৳{amount}", "{name} ৳{amount}-এর একটি অর্ডার বাতিল করেছেন"],
+  ["Your order has been confirmed! 🎉", "আপনার অর্ডার নিশ্চিত হয়েছে! 🎉"],
+  ["Your order is completed! Thank you for your purchase.", "আপনার অর্ডার সম্পন্ন হয়েছে! কেনার জন্য ধন্যবাদ।"],
+  ["Your order was cancelled.", "আপনার অর্ডার বাতিল হয়েছে।"],
+  ["Your order was delivered. You can now review it.", "আপনার অর্ডার ডেলিভারি হয়েছে। এখন রিভিউ দিতে পারেন।"],
+  ["Order {status}", "অর্ডার {status}"],
+  ["New Follower", "নতুন ফলোয়ার"],
+  ["{name} started following your shop.", "{name} আপনার দোকান ফলো করা শুরু করেছেন।"],
+  ["Product Approved for Event!", "পণ্য ইভেন্টে অনুমোদন পেয়েছে!"],
+  ["Product Rejected for Event", "পণ্য ইভেন্টে নেওয়া হয়নি"],
+  ['Your product "{product}" from "{shop}" has been approved to participate in "{event}".', '"{shop}"-এর "{product}" পণ্যটি "{event}"-এ অংশ নেওয়ার অনুমোদন পেয়েছে।'],
+  ['Your product "{product}" request to participate in "{event}" was rejected.', '"{product}" পণ্যটির "{event}"-এ অংশ নেওয়ার অনুরোধ বাতিল হয়েছে।'],
+  ['Your product "{product}" wasn\'t accepted for "{event}". It is now listed as a regular product.', '"{product}" "{event}"-এ নেওয়া হয়নি। এটি এখন সাধারণ পণ্য হিসেবে আছে।'],
+  ["Product Removed", "পণ্য সরানো হয়েছে"],
+  ["Report Resolved", "রিপোর্ট নিষ্পত্তি হয়েছে"],
+  ["Report Reviewed", "রিপোর্ট দেখা হয়েছে"],
+  ['The product "{product}" you reported has been removed. Thank you for keeping Nashwa safe!', 'আপনার রিপোর্ট করা "{product}" সরানো হয়েছে। নাশওয়াকে নিরাপদ রাখার জন্য ধন্যবাদ!'],
+  ['Your product "{product}" has been removed by administrators due to violations of community guidelines.', 'নিয়ম ভাঙায় অ্যাডমিন আপনার "{product}" পণ্যটি সরিয়ে দিয়েছেন।'],
+  ['Your report regarding "{product}" has been reviewed by admins and dismissed as it does not violate guidelines.', '"{product}" নিয়ে আপনার রিপোর্ট অ্যাডমিন দেখেছেন; এটি নিয়ম ভাঙে না, তাই রিপোর্টটি বন্ধ করা হয়েছে।'],
+  ['Your request for "{shop}" to join the "{uni}" community has been approved.', '"{uni}" কমিউনিটিতে "{shop}"-এর যুক্ত হওয়ার অনুরোধ অনুমোদন হয়েছে।'],
+  ['Your request for "{shop}" to join the "{uni}" community was rejected.', '"{uni}" কমিউনিটিতে "{shop}"-এর যুক্ত হওয়ার অনুরোধ বাতিল হয়েছে।'],
+  ["{shop} is now part of {uni} on Nashwa.", "{shop} এখন নাশওয়ায় {uni}-এর অংশ।"],
+  ["{shop} couldn't join {uni}. Check your student ID and send the request again.", "{shop} {uni}-এ যুক্ত হতে পারেনি। স্টুডেন্ট আইডি দেখে আবার অনুরোধ পাঠান।"],
+];
+
+const exact = new Map<string, string>();
+const patterns: { re: RegExp; names: string[]; bn: string }[] = [];
+
+for (const [en, bn] of TEXTS) {
+  if (!en.includes("{")) {
+    exact.set(en, bn);
+    continue;
+  }
+  const names: string[] = [];
+  const source = en
+    .split(/(\{\w+\})/)
+    .map((part) => {
+      const m = part.match(/^\{(\w+)\}$/);
+      if (m) {
+        names.push(m[1]);
+        return "(.+?)";
+      }
+      return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("");
+  patterns.push({ re: new RegExp(`^${source}$`), names, bn });
+}
+
+/** The Bangla for a server text, or the text itself when there is none. */
+export function serverText(lang: Lang, text: string): string;
+export function serverText(lang: Lang, text: string | null | undefined): string | null | undefined;
+export function serverText(lang: Lang, text: string | null | undefined) {
+  if (lang !== "bn" || !text) return text;
+  const trimmed = text.trim();
+  const hit = exact.get(trimmed);
+  if (hit) return hit;
+  for (const { re, names, bn } of patterns) {
+    const m = trimmed.match(re);
+    if (!m) continue;
+    return names.reduce(
+      (out, name, i) => out.split(`{${name}}`).join(WORDS[m[i + 1]] ?? m[i + 1]),
+      bn,
+    );
+  }
+  return text;
+}
+
+/** Translates the error/message/reply fields of an API answer, in place. */
+export function translateApiFields(lang: Lang, data: unknown): boolean {
+  if (lang !== "bn" || !data || typeof data !== "object" || Array.isArray(data)) return false;
+  const obj = data as Record<string, unknown>;
+  let changed = false;
+  for (const key of ["error", "message", "reply"]) {
+    const value = obj[key];
+    if (typeof value === "string") {
+      const bn = serverText(lang, value);
+      if (bn !== value) {
+        obj[key] = bn;
+        changed = true;
+      }
+    }
+  }
+  return changed;
+}

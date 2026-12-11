@@ -7,6 +7,7 @@ import Field, { FIELD } from "@/components/Field";
 import Modal from "@/components/Modal";
 import { btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 interface OrderFormCreatorProps {
   shopUid: string;
@@ -25,6 +26,7 @@ export default function OrderFormCreator({
   onClose,
   onSent,
 }: OrderFormCreatorProps) {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [productUid, setProductUid] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -41,7 +43,7 @@ export default function OrderFormCreator({
         body: JSON.stringify({
           shopUid,
           receiverUid: customerUid,
-          messageText: "Order Form",
+          messageText: t.dash.orderForm2,
           messageType: "order_form",
           isShopMode: true,
           formData: { product_uid: productUid, quantity: Number(quantity), unit_price: Number(price) },
@@ -49,14 +51,14 @@ export default function OrderFormCreator({
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast("Order form sent", "success");
+        addToast(t.dash.orderFormSent, "success");
         onSent();
         onClose();
       } else {
-        addToast(data.error || "Couldn't send the order form", "error");
+        addToast(data.error || t.dash.couldnTSendOrder, "error");
       }
     } catch {
-      addToast("Network error. Please try again.", "error");
+      addToast(t.dash.networkErrorPleaseTry2, "error");
     } finally {
       setSending(false);
     }
@@ -66,22 +68,22 @@ export default function OrderFormCreator({
 
   return (
     <Modal
-      title="Send an order form"
-      text={`${customerName} adds the address and places the order.`}
+      title={t.dash.sendOrderForm}
+      text={t.dash.xAddsAddressAnd(customerName)}
       size="sm"
       onClose={onClose}
       footer={
         <>
           <p className="mr-auto text-sm">
             <span className="block text-lg font-bold leading-tight">{taka(total)}</span>
-            <span className="text-xs text-muted">Delivery is added later</span>
+            <span className="text-xs text-muted">{t.dash.deliveryIsAddedLater}</span>
           </p>
-          <button type="submit" form="order-form-creator" disabled={sending || !productUid} className={btnPrimary}>{sending ? "Sending..." : "Send form"}</button>
+          <button type="submit" form="order-form-creator" disabled={sending || !productUid} className={btnPrimary}>{sending ? t.dash.sending : t.dash.sendForm}</button>
         </>
       }
     >
       <form id="order-form-creator" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Field label="Product">
+        <Field label={t.dash.product}>
           <select
             required
             value={productUid}
@@ -92,17 +94,17 @@ export default function OrderFormCreator({
             }}
             className={FIELD}
           >
-            <option value="" disabled>Choose a product</option>
+            <option value="" disabled>{t.dash.chooseProduct}</option>
             {products.map((product) => (
               <option key={product.product_uid} value={product.product_uid}>{product.title} ({taka(product.price)})</option>
             ))}
           </select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Quantity">
+          <Field label={t.dash.quantity}>
             <input type="number" required min="1" max="1000" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={FIELD} />
           </Field>
-          <Field label="Price each (৳)">
+          <Field label={t.dash.priceEach}>
             <input type="number" required min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={FIELD} />
           </Field>
         </div>

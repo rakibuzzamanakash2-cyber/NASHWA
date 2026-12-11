@@ -14,6 +14,7 @@ import { btnDanger, btnPlain, btnPrimary } from "@/lib/buttons";
 import { taka } from "@/lib/taka";
 import { useToastStore } from "@/zustand/toastStore";
 import AdminTabs, { adminTime, Status } from "../../component/AdminTabs";
+import { useLang, useT } from "@/i18n/client";
 
 interface CampusEvent {
   event_uid: string;
@@ -42,6 +43,8 @@ interface EventProduct {
 const EMPTY = { title: "", venue: "", startAt: "", endsAt: "", description: "" };
 
 export default function AdminEventsClient({ events, products }: { events: CampusEvent[]; products: EventProduct[] }) {
+  const t = useT();
+  const lang = useLang();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const waiting = products.filter((product) => product.status === "pending");
@@ -61,20 +64,20 @@ export default function AdminEventsClient({ events, products }: { events: Campus
           body: JSON.stringify(body),
         });
         const data = await res.json();
-        addToast(res.ok ? done : data.message || "Something went wrong. Try again.", res.ok ? "success" : "error");
+        addToast(res.ok ? done : data.message || t.admin.somethingWentWrongTry, res.ok ? "success" : "error");
         if (!res.ok) return;
         after?.();
         router.refresh();
       } catch {
-        addToast("No connection. Try again.", "error");
+        addToast(t.admin.noConnectionTryAgain, "error");
       }
     });
   };
 
   const addEvent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!imageUrl) return addToast("Add a cover photo.", "error");
-    if (new Date(form.endsAt) <= new Date(form.startAt)) return addToast("The event must end after it starts.", "error");
+    if (!imageUrl) return addToast(t.admin.addCoverPhoto, "error");
+    if (new Date(form.endsAt) <= new Date(form.startAt)) return addToast(t.admin.eventMustEndAfter, "error");
     send(
       "/admin/api/events",
       "POST",
@@ -86,7 +89,7 @@ export default function AdminEventsClient({ events, products }: { events: Campus
         start_at: new Date(form.startAt).toISOString(),
         ends_at: new Date(form.endsAt).toISOString(),
       },
-      "Event added",
+      t.admin.eventAdded,
       () => {
         setIsAdding(false);
         setForm(EMPTY);
@@ -97,21 +100,21 @@ export default function AdminEventsClient({ events, products }: { events: Campus
 
   return (
     <>
-      <TabHeader title="Events" text="Add events and check the products shops send to them.">
-        <button type="button" onClick={() => setIsAdding(true)} className={btnPrimary}><PlusCircle size={18} /> Add event</button>
+      <TabHeader title={t.admin.events} text={t.admin.addEventsAndCheck}>
+        <button type="button" onClick={() => setIsAdding(true)} className={btnPrimary}><PlusCircle size={18} /> {t.admin.addEvent}</button>
       </TabHeader>
       <AdminTabs
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "events", label: "Events", count: events.length },
-          { id: "products", label: "Products to check", count: waiting.length },
+          { id: "events", label: t.admin.events, count: events.length },
+          { id: "products", label: t.admin.productsToCheck, count: waiting.length },
         ]}
       />
 
       {tab === "events" &&
         (events.length === 0 ? (
-          <EmptyState title="No events yet" text="Add the first one, or wait for a shop to add its own." />
+          <EmptyState title={t.admin.noEventsYet} text={t.admin.addFirstOneOr} />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {events.map((event) => {
@@ -124,19 +127,19 @@ export default function AdminEventsClient({ events, products }: { events: Campus
                   <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
                     <div>
                       <h3 className="text-base font-bold leading-tight">{event.title}</h3>
-                      <p className="text-muted">By {event.shop_name ?? event.host_name ?? "Nashwa"}, {event.venue}</p>
+                      <p className="text-muted">{t.admin.byWhere(event.shop_name ?? event.host_name ?? "Nashwa", event.venue)}</p>
                     </div>
-                    <p>{adminTime(event.start_at)} to {adminTime(event.ends_at)}</p>
+                    <p>{t.admin.fromTo(adminTime(event.start_at, lang), adminTime(event.ends_at, lang))}</p>
                     <div className="mt-auto flex items-center justify-between gap-3 pt-1">
-                      <span className="font-semibold">{!event.is_active ? "Hidden" : isOver ? "Finished" : "Showing"}</span>
+                      <span className="font-semibold">{!event.is_active ? t.admin.hidden : isOver ? t.admin.finished : t.admin.showing}</span>
                       {!isOver && (
                         <button
                           type="button"
                           disabled={isPending}
-                          onClick={() => send("/admin/api/events", "PATCH", { event_uid: event.event_uid, is_active: !event.is_active }, event.is_active ? "Event hidden" : "Event is showing again")}
+                          onClick={() => send("/admin/api/events", "PATCH", { event_uid: event.event_uid, is_active: !event.is_active }, event.is_active ? t.admin.eventHidden : t.admin.eventIsShowingAgain)}
                           className={event.is_active ? btnDanger : btnPlain}
                         >
-                          {event.is_active ? "Hide event" : "Show event"}
+                          {event.is_active ? t.admin.hideEvent : t.admin.showEvent}
                         </button>
                       )}
                     </div>
@@ -149,7 +152,7 @@ export default function AdminEventsClient({ events, products }: { events: Campus
 
       {tab === "products" &&
         (products.length === 0 ? (
-          <EmptyState title="No products yet" text="When a shop sends a product to an event, you check it here." />
+          <EmptyState title={t.admin.noProductsYet} text={t.admin.whenShopSendsProduct} />
         ) : (
           <ul className="card divide-y divide-line overflow-hidden">
             {products.map((product) => {
@@ -162,12 +165,12 @@ export default function AdminEventsClient({ events, products }: { events: Campus
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold leading-tight">{product.product_title}, {taka(product.product_price)}</p>
                     <p>{product.shop_name}</p>
-                    <p className="text-xs text-muted">For {product.event_title}</p>
+                    <p className="text-xs text-muted">{t.admin.forEvent(product.event_title)}</p>
                   </div>
                   {product.status === "pending" ? (
                     <div className="flex w-full justify-end gap-2 sm:w-auto">
-                      <button type="button" disabled={isPending} onClick={() => send("/admin/api/event-products", "POST", { ...body, action: "reject" }, "Product rejected")} className={btnDanger}>Reject</button>
-                      <button type="button" disabled={isPending} onClick={() => send("/admin/api/event-products", "POST", { ...body, action: "approve" }, "Product approved")} className={btnPrimary}>Approve</button>
+                      <button type="button" disabled={isPending} onClick={() => send("/admin/api/event-products", "POST", { ...body, action: "reject" }, t.admin.productRejected)} className={btnDanger}>{t.admin.reject}</button>
+                      <button type="button" disabled={isPending} onClick={() => send("/admin/api/event-products", "POST", { ...body, action: "approve" }, t.admin.productApproved)} className={btnPrimary}>{t.admin.approve}</button>
                     </div>
                   ) : (
                     <Status value={product.status} />
@@ -180,24 +183,24 @@ export default function AdminEventsClient({ events, products }: { events: Campus
 
       {isAdding && (
         <Modal
-          title="Add an event"
+          title={t.admin.addEvent2}
           onClose={() => setIsAdding(false)}
           footer={
             <>
-              <button type="button" onClick={() => setIsAdding(false)} className={btnPlain}>Cancel</button>
-              <button type="submit" form="admin-event-form" disabled={isPending} className={btnPrimary}>{isPending ? "Adding..." : "Add event"}</button>
+              <button type="button" onClick={() => setIsAdding(false)} className={btnPlain}>{t.admin.cancel}</button>
+              <button type="submit" form="admin-event-form" disabled={isPending} className={btnPrimary}>{isPending ? t.admin.adding : t.admin.addEvent}</button>
             </>
           }
         >
           <form id="admin-event-form" onSubmit={addEvent} className="flex flex-col gap-4">
-            <ImageUpload label="Cover photo" folder="events" aspect={2.5} value={imageUrl} onUploaded={setImageUrl} />
-            <Field label="Event name"><input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} className={FIELD} /></Field>
-            <Field label="Place"><input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} className={FIELD} /></Field>
+            <ImageUpload label={t.admin.coverPhoto} folder="events" aspect={2.5} value={imageUrl} onUploaded={setImageUrl} />
+            <Field label={t.admin.eventName}><input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} className={FIELD} /></Field>
+            <Field label={t.admin.place}><input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} className={FIELD} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Starts"><input required type="datetime-local" value={form.startAt} onChange={(e) => set({ startAt: e.target.value })} className={FIELD} /></Field>
-              <Field label="Ends"><input required type="datetime-local" min={form.startAt || undefined} value={form.endsAt} onChange={(e) => set({ endsAt: e.target.value })} className={FIELD} /></Field>
+              <Field label={t.admin.starts}><input required type="datetime-local" value={form.startAt} onChange={(e) => set({ startAt: e.target.value })} className={FIELD} /></Field>
+              <Field label={t.admin.ends}><input required type="datetime-local" min={form.startAt || undefined} value={form.endsAt} onChange={(e) => set({ endsAt: e.target.value })} className={FIELD} /></Field>
             </div>
-            <Field label="Description"><textarea rows={3} value={form.description} onChange={(e) => set({ description: e.target.value })} className={`${FIELD} resize-none`} /></Field>
+            <Field label={t.admin.description}><textarea rows={3} value={form.description} onChange={(e) => set({ description: e.target.value })} className={`${FIELD} resize-none`} /></Field>
           </form>
         </Modal>
       )}

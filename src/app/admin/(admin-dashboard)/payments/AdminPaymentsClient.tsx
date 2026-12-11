@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/PageShell";
 import { btnDanger, btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
 import AdminTabs, { adminDate, Status } from "../../component/AdminTabs";
+import { useLang, useT } from "@/i18n/client";
 
 const METHODS: Record<string, string> = { bkash: "bKash", nagad: "Nagad", bank: "Bank" };
 
@@ -25,6 +26,8 @@ export interface PlatformPayment {
 }
 
 export default function AdminPaymentsClient({ payments }: { payments: PlatformPayment[] }) {
+  const t = useT();
+  const lang = useLang();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const [tab, setTab] = useState<"waiting" | "answered">("waiting");
@@ -33,8 +36,8 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
   const review = async (payment: PlatformPayment, action: "approve" | "reject") => {
     const question =
       action === "approve"
-        ? `Approve ${taka(payment.amount)} from ${payment.shop_name}? Only do this after you have seen the money arrive.`
-        : `Reject this payment from ${payment.shop_name}?`;
+        ? t.admin.approvePaymentQ(taka(payment.amount), payment.shop_name)
+        : t.admin.rejectPaymentQ(payment.shop_name);
     if (!confirm(question)) return;
 
     setBusyId(payment.payment_uid);
@@ -48,7 +51,7 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
       addToast(data.message, res.ok ? "success" : "error");
       router.refresh();
     } catch {
-      addToast("Network error. Please try again.", "error");
+      addToast(t.admin.networkErrorPleaseTry, "error");
     } finally {
       setBusyId(null);
     }
@@ -59,30 +62,30 @@ export default function AdminPaymentsClient({ payments }: { payments: PlatformPa
 
   return (
     <>
-      <TabHeader title="Fee payments" text="Find each transaction ID in your bKash, Nagad or bank account before you approve it." />
+      <TabHeader title={t.admin.feePayments} text={t.admin.findEachTransactionId} />
       <AdminTabs
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "waiting", label: "Waiting", count: waiting.length },
-          { id: "answered", label: "Answered", count: payments.length - waiting.length },
+          { id: "waiting", label: t.admin.waiting, count: waiting.length },
+          { id: "answered", label: t.admin.answered, count: payments.length - waiting.length },
         ]}
       />
       {shown.length === 0 ? (
-        <EmptyState title={tab === "waiting" ? "No payments to check" : "No answered payments yet"} />
+        <EmptyState title={tab === "waiting" ? t.admin.noPaymentsToCheck : t.admin.noAnsweredPaymentsYet} />
       ) : (
         <ul className="card divide-y divide-line overflow-hidden">
           {shown.map((payment) => (
             <li key={payment.payment_uid} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 text-sm md:px-5">
               <div className="min-w-0">
                 <p className="text-base font-bold leading-tight">{payment.shop_name}, {taka(payment.amount)}</p>
-                <p>{METHODS[payment.method] ?? payment.method} transaction <span className="font-semibold wrap-anywhere">{payment.reference}</span></p>
-                <p className="text-xs text-muted">{adminDate(payment.created_at)}, {payment.shop_phone}, still owes {taka(payment.platform_debt)}</p>
+                <p>{t.admin.methodTransaction(payment.method === "bank" ? t.admin.bank : METHODS[payment.method] ?? payment.method)} <span className="font-semibold wrap-anywhere">{payment.reference}</span></p>
+                <p className="text-xs text-muted">{t.admin.paymentMeta(adminDate(payment.created_at, lang), payment.shop_phone, taka(payment.platform_debt))}</p>
               </div>
               {payment.status === "pending" ? (
                 <div className="flex gap-2">
-                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "reject")} className={btnDanger}>Reject</button>
-                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "approve")} className={btnPrimary}>Approve</button>
+                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "reject")} className={btnDanger}>{t.admin.reject}</button>
+                  <button type="button" disabled={busyId !== null} onClick={() => review(payment, "approve")} className={btnPrimary}>{t.admin.approve}</button>
                 </div>
               ) : (
                 <Status value={payment.status} />

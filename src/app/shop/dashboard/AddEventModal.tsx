@@ -6,6 +6,7 @@ import ImageUpload from "@/components/ImageUpload";
 import Modal from "@/components/Modal";
 import { btnPlain, btnPrimary } from "@/lib/buttons";
 import { useToastStore } from "@/zustand/toastStore";
+import { useT } from "@/i18n/client";
 
 interface AddEventModalProps {
   shopUid: string;
@@ -15,6 +16,7 @@ interface AddEventModalProps {
 }
 
 export default function AddEventModal({ shopUid, universityName, onClose, onCreated }: AddEventModalProps) {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [universities, setUniversities] = useState<string[]>(universityName ? [universityName] : []);
   const [form, setForm] = useState({ title: "", hostName: universityName ?? "", venue: "", startAt: "", endsAt: "", description: "" });
@@ -26,12 +28,12 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
     fetch("/api/universities")
       .then((res) => res.json())
       .then((data) => setUniversities((data.universities || []).map((item: { university_name: string }) => item.university_name)))
-      .catch(() => addToast("Couldn't load the universities.", "error"));
-  }, [addToast]);
+      .catch(() => addToast(t.dash.couldnTLoadUniversities, "error"));
+  }, [addToast, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (new Date(form.endsAt) <= new Date(form.startAt)) return addToast("The event must end after it starts.", "error");
+    if (new Date(form.endsAt) <= new Date(form.startAt)) return addToast(t.dash.eventMustEndAfter, "error");
     setSaving(true);
     try {
       const res = await fetch("/api/events", {
@@ -46,12 +48,12 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
         }),
       });
       const data = await res.json();
-      if (!res.ok) return addToast(data.message || "Couldn't add the event.", "error");
-      addToast("Event added", "success");
+      if (!res.ok) return addToast(data.message || t.dash.couldnTAddEvent, "error");
+      addToast(t.dash.eventAdded, "success");
       onCreated();
       onClose();
     } catch {
-      addToast("No connection. Try again.", "error");
+      addToast(t.dash.noConnectionTryAgain, "error");
     } finally {
       setSaving(false);
     }
@@ -59,40 +61,40 @@ export default function AddEventModal({ shopUid, universityName, onClose, onCrea
 
   return (
     <Modal
-      title="Add an event"
-      text="It shows on the home page and on Feasts & events."
+      title={t.dash.addEvent2}
+      text={t.dash.itShowsOnHome}
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className={btnPlain}>Cancel</button>
-          <button type="submit" form="event-form" disabled={saving} className={btnPrimary}>{saving ? "Adding..." : "Add event"}</button>
+          <button type="button" onClick={onClose} className={btnPlain}>{t.dash.cancel}</button>
+          <button type="submit" form="event-form" disabled={saving} className={btnPrimary}>{saving ? t.dash.adding : t.dash.addEvent}</button>
         </>
       }
     >
       <form id="event-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <ImageUpload label="Cover photo (optional)" folder="nashwa_events" aspect={2.5} value={imageUrl} onUploaded={setImageUrl} />
-        <Field label="Event name">
-          <input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder="Winter pitha feast" className={FIELD} />
+        <ImageUpload label={t.dash.coverPhotoOptional} folder="nashwa_events" aspect={2.5} value={imageUrl} onUploaded={setImageUrl} />
+        <Field label={t.dash.eventName}>
+          <input required maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder={t.dash.winterPithaFeast} className={FIELD} />
         </Field>
-        <Field label="University">
+        <Field label={t.dash.university}>
           <select required value={form.hostName} onChange={(e) => set({ hostName: e.target.value })} className={FIELD}>
-            <option value="" disabled>Choose a university</option>
+            <option value="" disabled>{t.dash.chooseUniversity}</option>
             {universities.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </Field>
-        <Field label="Place">
-          <input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} placeholder="Auditorium lobby, ground floor" className={FIELD} />
+        <Field label={t.dash.place}>
+          <input required maxLength={200} value={form.venue} onChange={(e) => set({ venue: e.target.value })} placeholder={t.dash.auditoriumLobbyGroundFloor} className={FIELD} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Starts">
+          <Field label={t.dash.starts}>
             <input required type="datetime-local" value={form.startAt} onChange={(e) => set({ startAt: e.target.value })} className={FIELD} />
           </Field>
-          <Field label="Ends">
+          <Field label={t.dash.ends}>
             <input required type="datetime-local" min={form.startAt || undefined} value={form.endsAt} onChange={(e) => set({ endsAt: e.target.value })} className={FIELD} />
           </Field>
         </div>
-        <Field label="Description">
-          <textarea rows={3} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="What will people find there?" className={`${FIELD} resize-none`} />
+        <Field label={t.dash.description}>
+          <textarea rows={3} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder={t.dash.whatWillPeopleFind} className={`${FIELD} resize-none`} />
         </Field>
       </form>
     </Modal>

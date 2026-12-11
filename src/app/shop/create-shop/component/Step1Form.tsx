@@ -5,12 +5,14 @@ import { ArrowRight, Telephone, Store, Mail } from "@mynaui/icons-react";
 import { useToastStore } from "@/zustand/toastStore";
 import { Step1Action } from "../lib/step1Action";
 import { CreateShopPayload } from "../lib/utils";
+import { useT } from "@/i18n/client";
 
 interface Step1FormProps {
   defaultValues?: CreateShopPayload | null;
 }
 
 const Step1Form = ({ defaultValues }: Step1FormProps) => {
+  const t = useT();
   const addToast = useToastStore((s) => s.addToast);
   
   const [state, action, isPending] = useActionState(Step1Action, null);
@@ -26,7 +28,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
   return (
     <form action={action} className="flex flex-col gap-3">
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold leading-tight">Your shop</h2>
+        <h2 className="text-lg font-bold leading-tight">{t.cshop.yourShop}</h2>
         <div>
           <div className="h-0.5 bg-gray-100 rounded">
             <div
@@ -35,7 +37,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
             />
           </div>
           <p className="text-xs text-muted mt-1">
-            Step 1 of 3
+            {t.cshop.stepOf(1)}
           </p>
         </div>
       </div>
@@ -46,7 +48,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           type="text"
           name="shopName"
           defaultValue={currentValues?.shopName || ""}
-          placeholder="Shop name"
+          placeholder={t.cshop.shopName}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -57,7 +59,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           type="email"
           name="shopEmail"
           defaultValue={currentValues?.shopEmail || ""}
-          placeholder="Shop email"
+          placeholder={t.cshop.shopEmail}
           required
           className="w-full bg-white text-sm outline-none placeholder:text-[#787878]"
         />
@@ -73,7 +75,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           type="tel"
           name="shopPhone"
           defaultValue={currentValues?.shopPhone || ""}
-          placeholder="Shop phone, like 01712345678"
+          placeholder={t.cshop.shopPhoneLike01712345678}
           required
           minLength={11}
           maxLength={11}
@@ -90,7 +92,7 @@ const Step1Form = ({ defaultValues }: Step1FormProps) => {
           className="w-full flex items-center justify-center gap-2 py-2.5 text-white text-sm bg-brand border border-brand hover:bg-white hover:text-brand transition-colors disabled:bg-brand/70 disabled:border-transparent cursor-pointer rounded-lg"
         >
           <p className="leading-none mb-0.5">
-            {isPending ? "Saving..." : "Next step"}
+            {isPending ? t.cshop.saving : t.cshop.nextStep}
           </p>
           <ArrowRight size={20} stroke={1.5} />
         </button>

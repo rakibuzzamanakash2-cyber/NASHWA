@@ -6,6 +6,8 @@ import { Bell, Cog } from "@mynaui/icons-react";
 import SwitchToProfileButton from "./SwitchToProfileButton";
 import { connectSocket } from "@/lib/socket-client";
 import { useNotificationStore } from "@/zustand/notificationStore";
+import { useT } from "@/i18n/client";
+import LanguageSwitch from "@/i18n/LanguageSwitch";
 
 interface ShopNavbarProps {
   shopName: string;
@@ -13,6 +15,7 @@ interface ShopNavbarProps {
 }
 
 const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
+  const t = useT();
   const { shopUnreadCount, setShopUnreadCount, resetShopNotifications } = useNotificationStore();
 
 
@@ -74,7 +77,8 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
       </button>
 
       <div className="flex items-center gap-1 shrink-0">
-        <button type="button" onClick={handleBellClick} aria-label={`Notifications, ${shopUnreadCount} new`} className={`${iconButton} md:hidden`}>
+        <LanguageSwitch className="px-2 text-sm" />
+        <button type="button" onClick={handleBellClick} aria-label={t.dash.notificationsXNew(shopUnreadCount)} className={`${iconButton} md:hidden`}>
           <Bell size={22} stroke={1.5} />
           {shopUnreadCount > 0 && (
             <span className="absolute top-1 left-5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white">
@@ -82,7 +86,7 @@ const ShopNavbar = ({ shopName, shopUid }: ShopNavbarProps) => {
             </span>
           )}
         </button>
-        <button type="button" onClick={handleCogClick} aria-label="Shop settings" className={`${iconButton} md:hidden`}>
+        <button type="button" onClick={handleCogClick} aria-label={t.dash.shopSettings} className={`${iconButton} md:hidden`}>
           <Cog size={22} stroke={1.5} />
         </button>
         <SwitchToProfileButton />

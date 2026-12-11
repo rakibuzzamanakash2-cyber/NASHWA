@@ -15,6 +15,7 @@ import { uploadImageToCloudinary } from "@/lib/cloudinary-upload";
 import { useToastStore } from "@/zustand/toastStore";
 import AdminTabs, { adminDate, Status } from "../../component/AdminTabs";
 import DocumentView from "../../component/DocumentView";
+import { useLang, useT } from "@/i18n/client";
 
 interface University {
   university_uid: string;
@@ -36,6 +37,8 @@ interface JoinRequest {
 }
 
 export default function AdminUniversitiesClient({ universities, requests }: { universities: University[]; requests: JoinRequest[] }) {
+  const t = useT();
+  const lang = useLang();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
   const waiting = requests.filter((request) => request.status === "pending");
@@ -59,20 +62,20 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      addToast(res.ok ? done : data.message || "Something went wrong. Try again.", res.ok ? "success" : "error");
+      addToast(res.ok ? done : data.message || t.admin.somethingWentWrongTry, res.ok ? "success" : "error");
       if (res.ok) router.refresh();
       return res.ok;
     } catch {
-      addToast("No connection. Try again.", "error");
+      addToast(t.admin.noConnectionTryAgain, "error");
       return false;
     }
   };
 
   const addUniversity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!logoUrl) return addToast("Add the logo.", "error");
+    if (!logoUrl) return addToast(t.admin.addLogo, "error");
     startTransition(async () => {
-      if (!(await request("/admin/api/universities", "POST", { name: name.trim(), description, logo_url: logoUrl }, "University added"))) return;
+      if (!(await request("/admin/api/universities", "POST", { name: name.trim(), description, logo_url: logoUrl }, t.admin.universityAdded))) return;
       setIsAdding(false);
       setName("");
       setDescription("");
@@ -86,35 +89,35 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
     startTransition(async () => {
       try {
         const url = await uploadImageToCloudinary(photo, "universities");
-        await request("/admin/api/universities", "PATCH", { university_uid: universityUid, logo_url: url }, "Logo changed");
+        await request("/admin/api/universities", "PATCH", { university_uid: universityUid, logo_url: url }, t.admin.logoChanged);
       } catch (err) {
-        addToast(err instanceof Error ? err.message : "The logo was not uploaded. Try again.", "error");
+        addToast(err instanceof Error ? err.message : t.admin.logoWasNotUploaded, "error");
       }
     });
   };
 
   const answer = (id: number, action: "approve" | "reject") =>
     startTransition(async () => {
-      await request("/admin/api/university-requests", "POST", { request_id: id, action }, action === "approve" ? "Request approved" : "Request rejected");
+      await request("/admin/api/university-requests", "POST", { request_id: id, action }, action === "approve" ? t.admin.requestApproved : t.admin.requestRejected);
     });
 
   return (
     <>
-      <TabHeader title="Universities" text="Add universities and check the shops that want to join.">
-        <button type="button" onClick={() => setIsAdding(true)} className={btnPrimary}><PlusCircle size={18} /> Add university</button>
+      <TabHeader title={t.admin.universities} text={t.admin.addUniversitiesAndCheck}>
+        <button type="button" onClick={() => setIsAdding(true)} className={btnPrimary}><PlusCircle size={18} /> {t.admin.addUniversity}</button>
       </TabHeader>
       <AdminTabs
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "universities", label: "Universities", count: universities.length },
-          { id: "requests", label: "Requests to check", count: waiting.length },
+          { id: "universities", label: t.admin.universities, count: universities.length },
+          { id: "requests", label: t.admin.requestsToCheck, count: waiting.length },
         ]}
       />
 
       {tab === "universities" &&
         (universities.length === 0 ? (
-          <EmptyState title="No universities yet" text="Add one so shops can join it." />
+          <EmptyState title={t.admin.noUniversitiesYet} text={t.admin.addOneSoShops} />
         ) : (
           <ul className="card divide-y divide-line overflow-hidden">
             {universities.map((university) => (
@@ -124,19 +127,19 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-semibold leading-tight">{university.university_name}</p>
-                  <p className="text-xs text-muted">{university.shop_count} {university.shop_count === 1 ? "shop" : "shops"}</p>
+                  <p className="text-xs text-muted">{t.admin.shopCount(university.shop_count)}</p>
                 </div>
                 <button
                   type="button"
                   disabled={isPending}
-                  aria-label={`Change the logo of ${university.university_name}`}
+                  aria-label={t.admin.changeLogoOfX(university.university_name)}
                   onClick={() => {
                     setLogoFor(university.university_uid);
                     logoRef.current?.click();
                   }}
                   className={btnPlain}
                 >
-                  {university.logo_url ? "Change logo" : "Add logo"}
+                  {university.logo_url ? t.admin.changeLogo : t.admin.addLogo2}
                 </button>
               </li>
             ))}
@@ -145,7 +148,7 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
 
       {tab === "requests" &&
         (requests.length === 0 ? (
-          <EmptyState title="No requests yet" text="When a shop wants to join a university, you check it here." />
+          <EmptyState title={t.admin.noRequestsYet} text={t.admin.whenShopWantsTo} />
         ) : (
           [...waiting, ...requests.filter((item) => item.status !== "pending")].map((item) => (
             <article key={item.id} className="card overflow-hidden text-sm">
@@ -153,22 +156,22 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
                 <div className="min-w-0">
                   <h3 className="text-base font-bold leading-tight">{item.shop_name}</h3>
                   <p>
-                    {item.status === "approved" ? "Joined" : item.status === "rejected" ? "Asked to join" : "Wants to join"} {item.university_name}
+                    {t.admin.joinLine(item.status, item.university_name)}
                   </p>
                 </div>
                 <Status value={item.status} />
               </header>
               <div className="flex flex-col gap-4 px-4 py-4 md:px-5">
                 <p>
-                  Student ID <span className="font-semibold">{item.student_id}</span>
-                  <span className="block text-muted">{item.shop_email}, {item.shop_phone}, asked {adminDate(item.created_at)}</span>
+                  {t.admin.studentId} <span className="font-semibold">{item.student_id}</span>
+                  <span className="block text-muted">{t.admin.askedOn(item.shop_email, item.shop_phone, adminDate(item.created_at, lang))}</span>
                 </p>
-                <DocumentView url={`/admin/api/documents/sid/${item.id}`} name="student ID card" />
+                <DocumentView url={`/admin/api/documents/sid/${item.id}`} name={t.admin.studentIdCard} />
               </div>
               {item.status === "pending" && (
                 <footer className="flex justify-end gap-2 border-t border-line px-4 py-3 md:px-5">
-                  <button type="button" disabled={isPending} onClick={() => answer(item.id, "reject")} className={btnDanger}>Reject</button>
-                  <button type="button" disabled={isPending} onClick={() => answer(item.id, "approve")} className={btnPrimary}>Approve</button>
+                  <button type="button" disabled={isPending} onClick={() => answer(item.id, "reject")} className={btnDanger}>{t.admin.reject}</button>
+                  <button type="button" disabled={isPending} onClick={() => answer(item.id, "approve")} className={btnPrimary}>{t.admin.approve}</button>
                 </footer>
               )}
             </article>
@@ -179,7 +182,7 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
         ref={logoRef}
         type="file"
         accept="image/*"
-        aria-label="New logo"
+        aria-label={t.admin.newLogo}
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -190,23 +193,23 @@ export default function AdminUniversitiesClient({ universities, requests }: { un
           reader.readAsDataURL(file);
         }}
       />
-      {logoSrc && <ImageCropModal src={logoSrc} title="Crop the logo" onClose={() => setLogoSrc(null)} onCropped={changeLogo} />}
+      {logoSrc && <ImageCropModal src={logoSrc} title={t.admin.cropLogo} onClose={() => setLogoSrc(null)} onCropped={changeLogo} />}
 
       {isAdding && (
         <Modal
-          title="Add a university"
+          title={t.admin.addUniversity2}
           onClose={() => setIsAdding(false)}
           footer={
             <>
-              <button type="button" onClick={() => setIsAdding(false)} className={btnPlain}>Cancel</button>
-              <button type="submit" form="university-form" disabled={isPending} className={btnPrimary}>{isPending ? "Adding..." : "Add university"}</button>
+              <button type="button" onClick={() => setIsAdding(false)} className={btnPlain}>{t.admin.cancel}</button>
+              <button type="submit" form="university-form" disabled={isPending} className={btnPrimary}>{isPending ? t.admin.adding : t.admin.addUniversity}</button>
             </>
           }
         >
           <form id="university-form" onSubmit={addUniversity} className="flex flex-col gap-4">
-            <ImageUpload label="Logo" folder="universities" round value={logoUrl} onUploaded={setLogoUrl} />
-            <Field label="Name"><input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={FIELD} /></Field>
-            <Field label="Description (optional)"><textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={`${FIELD} resize-none`} /></Field>
+            <ImageUpload label={t.admin.logo} folder="universities" round value={logoUrl} onUploaded={setLogoUrl} />
+            <Field label={t.admin.name}><input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={FIELD} /></Field>
+            <Field label={t.admin.descriptionOptional}><textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={`${FIELD} resize-none`} /></Field>
           </form>
         </Modal>
       )}
