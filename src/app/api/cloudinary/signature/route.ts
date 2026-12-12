@@ -14,6 +14,7 @@ const USER_FOLDERS = [
   "nashwa_shop_covers",
   "nashwa_shop_profiles",
   "nashwa_chat",
+  "nashwa_community",
 ];
 const ADMIN_FOLDERS = ["events", "universities"];
 

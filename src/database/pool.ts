@@ -5,13 +5,18 @@ dotenv.config();
 
 const globalForPg = global as unknown as { pool: Pool };
 
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "");
+
 export const pool =
   globalForPg.pool ||
   new Pool({
     connectionString: process.env.DATABASE_URL,
     // Hosted databases (Neon) need SSL with a checked certificate; a database
     // on this computer doesn't use SSL
-    ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || "") ? false : true,
+    ssl: isLocal ? false : true,
+    // Prisma sends times without a time zone, so the database must read them
+    // as UTC. Neon already runs in UTC; a database on this computer may not.
+    ...(isLocal ? { options: "-c TimeZone=UTC" } : {}),
 
     // On Vercel every running function has its own pool, so keep each small;
     // Neon's pooled address (DATABASE_URL with "-pooler") shares them out.

@@ -13,6 +13,8 @@ import CampusMembership from "@/components/campus/CampusMembership";
 import CampusTabs, { type CampusTab } from "./CampusTabs";
 import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
 import { EmptyState } from "@/components/PageShell";
+import CommunityBoard from "@/components/community/CommunityBoard";
+import { loadBoard, postingShop } from "@/lib/community";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ type UniversityShopsPageProps = {
   searchParams: Promise<{ tab?: string }>;
 };
 
-const TABS: CampusTab[] = ["shops", "products", "events"];
+const TABS: CampusTab[] = ["shops", "products", "events", "board"];
 
 type ShopRow = {
   shop_uid: string;
@@ -62,7 +64,7 @@ export default async function UniversityShopsPage({ params, searchParams }: Univ
   const { university_uid } = await params;
   const { tab: tabParam } = await searchParams;
   const tab: CampusTab = TABS.includes(tabParam as CampusTab) ? (tabParam as CampusTab) : "shops";
-  const { user } = await authMe();
+  const { user, activeShopUid } = await authMe();
   const currentUid = user?.uid ?? null;
 
   // Fetch university info including description and logo
@@ -194,12 +196,35 @@ export default async function UniversityShopsPage({ params, searchParams }: Univ
         { id: "shops", label: t.campus.tabShops, count: shops.length },
         { id: "products", label: t.campus.tabProducts },
         { id: "events", label: t.campus.tabEvents, count: eventRows.length },
+        { id: "board", label: t.campus.tabBoard },
       ]}
     />
   );
 
   let section: React.ReactNode = undefined;
-  if (tab === "products") {
+  if (tab === "board") {
+    const [page, shop] = await Promise.all([
+      loadBoard({ board: university_uid, viewerUid: currentUid }).catch(() => ({ posts: [], hasMore: false })),
+      user ? postingShop(user.uid, activeShopUid) : null,
+    ]);
+    const posting = !user
+      ? ({ allowed: false, reason: "signIn" } as const)
+      : membership?.university_uid !== university_uid
+        ? ({ allowed: false, reason: "join" } as const)
+        : ({ allowed: true, asShop: Boolean(shop) } as const);
+    section = (
+      <div className="w-full max-w-2xl">
+        <CommunityBoard
+          board={university_uid}
+          initialPosts={page.posts}
+          initialHasMore={page.hasMore}
+          viewerUid={currentUid}
+          posting={posting}
+          joinAction={<CampusMembership universityUid={university_uid} signedIn membership={membership} />}
+        />
+      </div>
+    );
+  } else if (tab === "products") {
     section = products.length === 0 ? (
       <EmptyState title={t.campus.noProducts} text={t.lists.noShopsHereText} />
     ) : (

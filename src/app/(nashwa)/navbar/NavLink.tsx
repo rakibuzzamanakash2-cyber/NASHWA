@@ -18,7 +18,7 @@ export default function NavLink() {
             key={link.href}
             href={link.href}
             aria-current={isActive ? "page" : undefined}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-1.5 rounded-lg transition-colors ${link.wide ? "hidden min-[1440px]:block" : ""} ${
               isActive ? "bg-brand/10 text-brand font-semibold" : "hover:text-brand"
             }`}
           >
