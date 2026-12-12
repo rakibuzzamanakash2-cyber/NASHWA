@@ -266,6 +266,15 @@ const TEXTS: [en: string, bn: string][] = [
 
   // campus
   ["Institution not found", "প্রতিষ্ঠানটি পাওয়া যায়নি"],
+  ["Enter your student ID number", "আপনার স্টুডেন্ট আইডি নম্বর দিন"],
+  ["Upload your student ID card again", "স্টুডেন্ট আইডি কার্ড আবার আপলোড করুন"],
+  ["Join a campus first", "আগে একটি ক্যাম্পাসে যোগ দিন"],
+  ["You're already a verified student", "আপনি আগেই ভেরিফায়েড স্টুডেন্ট"],
+  ["This request was already answered.", "এই অনুরোধের উত্তর আগেই দেওয়া হয়েছে।"],
+  ["You're a verified student", "আপনি এখন ভেরিফায়েড স্টুডেন্ট"],
+  ["Student check not accepted", "স্টুডেন্ট যাচাই গ্রহণ করা হয়নি"],
+  ["You now have the verified student badge at {name}.", "{name}-এ আপনি এখন ভেরিফায়েড স্টুডেন্ট ব্যাজ পেয়েছেন।"],
+  ["Please send a clearer photo of your student ID card.", "স্টুডেন্ট আইডি কার্ডের আরও পরিষ্কার ছবি পাঠান।"],
 
   // email codes
   ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],

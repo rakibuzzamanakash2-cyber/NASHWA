@@ -33,8 +33,11 @@ interface UniversityShopsClientProps {
   shops: ShopRow[];
   shopImages: Record<string, string[]>;
   currentUid: string | null;
-  /** Events at this institution, drawn by the server */
-  events?: React.ReactNode;
+  /** Member count line, join button and section tabs, drawn by the server */
+  community?: React.ReactNode;
+  tabs?: React.ReactNode;
+  /** Another section's content in place of the shop list */
+  children?: React.ReactNode;
 }
 
 export default function UniversityShopsClient({
@@ -42,7 +45,9 @@ export default function UniversityShopsClient({
   shops,
   shopImages,
   currentUid,
-  events,
+  community,
+  tabs,
+  children,
 }: UniversityShopsClientProps) {
   const t = useT();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -70,11 +75,12 @@ export default function UniversityShopsClient({
           </div>
         </div>
         {university.description && <p className="text-sm max-w-prose">{university.description}</p>}
+        {community}
       </header>
 
-      {events}
+      {tabs}
 
-      {shops.length === 0 ? (
+      {children ?? (shops.length === 0 ? (
         <EmptyState title={t.lists.noShopsHere} text={t.lists.noShopsHereText} />
       ) : (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -115,7 +121,7 @@ export default function UniversityShopsClient({
             );
           })}
         </section>
-      )}
+      ))}
 
       {lightboxSrc && <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} alt="Photo" />}
       <SiteFooter />
