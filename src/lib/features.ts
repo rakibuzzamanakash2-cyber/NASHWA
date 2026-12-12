@@ -11,8 +11,6 @@ export const features = {
   google: () => has("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
   // Photo and document uploads
   uploads: () => has("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"),
-  // Nashwa AI chat
-  ai: () => has("OPENROUTER_API_KEY"),
 };
 
 // Names of the services that are off, for the start-up log
@@ -21,7 +19,6 @@ export function missingFeatures(): string[] {
   if (!features.email()) off.push("email codes (EMAIL_USER, EMAIL_PASS)");
   if (!features.google()) off.push("Google login (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)");
   if (!features.uploads()) off.push("photo uploads (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)");
-  if (!features.ai()) off.push("Nashwa AI (OPENROUTER_API_KEY)");
   return off;
 }
 

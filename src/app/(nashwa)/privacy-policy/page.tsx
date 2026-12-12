@@ -24,7 +24,7 @@ const en = [
   },
   {
     heading: "Services we use",
-    text: "Images and documents are stored with Cloudinary. Emails are sent through Gmail or Brevo. If you sign in with Google, Google shares your name and email with us. Messages you write to Nashwa AI are sent to OpenRouter to create a reply.",
+    text: "Images and documents are stored with Cloudinary. Emails are sent through Gmail or Brevo. If you sign in with Google, Google shares your name and email with us.",
   },
   {
     heading: "Cookies",
@@ -52,7 +52,7 @@ const bn = [
   },
   {
     heading: "যেসব সেবা ব্যবহার করি",
-    text: "ছবি ও ডকুমেন্ট Cloudinary-তে রাখা হয়। ইমেইল পাঠানো হয় Gmail বা Brevo দিয়ে। Google দিয়ে সাইন ইন করলে Google আপনার নাম ও ইমেইল আমাদের দেয়। নাশওয়া AI-কে লেখা মেসেজ উত্তর তৈরির জন্য OpenRouter-এ পাঠানো হয়।",
+    text: "ছবি ও ডকুমেন্ট Cloudinary-তে রাখা হয়। ইমেইল পাঠানো হয় Gmail বা Brevo দিয়ে। Google দিয়ে সাইন ইন করলে Google আপনার নাম ও ইমেইল আমাদের দেয়।",
   },
   {
     heading: "কুকি",
