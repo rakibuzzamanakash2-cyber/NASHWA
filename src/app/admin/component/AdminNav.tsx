@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building, CalendarArrowDown, ChartColumn, Dollar, Flag, Home, Package, Percentage, Store, UserCheck, UsersGroup } from "@mynaui/icons-react";
+import { Building, CalendarArrowDown, ChartColumn, Dollar, Flag, Home, Package, Percentage, Store, UserCheck, UsersGroup, Danger } from "@mynaui/icons-react";
 import type { Dict } from "@/i18n/en";
 import type { WaitingCounts } from "../lib/waitingCounts";
 import { useT } from "@/i18n/client";
@@ -20,6 +20,7 @@ const LINKS: { href: string; label: keyof Dict["adminMenu"]; Icon: typeof Home; 
   { href: "/admin/community", label: "community", Icon: UsersGroup, count: "community" },
   { href: "/admin/commission", label: "commission", Icon: Percentage },
   { href: "/admin/payments", label: "payments", Icon: Dollar, count: "payments" },
+  { href: "/admin/errors", label: "errors", Icon: Danger, count: "errors" },
 ];
 
 export default function AdminNav({ counts }: { counts: WaitingCounts }) {

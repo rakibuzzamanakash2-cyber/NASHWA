@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import StatusPage from "@/components/StatusPage";
 import { useT } from "@/i18n/client";
+import { reportClientError } from "@/lib/reportClientError";
 
 export default function ErrorPage({ error }: { error: Error & { digest?: string } }) {
   const t = useT();
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (
