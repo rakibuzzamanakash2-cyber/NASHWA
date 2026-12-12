@@ -276,6 +276,21 @@ const TEXTS: [en: string, bn: string][] = [
   ["You now have the verified student badge at {name}.", "{name}-এ আপনি এখন ভেরিফায়েড স্টুডেন্ট ব্যাজ পেয়েছেন।"],
   ["Please send a clearer photo of your student ID card.", "স্টুডেন্ট আইডি কার্ডের আরও পরিষ্কার ছবি পাঠান।"],
 
+  // community board
+  ["Write something first", "আগে কিছু লিখুন"],
+  ["Keep the post under 2000 characters", "পোস্ট ২০০০ অক্ষরের মধ্যে রাখুন"],
+  ["Up to 4 photos, uploaded here", "এখানে আপলোড করা সর্বোচ্চ ৪টি ছবি"],
+  ["Join this campus to post on its board", "এই বোর্ডে পোস্ট করতে ক্যাম্পাসে যোগ দিন"],
+  ["You've posted a lot today. Please try again tomorrow.", "আজ অনেক পোস্ট করেছেন। আগামীকাল আবার চেষ্টা করুন।"],
+  ["Only approved shops can post shop updates", "শুধু অনুমোদিত শপ শপ আপডেট পোস্ট করতে পারে"],
+  ["A shop can post 2 updates a week. Try again in a few days.", "একটি শপ সপ্তাহে ২টি আপডেট দিতে পারে। কয়েক দিন পর আবার চেষ্টা করুন।"],
+  ["Pick one of your shop's products", "আপনার শপের একটি পণ্য বেছে নিন"],
+  ["Post not found", "পোস্টটি পাওয়া যায়নি"],
+  ["Keep the comment under 1000 characters", "মন্তব্য ১০০০ অক্ষরের মধ্যে রাখুন"],
+  ["You've commented a lot today. Please try again tomorrow.", "আজ অনেক মন্তব্য করেছেন। আগামীকাল আবার চেষ্টা করুন।"],
+  ["{name} replied to you", "{name} আপনার মন্তব্যের উত্তর দিয়েছেন"],
+  ["{name} commented on your post", "{name} আপনার পোস্টে মন্তব্য করেছেন"],
+
   // email codes
   ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],
 

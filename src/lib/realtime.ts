@@ -27,6 +27,7 @@ export function realtimeEnabled() {
 
 export const userChannel = (uid: string) => `user:${uid}`;
 export const productChannel = (productUid: string) => `product:${productUid}`;
+export const postChannel = (postUid: string) => `post:${postUid}`;
 
 const SEND_TIMEOUT_MS = 2500;
 
@@ -49,9 +50,10 @@ export function publishToUser(uid: string | null | undefined, event: string, dat
   return uid ? publish(userChannel(uid), event, data) : Promise.resolve();
 }
 
-// What a signed-in person may listen to: their own channel and public product channels
+// What a signed-in person may listen to: their own channel, and public
+// product and community post channels
 export function capabilityFor(uid: string) {
-  return { [userChannel(uid)]: ["subscribe"], "product:*": ["subscribe"] } as Record<string, Ably.capabilityOp[]>;
+  return { [userChannel(uid)]: ["subscribe"], "product:*": ["subscribe"], "post:*": ["subscribe"] } as Record<string, Ably.capabilityOp[]>;
 }
 
 export async function tokenRequestFor(uid: string) {

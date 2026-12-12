@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building, Calendar, Grid, Home, Store } from "@mynaui/icons-react";
+import { Building, Calendar, Home, Store, UsersGroup } from "@mynaui/icons-react";
 import { useT } from "@/i18n/client";
 
 // Page links for phones. Wider screens show them in the top bar instead.
@@ -15,8 +15,8 @@ export default function BottomNav({ campusUid }: { campusUid: string | null }) {
     { href: "/", match: "/", label: t.nav.home, Icon: Home },
     { href: "/shops", match: "/shops", label: t.nav.shops, Icon: Store },
     { href: campusUid ? `/university/${campusUid}` : "/university", match: "/university", label: t.nav.myCampus, Icon: Building },
+    { href: "/community", match: "/community", label: t.nav.community, Icon: UsersGroup },
     { href: "/feasts-events", match: "/feasts-events", label: t.nav.events, Icon: Calendar },
-    { href: "/category", match: "/category", label: t.nav.category, Icon: Grid },
   ];
 
   return (

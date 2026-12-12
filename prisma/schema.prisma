@@ -60,6 +60,9 @@ model User {
   reports             Report[]
   reviewed_payments   PlatformPayment[]
   campus_membership   CampusMember?
+  community_posts     CommunityPost[]
+  community_comments  CommunityComment[]
+  community_reactions CommunityReaction[]
 
   @@map("users")
 }
@@ -117,6 +120,7 @@ model PartnerUniversity {
   favorites UniversityFavorite[]
   events    CampusEvent[]
   members   CampusMember[]
+  posts     CommunityPost[]
 
   @@map("partner_university")
 }
@@ -165,6 +169,7 @@ model Shop {
   payments           PlatformPayment[]
   commission_changes CommissionChange[]
   active_in_sessions Session[]
+  community_posts    CommunityPost[]
 
   @@map("shop")
 }
@@ -251,6 +256,7 @@ model Product {
   event_products EventProduct[]
   reports        Report[]
 
+  community_posts CommunityPost[]
   @@map("product")
 }
 
@@ -568,4 +574,69 @@ model CampusMember {
   @@index([university_uid], map: "campus_member_by_university")
   @@index([joined_at], map: "campus_member_waiting", where: raw("((verify_status)::text = 'pending'::text)"))
   @@map("campus_member")
+}
+
+// A post on a community board. No university_uid means the board for all of
+// Nashwa; otherwise it's on that campus's board.
+model CommunityPost {
+  post_uid       String    @id @db.VarChar(50)
+  author_uid     String    @db.VarChar(50)
+  university_uid String?   @db.VarChar(50)
+  // set for a shop update, posted by the shop's owner
+  shop_uid       String?   @db.VarChar(50)
+  // discussion, question, recommend, looking_for or shop_update
+  kind           String    @default("discussion") @db.VarChar(20)
+  body           String
+  image_urls     Json      @default("[]")
+  product_uid    String?   @db.VarChar(50)
+  // visible, hidden (waiting for a moderator) or removed
+  status         String    @default("visible") @db.VarChar(20)
+  is_pinned      Boolean   @default(false)
+  comment_count  Int       @default(0)
+  reaction_count Int       @default(0)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+
+  author     User               @relation(fields: [author_uid], references: [uid], onDelete: Cascade, onUpdate: NoAction)
+  university PartnerUniversity? @relation(fields: [university_uid], references: [university_uid], onDelete: Cascade, onUpdate: NoAction)
+  shop       Shop?              @relation(fields: [shop_uid], references: [shop_uid], onDelete: SetNull, onUpdate: NoAction)
+  product    Product?           @relation(fields: [product_uid], references: [product_uid], onDelete: SetNull, onUpdate: NoAction)
+  comments   CommunityComment[]
+  reactions  CommunityReaction[]
+
+  @@index([university_uid, created_at(sort: Desc)], map: "community_post_board", where: raw("((status)::text = 'visible'::text)"))
+  @@index([author_uid, created_at(sort: Desc)], map: "community_post_by_author")
+  @@index([shop_uid, created_at(sort: Desc)], map: "community_post_by_shop")
+  @@map("community_post")
+}
+
+// A comment on a post, with one level of replies
+model CommunityComment {
+  comment_uid String    @id @db.VarChar(50)
+  post_uid    String    @db.VarChar(50)
+  author_uid  String    @db.VarChar(50)
+  parent_uid  String?   @db.VarChar(50)
+  body        String
+  status      String    @default("visible") @db.VarChar(20)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+
+  post    CommunityPost      @relation(fields: [post_uid], references: [post_uid], onDelete: Cascade, onUpdate: NoAction)
+  author  User               @relation(fields: [author_uid], references: [uid], onDelete: Cascade, onUpdate: NoAction)
+  parent  CommunityComment?  @relation("comment_replies", fields: [parent_uid], references: [comment_uid], onDelete: Cascade, onUpdate: NoAction)
+  replies CommunityComment[] @relation("comment_replies")
+
+  @@index([post_uid, created_at], map: "community_comment_by_post")
+  @@map("community_comment")
+}
+
+// One "helpful" per person per post
+model CommunityReaction {
+  post_uid   String    @db.VarChar(50)
+  user_uid   String    @db.VarChar(50)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  post CommunityPost @relation(fields: [post_uid], references: [post_uid], onDelete: Cascade, onUpdate: NoAction)
+  user User          @relation(fields: [user_uid], references: [uid], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([post_uid, user_uid])
+  @@map("community_reaction")
 }

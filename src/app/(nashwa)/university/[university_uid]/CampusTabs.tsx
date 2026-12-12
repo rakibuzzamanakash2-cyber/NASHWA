@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type CampusTab = "shops" | "products" | "events";
+export type CampusTab = "shops" | "products" | "events" | "board";
 
 // The sections of a campus page. Each is its own address, so links can
 // open a section directly (for example ?tab=events).

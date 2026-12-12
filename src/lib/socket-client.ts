@@ -16,7 +16,7 @@ const POLL_MS = 10_000;
 
 class LiveConnection {
   private handlers = new Map<string, Set<Handler>>();
-  private products = new Map<string, number>(); // product id -> how many parts of the page watch it
+  private watched = new Map<string, number>(); // public channel ("product:x", "post:x") -> how many parts of the page watch it
   private openChats = 0;
   private mode: Mode = "off";
   private realtime: AblyTypes.Realtime | null = null;
@@ -36,16 +36,19 @@ class LiveConnection {
   }
 
   // "join:x" / "leave:x" from the pages
-  emit(event: string, data?: { productId?: string; [key: string]: unknown }) {
+  emit(event: string, data?: { productId?: string; postId?: string; [key: string]: unknown }) {
     const [action, room] = event.split(":");
     const joining = action === "join";
-    if (room === "product" && typeof data?.productId === "string") {
-      const id = data.productId;
-      const count = (this.products.get(id) ?? 0) + (joining ? 1 : -1);
-      if (count > 0) this.products.set(id, count);
-      else this.products.delete(id);
-      if (joining && count === 1) this.watchProduct(id);
-      if (!joining && count <= 0) this.unwatchProduct(id);
+    const channel =
+      room === "product" && typeof data?.productId === "string" ? `product:${data.productId}`
+      : room === "post" && typeof data?.postId === "string" ? `post:${data.postId}`
+      : null;
+    if (channel) {
+      const count = (this.watched.get(channel) ?? 0) + (joining ? 1 : -1);
+      if (count > 0) this.watched.set(channel, count);
+      else this.watched.delete(channel);
+      if (joining && count === 1) this.watch(channel);
+      if (!joining && count <= 0) this.unwatch(channel);
     }
     if (room === "chat") this.openChats = Math.max(0, this.openChats + (joining ? 1 : -1));
     return this;
@@ -65,14 +68,14 @@ class LiveConnection {
     if (message.name) this.dispatch(message.name, message.data);
   };
 
-  private watchProduct(id: string) {
+  private watch(name: string) {
     if (this.mode !== "ably" || !this.realtime) return;
-    this.realtime.channels.get(`product:${id}`).subscribe(this.channelListener).catch(() => {});
+    this.realtime.channels.get(name).subscribe(this.channelListener).catch(() => {});
   }
 
-  private unwatchProduct(id: string) {
+  private unwatch(name: string) {
     if (!this.realtime) return;
-    const channel = this.realtime.channels.get(`product:${id}`);
+    const channel = this.realtime.channels.get(name);
     channel.unsubscribe(this.channelListener);
     channel.detach().catch(() => {});
   }
@@ -117,7 +120,7 @@ class LiveConnection {
         this.connected = false;
       });
       realtime.channels.get(`user:${uid}`).subscribe(this.channelListener).catch(() => {});
-      for (const id of this.products.keys()) this.watchProduct(id);
+      for (const name of this.watched.keys()) this.watch(name);
     } catch (error) {
       console.error("Live updates are off:", error);
       if (this.wanted) this.startPolling();
