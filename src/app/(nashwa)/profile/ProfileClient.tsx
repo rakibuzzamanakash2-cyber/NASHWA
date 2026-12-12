@@ -1,5 +1,7 @@
 "use client";
 
+import VerifiedBadge from "@/components/campus/VerifiedBadge";
+
 
 import { useState, useRef, useTransition, ChangeEvent } from "react";
 import Link from "next/link";
@@ -63,6 +65,8 @@ interface ProfileClientProps {
   sessions: SessionLog[];
   hasPasswordInitially: boolean;
   initialReviews?: Review[];
+  /** The campus this person joined, and whether an admin checked their student ID */
+  campus?: { university_uid: string; name: string; verified: boolean } | null;
 }
 
 export default function ProfileClient({
@@ -73,6 +77,7 @@ export default function ProfileClient({
   sessions = [],
   hasPasswordInitially,
   initialReviews = [],
+  campus = null,
 }: ProfileClientProps) {
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
@@ -536,6 +541,12 @@ export default function ProfileClient({
 
             <h2 className="text-base font-bold text-[#1a1a1a] mt-3 leading-none">{user.username}</h2>
             <span className="text-2xs text-muted font-semibold mt-1.5">{(t.roles as Record<string, string>)[user.role] ?? user.role}</span>
+            {campus && (
+              <Link href={`/university/${campus.university_uid}`} className="mt-2 flex flex-col items-center gap-1 text-xs text-brand hover:underline">
+                <span>{t.campus.studentAt(campus.name)}</span>
+                {campus.verified && <VerifiedBadge label={t.campus.verified} />}
+              </Link>
+            )}
 
             {/* Profile Statistics Counts */}
             <div className="flex justify-center items-center gap-6 mt-5 border-t border-[#f2f2f2] w-full pt-4 px-4">

@@ -21,6 +21,10 @@ export async function GET(
   } else if (kind === "sid" && /^\d{1,9}$/.test(id)) {
     const res = await pool.query("SELECT sid_pdf_url AS saved FROM shop_join_university WHERE id = $1", [id]);
     saved = res.rows[0]?.saved;
+  } else if (kind === "member") {
+    // a student ID card sent to become a verified student
+    const res = await pool.query("SELECT id_card_url AS saved FROM campus_member WHERE user_uid = $1", [id]);
+    saved = res.rows[0]?.saved;
   }
 
   const link = saved ? getDocumentLink(saved) : null;

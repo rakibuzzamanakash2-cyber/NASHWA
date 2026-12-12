@@ -8,12 +8,20 @@ import { dateLocale } from "@/i18n/types";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/shareMeta";
 import { getLang, getT } from "@/i18n/server";
+import { countMembers, getMembership } from "@/lib/campusMember";
+import CampusMembership from "@/components/campus/CampusMembership";
+import CampusTabs, { type CampusTab } from "./CampusTabs";
+import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
+import { EmptyState } from "@/components/PageShell";
 
 export const dynamic = "force-dynamic";
 
 type UniversityShopsPageProps = {
   params: Promise<{ university_uid: string }>;
+  searchParams: Promise<{ tab?: string }>;
 };
+
+const TABS: CampusTab[] = ["shops", "products", "events"];
 
 type ShopRow = {
   shop_uid: string;
@@ -50,8 +58,10 @@ export async function generateMetadata({ params }: UniversityShopsPageProps): Pr
   });
 }
 
-export default async function UniversityShopsPage({ params }: UniversityShopsPageProps) {
+export default async function UniversityShopsPage({ params, searchParams }: UniversityShopsPageProps) {
   const { university_uid } = await params;
+  const { tab: tabParam } = await searchParams;
+  const tab: CampusTab = TABS.includes(tabParam as CampusTab) ? (tabParam as CampusTab) : "shops";
   const { user } = await authMe();
   const currentUid = user?.uid ?? null;
 
@@ -148,18 +158,67 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
      ORDER BY e.start_at ASC LIMIT 6`,
     [university_uid],
   ).then((r) => r.rows).catch(() => []);
-  const [t, lang] = await Promise.all([getT(), getLang()]);
-  const events = eventRows.length > 0 && (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-bold leading-tight">{t.events.atThisPlace}</h2>
-        <Link href={`/feasts-events?inst=${encodeURIComponent(university_uid)}`} className="shrink-0 text-sm text-brand hover:underline">{t.panel.seeAll}</Link>
-      </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {eventRows.map((event) => <EventCard key={event.event_uid} event={event} t={t} locale={dateLocale(lang)} />)}
-      </div>
-    </section>
+  const [t, lang, membership, members] = await Promise.all([
+    getT(),
+    getLang(),
+    getMembership(currentUid),
+    countMembers(university_uid).catch(() => ({ members: 0, verified: 0 })),
+  ]);
+
+  // Products from this campus's shops, for the Products tab
+  type CampusProduct = { product_uid: string; title: string; price: string; shop_name: string; image_url: string | null };
+  const products: CampusProduct[] = tab !== "products" ? [] : await pool.query(
+    `SELECT p.product_uid, p.title, p.price, s.shop_name,
+            (SELECT pi.image_url FROM product_image pi WHERE pi.product_uid = p.product_uid ORDER BY pi.position ASC, pi.id ASC LIMIT 1) AS image_url
+     FROM product p
+     JOIN shop s ON s.shop_uid = p.shop_uid
+     JOIN shop_join_university sju ON sju.shop_uid = s.shop_uid AND sju.status = 'approved'
+     WHERE sju.university_uid = $1 AND s.status = 'approved' AND s.is_blocked = FALSE AND p.status = 'active'
+     ORDER BY p.created_at DESC
+     LIMIT 60`,
+    [university_uid],
+  ).then((r) => r.rows).catch(() => []);
+
+  const community = (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted">{t.campus.memberCount(members.members, members.verified)}</p>
+      <CampusMembership universityUid={university_uid} signedIn={Boolean(user)} membership={membership} />
+    </div>
   );
+
+  const tabs = (
+    <CampusTabs
+      universityUid={university_uid}
+      active={tab}
+      tabs={[
+        { id: "shops", label: t.campus.tabShops, count: shops.length },
+        { id: "products", label: t.campus.tabProducts },
+        { id: "events", label: t.campus.tabEvents, count: eventRows.length },
+      ]}
+    />
+  );
+
+  let section: React.ReactNode = undefined;
+  if (tab === "products") {
+    section = products.length === 0 ? (
+      <EmptyState title={t.campus.noProducts} text={t.lists.noShopsHereText} />
+    ) : (
+      <div className={PRODUCT_GRID}>
+        {products.map((product) => <ProductTile key={product.product_uid} product={product} />)}
+      </div>
+    );
+  } else if (tab === "events") {
+    section = eventRows.length === 0 ? (
+      <EmptyState title={t.campus.noEvents} text={t.campus.noEventsText} />
+    ) : (
+      <section className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {eventRows.map((event) => <EventCard key={event.event_uid} event={event} t={t} locale={dateLocale(lang)} />)}
+        </div>
+        <Link href={`/feasts-events?inst=${encodeURIComponent(university_uid)}`} className="w-fit text-sm text-brand hover:underline">{t.panel.seeAll}</Link>
+      </section>
+    );
+  }
 
   return (
     <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar">
@@ -168,8 +227,11 @@ export default async function UniversityShopsPage({ params }: UniversityShopsPag
         shops={shops}
         shopImages={shopImagesObj}
         currentUid={currentUid}
-        events={events}
-      />
+        community={community}
+        tabs={tabs}
+      >
+        {section}
+      </UniversityShopsClient>
     </div>
   );
 }

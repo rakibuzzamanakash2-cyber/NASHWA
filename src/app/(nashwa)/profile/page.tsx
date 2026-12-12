@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import ProfileClient from "./ProfileClient";
+import { getMembership } from "@/lib/campusMember";
 import { getLang } from "@/i18n/server";
 import { dateLocale } from "@/i18n/types";
 
@@ -21,7 +22,7 @@ export default async function ProfilePage() {
   }
 
   // A database error shows the error page instead of signing the user out
-  const data = await loadProfile(user.uid, user.sessionId);
+  const [data, membership] = await Promise.all([loadProfile(user.uid, user.sessionId), getMembership(user.uid)]);
   if (!data) {
     redirect("/email");
   }
@@ -36,6 +37,11 @@ export default async function ProfilePage() {
           sessions={data.sessions}
           hasPasswordInitially={data.hasPasswordInitially}
           initialReviews={data.userReviews}
+          campus={membership && {
+            university_uid: membership.university_uid,
+            name: membership.short_name || membership.university_name,
+            verified: membership.verify_status === "verified",
+          }}
         />
       </div>
     </div>
