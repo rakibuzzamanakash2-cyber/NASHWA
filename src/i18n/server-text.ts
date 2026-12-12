@@ -264,13 +264,8 @@ const TEXTS: [en: string, bn: string][] = [
   ["Username must be 3+ characters", "ইউজারনেম কমপক্ষে 3 অক্ষরের হতে হবে"],
   ["Password must be 6+ characters", "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে"],
 
-  // AI chat
-  ["You're sending messages too quickly. Please wait a minute.", "খুব দ্রুত মেসেজ পাঠাচ্ছেন। এক মিনিট অপেক্ষা করুন।"],
-  ["Please type a message.", "একটি মেসেজ লিখুন।"],
-  ["Nashwa AI is offline right now. Please try again later.", "নাশওয়া AI এখন বন্ধ আছে। পরে আবার চেষ্টা করুন।"],
+  // email codes
   ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],
-  ["I'm having trouble right now. Please try again later.", "এখন একটু সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।"],
-  ["I couldn't generate a response.", "উত্তর তৈরি করা যায়নি।"],
 
   // admin
   ["Submission not found.", "জমা দেওয়া পণ্য পাওয়া যায়নি।"],

@@ -17,7 +17,7 @@ export default async function FeastEventsPanel({ events }: { events: Event[] }) 
   const t = await getT();
   const locale = dateLocale(await getLang());
   return (
-    <div className="card flex flex-col min-h-0 max-h-1/2 overflow-hidden">
+    <div className="card flex flex-col min-h-0 max-h-full overflow-hidden">
       <div className="px-3.5 py-3 border-b border-line flex justify-between items-center text-sm leading-none">
         <h2 className="font-semibold">{t.panel.events}</h2>
         <Link href="/feasts-events" className="text-brand hover:underline">{t.panel.seeAll}</Link>

@@ -211,18 +211,6 @@ export const en = {
     noEventsText: "Pitha feasts and food stalls by student shops show here.",
     hostEvent: "Host an event",
   },
-  ai: {
-    name: "Nashwa AI",
-    online: "Online",
-    offline: "Offline",
-    offHello: "Nashwa AI is offline right now. Please check back later.",
-    hello: "Hi! I can help you find products, shops and events, or explain how Nashwa works.",
-    sorry: "Sorry, I couldn't answer that.",
-    connection: "Connection error. Please try again.",
-    placeholder: "Ask about a product or shop",
-    open: "Open Nashwa AI",
-    close: "Close Nashwa AI",
-  },
   event: {
     ended: "This event has ended",
     endsIn: "Ends in",
