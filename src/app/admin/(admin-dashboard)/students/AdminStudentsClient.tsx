@@ -18,6 +18,8 @@ export interface StudentRequest {
   student_id: string | null;
   verify_status: string;
   reject_note: string | null;
+  role: string;
+  has_card: boolean;
   sent_at: string;
 }
 
@@ -59,7 +61,7 @@ function StudentCard({ request }: { request: StudentRequest }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const answer = async (action: "approve" | "reject") => {
+  const answer = async (action: "approve" | "reject" | "make_moderator" | "remove_moderator") => {
     setBusy(true);
     try {
       const res = await fetch("/admin/api/students", {
@@ -69,7 +71,7 @@ function StudentCard({ request }: { request: StudentRequest }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || t.students.failed);
-      addToast(action === "approve" ? t.students.approved : t.students.rejected, "success");
+      addToast(action === "approve" ? t.students.approved : action === "reject" ? t.students.rejected : t.students.saved, "success");
       router.refresh();
     } catch (error) {
       addToast(error instanceof Error ? error.message : t.students.failed, "error");
@@ -97,18 +99,31 @@ function StudentCard({ request }: { request: StudentRequest }) {
           {request.verify_status !== "pending" && (
             <p className={`mt-1 text-xs font-semibold ${request.verify_status === "rejected" ? "text-red-700" : "text-green-700"}`}>
               {status}{request.reject_note ? `: ${request.reject_note}` : ""}
+              {request.role === "moderator" && <span className="ml-2 rounded bg-green-50 px-1.5 py-0.5 text-green-800">{t.students.moderatorBadge}</span>}
             </p>
           )}
         </div>
-        <a
-          href={`/admin/api/documents/member/${encodeURIComponent(request.user_uid)}`}
-          target="_blank"
-          rel="noreferrer"
-          className={btnPlain}
-        >
-          {t.students.viewCard}
-        </a>
+        {request.has_card && (
+          <a
+            href={`/admin/api/documents/member/${encodeURIComponent(request.user_uid)}`}
+            target="_blank"
+            rel="noreferrer"
+            className={btnPlain}
+          >
+            {t.students.viewCard}
+          </a>
+        )}
       </div>
+
+      {request.verify_status === "verified" && (
+        <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+          {request.role === "moderator" ? (
+            <button type="button" disabled={busy} onClick={() => answer("remove_moderator")} className={btnPlain}>{t.students.removeModerator}</button>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => answer("make_moderator")} className={btnPlain}>{t.students.makeModerator}</button>
+          )}
+        </div>
+      )}
 
       {request.verify_status === "pending" && (
         rejecting ? (

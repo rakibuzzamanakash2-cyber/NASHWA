@@ -31,6 +31,8 @@ export interface BoardPost {
   author_name: string;
   author_photo: string | null;
   author_verified: boolean;
+  /** The author moderates this post's campus board */
+  author_moderator: boolean;
   university_uid: string | null;
   campus_name: string | null;
   shop_uid: string | null;
@@ -44,6 +46,7 @@ const POST_SELECT = `
   SELECT cp.post_uid, cp.kind, cp.body, cp.image_urls, cp.is_pinned, cp.comment_count, cp.reaction_count, cp.created_at,
          cp.author_uid, u.username AS author_name, u.profile_photo_url AS author_photo,
          (cm.verify_status = 'verified' AND cm.university_uid IS NOT DISTINCT FROM COALESCE(cp.university_uid, cm.university_uid)) AS author_verified,
+         (cm.role = 'moderator' AND cm.university_uid = cp.university_uid) AS author_moderator,
          cp.university_uid, COALESCE(pu.short_name, pu.university_name) AS campus_name,
          cp.shop_uid, s.shop_name, s.profile_photo_url AS shop_photo,
          CASE WHEN p.product_uid IS NOT NULL AND p.status = 'active' THEN json_build_object(
@@ -63,6 +66,7 @@ const POST_SELECT = `
 const toPost = (row: Record<string, unknown>): BoardPost => ({
   ...(row as unknown as BoardPost),
   author_verified: Boolean(row.author_verified),
+  author_moderator: Boolean(row.author_moderator),
   image_urls: Array.isArray(row.image_urls) ? (row.image_urls as string[]) : [],
   created_at: new Date(row.created_at as string).toISOString(),
 });
@@ -112,14 +116,17 @@ export interface BoardComment {
   author_name: string;
   author_photo: string | null;
   author_verified: boolean;
+  author_moderator: boolean;
 }
 
 export async function loadComments(postUid: string): Promise<BoardComment[]> {
   const res = await pool.query(
     `SELECT c.comment_uid, c.parent_uid, c.body, c.created_at, c.author_uid,
             u.username AS author_name, u.profile_photo_url AS author_photo,
-            COALESCE(cm.verify_status = 'verified', FALSE) AS author_verified
+            COALESCE(cm.verify_status = 'verified', FALSE) AS author_verified,
+            COALESCE(cm.role = 'moderator' AND cm.university_uid = p.university_uid, FALSE) AS author_moderator
      FROM community_comment c
+     JOIN community_post p ON p.post_uid = c.post_uid
      JOIN users u ON u.uid = c.author_uid
      LEFT JOIN campus_member cm ON cm.user_uid = c.author_uid
      WHERE c.post_uid = $1 AND c.status = 'visible'

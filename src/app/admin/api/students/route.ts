@@ -15,11 +15,34 @@ export async function POST(request: Request) {
   const userUid = typeof body?.userUid === "string" ? body.userUid : "";
   const action = body?.action;
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 200) : "";
-  if (!userUid || (action !== "approve" && action !== "reject")) {
+  if (!userUid || !["approve", "reject", "make_moderator", "remove_moderator"].includes(action)) {
     return NextResponse.json({ message: "Invalid action." }, { status: 400 });
   }
 
   try {
+    // Campus moderators: only verified students can look after a campus board
+    if (action === "make_moderator" || action === "remove_moderator") {
+      const making = action === "make_moderator";
+      const changed = await prisma.campusMember.updateMany({
+        where: { user_uid: userUid, ...(making ? { verify_status: "verified" } : {}) },
+        data: { role: making ? "moderator" : "member" },
+      });
+      if (!changed.count) {
+        return NextResponse.json({ message: "Only verified students can be moderators." }, { status: 400 });
+      }
+      if (making) {
+        const member = await prisma.campusMember.findUnique({ where: { user_uid: userUid }, select: { university_uid: true } });
+        await sendNotification({
+          userUid,
+          type: "campus",
+          title: "You're now a campus moderator",
+          body: "You can pin, hide and remove posts on your campus board. Thank you for helping.",
+          link: member ? `/university/${member.university_uid}?tab=board` : null,
+        });
+      }
+      return NextResponse.json({ success: true });
+    }
+
     const updated = await prisma.campusMember.updateMany({
       where: { user_uid: userUid, verify_status: "pending" },
       data: action === "approve"

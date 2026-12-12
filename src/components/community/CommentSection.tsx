@@ -10,6 +10,7 @@ import { useToastStore } from "@/zustand/toastStore";
 import { useT } from "@/i18n/client";
 import type { BoardComment } from "@/lib/community";
 import { timeAgo } from "./kinds";
+import PostMenu from "./PostMenu";
 
 const COMMENT_MAX = 1000;
 
@@ -17,10 +18,12 @@ interface CommentSectionProps {
   postUid: string;
   initialComments: BoardComment[];
   viewerUid: string | null;
+  /** This viewer moderates the post's campus board */
+  canModerate?: boolean;
 }
 
 // Comments under a post, with one level of replies. New ones arrive live.
-export default function CommentSection({ postUid, initialComments, viewerUid }: CommentSectionProps) {
+export default function CommentSection({ postUid, initialComments, viewerUid, canModerate = false }: CommentSectionProps) {
   const t = useT();
   const [comments, setComments] = useState(initialComments);
   const [replyTo, setReplyTo] = useState<BoardComment | null>(null);
@@ -63,12 +66,12 @@ export default function CommentSection({ postUid, initialComments, viewerUid }: 
         <ul className="flex flex-col gap-4">
           {top.map((comment) => (
             <li key={comment.comment_uid} className="flex flex-col gap-3">
-              <CommentRow comment={comment} viewerUid={viewerUid} onReply={() => setReplyTo(comment)} onDeleted={removeLocal} />
+              <CommentRow postUid={postUid} comment={comment} viewerUid={viewerUid} canModerate={canModerate} onReply={() => setReplyTo(comment)} onDeleted={removeLocal} />
               {(repliesOf(comment.comment_uid).length > 0 || replyTo?.comment_uid === comment.comment_uid) && (
                 <ul className="ml-9 flex flex-col gap-3 border-l border-line pl-3">
                   {repliesOf(comment.comment_uid).map((reply) => (
                     <li key={reply.comment_uid}>
-                      <CommentRow comment={reply} viewerUid={viewerUid} onReply={() => setReplyTo(comment)} onDeleted={removeLocal} />
+                      <CommentRow postUid={postUid} comment={reply} viewerUid={viewerUid} canModerate={canModerate} onReply={() => setReplyTo(comment)} onDeleted={removeLocal} />
                     </li>
                   ))}
                   {replyTo?.comment_uid === comment.comment_uid && viewerUid && (
@@ -93,13 +96,17 @@ export default function CommentSection({ postUid, initialComments, viewerUid }: 
 }
 
 function CommentRow({
+  postUid,
   comment,
   viewerUid,
+  canModerate,
   onReply,
   onDeleted,
 }: {
+  postUid: string;
   comment: BoardComment;
   viewerUid: string | null;
+  canModerate: boolean;
   onReply: () => void;
   onDeleted: (uid: string) => void;
 }) {
@@ -128,7 +135,17 @@ function CommentRow({
         <p className="flex flex-wrap items-center gap-1.5 text-sm">
           <span className="font-semibold">{comment.author_name}</span>
           {comment.author_verified && <VerifiedBadge label={t.campus.verified} compact />}
+          {comment.author_moderator && <span className="rounded bg-green-50 px-1.5 py-0.5 text-2xs font-semibold text-green-800">{t.community.moderator}</span>}
           <span className="text-xs text-muted">{timeAgo(comment.created_at, t)}</span>
+          <span className="ml-auto">
+            <PostMenu
+              postUid={postUid}
+              commentUid={comment.comment_uid}
+              canReport={Boolean(viewerUid) && viewerUid !== comment.author_uid}
+              canModerate={canModerate}
+              onChanged={() => onDeleted(comment.comment_uid)}
+            />
+          </span>
         </p>
         <p className="text-sm whitespace-pre-line wrap-break-word">{comment.body}</p>
         <div className="mt-0.5 flex gap-3 text-xs">

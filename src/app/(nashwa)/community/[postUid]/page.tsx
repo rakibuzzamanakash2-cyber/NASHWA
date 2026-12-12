@@ -7,6 +7,7 @@ import PageShell from "@/components/PageShell";
 import PostCard from "@/components/community/PostCard";
 import CommentSection from "@/components/community/CommentSection";
 import { loadComments, loadPost } from "@/lib/community";
+import { moderatorOf } from "@/lib/communityModeration";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { postUid } = await params;
   const { user } = await authMe();
-  const [post, comments, t] = await Promise.all([
+  const [post, comments, t, modCampus] = await Promise.all([
     loadPost(postUid, user?.uid ?? null).catch(() => null),
     loadComments(postUid).catch(() => []),
     getT(),
+    moderatorOf(user?.uid),
   ]);
   if (!post) notFound();
 
@@ -44,8 +46,13 @@ export default async function PostPage({ params }: Props) {
       }
     >
       <div className="-mt-3 flex flex-col gap-3">
-        <PostCard post={post} viewerUid={user?.uid ?? null} showCampus full />
-        <CommentSection postUid={post.post_uid} initialComments={comments} viewerUid={user?.uid ?? null} />
+        <PostCard post={post} viewerUid={user?.uid ?? null} showCampus full moderatorOf={modCampus} />
+        <CommentSection
+          postUid={post.post_uid}
+          initialComments={comments}
+          viewerUid={user?.uid ?? null}
+          canModerate={Boolean(modCampus && post.university_uid === modCampus)}
+        />
       </div>
     </PageShell>
   );

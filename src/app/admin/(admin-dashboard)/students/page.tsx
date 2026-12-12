@@ -14,7 +14,8 @@ export default async function AdminStudentsPage() {
   let requests: StudentRequest[] = [];
   try {
     const rows = await prisma.campusMember.findMany({
-      where: { verify_status: { in: ["pending", "verified", "rejected"] }, id_card_url: { not: null } },
+      // verified sellers got the badge without a card, so they're listed too
+      where: { verify_status: { in: ["pending", "verified", "rejected"] } },
       orderBy: [{ joined_at: "desc" }],
       take: 300,
       select: {
@@ -22,6 +23,8 @@ export default async function AdminStudentsPage() {
         student_id: true,
         verify_status: true,
         reject_note: true,
+        role: true,
+        id_card_url: true,
         joined_at: true,
         verified_at: true,
         user: { select: { username: true, email: true } },
@@ -36,6 +39,8 @@ export default async function AdminStudentsPage() {
       student_id: row.student_id,
       verify_status: row.verify_status,
       reject_note: row.reject_note,
+      role: row.role,
+      has_card: Boolean(row.id_card_url),
       sent_at: (row.joined_at ?? new Date()).toISOString(),
     }));
   } catch (error) {
