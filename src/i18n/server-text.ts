@@ -264,6 +264,9 @@ const TEXTS: [en: string, bn: string][] = [
   ["Username must be 3+ characters", "ইউজারনেম কমপক্ষে 3 অক্ষরের হতে হবে"],
   ["Password must be 6+ characters", "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে"],
 
+  // campus
+  ["Institution not found", "প্রতিষ্ঠানটি পাওয়া যায়নি"],
+
   // email codes
   ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],
 

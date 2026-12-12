@@ -9,7 +9,7 @@ import { useT } from "@/i18n/client";
 import { categoryName } from "@/i18n/category";
 
 export interface FilterState {
-  tab: "explore" | "preorder" | "following";
+  tab: "campus" | "explore" | "preorder" | "following";
   minPrice: number;
   maxPrice: number;
   category: string[];
@@ -19,6 +19,8 @@ export interface FilterState {
 interface FilterBarProps {
   onFilterChange: (filters: FilterState) => void;
   communities: { university_uid: string; university_name: string; logo_url?: string | null }[];
+  /** Short name of the visitor's campus; adds a first tab that starts selected */
+  campusLabel?: string | null;
 }
 
 function SearchableDropdown({
@@ -133,10 +135,10 @@ function SearchableDropdown({
   );
 }
 
-export default function FilterBar({ onFilterChange, communities }: FilterBarProps) {
+export default function FilterBar({ onFilterChange, communities, campusLabel }: FilterBarProps) {
   const t = useT();
   const [filters, setFilters] = useState<FilterState>({
-    tab: "explore",
+    tab: campusLabel ? "campus" : "explore",
     minPrice: 0,
     maxPrice: 10000,
     category: [],
@@ -157,6 +159,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
     filters.maxPrice < 10000;
 
   const tabs: Array<{ id: FilterState["tab"]; label: string }> = [
+    ...(campusLabel ? [{ id: "campus" as const, label: campusLabel }] : []),
     { id: "explore", label: t.filter.explore },
     { id: "preorder", label: t.filter.preorders },
     { id: "following", label: t.filter.following },
@@ -171,14 +174,16 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
   return (
     <div className="card flex flex-col overflow-visible">
       {/* Tab Row */}
-      <div className="px-2 py-1.5 flex justify-between items-center text-sm leading-none">
-        <div className="flex gap-1 leading-none">
+      <div className="px-2 py-1.5 flex justify-between items-center gap-2 text-sm leading-none">
+        {/* On narrow phones the tabs scroll sideways so Filter stays visible */}
+        <div className="flex gap-0.5 md:gap-1 leading-none min-w-0 overflow-x-auto custom-scrollbar">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => update({ tab: tab.id })}
               aria-pressed={filters.tab === tab.id}
-              className={`px-3 py-2 cursor-pointer transition-colors font-semibold ${
+              title={tab.label}
+              className={`shrink-0 px-2.5 md:px-3 py-2 cursor-pointer transition-colors font-semibold whitespace-nowrap max-w-28 truncate ${
                 filters.tab === tab.id ? "bg-brand/10 text-brand" : "text-muted hover:text-brand"
               }`}
             >
@@ -187,7 +192,7 @@ export default function FilterBar({ onFilterChange, communities }: FilterBarProp
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           {hasActive && (
             <button
               onClick={() => update({ minPrice: 0, maxPrice: 10000, category: [], communityId: [] })}

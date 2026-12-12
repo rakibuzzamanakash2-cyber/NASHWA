@@ -5,23 +5,24 @@ import { usePathname } from "next/navigation";
 import { Building, Calendar, Grid, Home, Store } from "@mynaui/icons-react";
 import { useT } from "@/i18n/client";
 
-const TABS = [
-  { href: "/", label: "home", Icon: Home },
-  { href: "/shops", label: "shops", Icon: Store },
-  { href: "/category", label: "category", Icon: Grid },
-  { href: "/feasts-events", label: "events", Icon: Calendar },
-  { href: "/university", label: "university", Icon: Building },
-];
-
 // Page links for phones. Wider screens show them in the top bar instead.
-export default function BottomNav() {
+// "Campus" opens the visitor's own campus once they've picked one.
+export default function BottomNav({ campusUid }: { campusUid: string | null }) {
   const pathname = usePathname();
   const t = useT();
 
+  const TABS = [
+    { href: "/", match: "/", label: t.nav.home, Icon: Home },
+    { href: "/shops", match: "/shops", label: t.nav.shops, Icon: Store },
+    { href: campusUid ? `/university/${campusUid}` : "/university", match: "/university", label: t.nav.myCampus, Icon: Building },
+    { href: "/feasts-events", match: "/feasts-events", label: t.nav.events, Icon: Calendar },
+    { href: "/category", match: "/category", label: t.nav.category, Icon: Grid },
+  ];
+
   return (
     <nav className="md:hidden shrink-0 flex bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
-      {TABS.map(({ href, label, Icon }) => {
-        const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
+      {TABS.map(({ href, match, label, Icon }) => {
+        const isActive = match === "/" ? pathname === "/" : pathname.startsWith(match);
         return (
           <Link
             key={href}
@@ -32,7 +33,7 @@ export default function BottomNav() {
             }`}
           >
             <Icon size={20} stroke={1.5} />
-            {t.nav[label as "home"]}
+            {label}
           </Link>
         );
       })}
