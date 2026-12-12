@@ -1,8 +1,14 @@
 import { siteUrl } from "@/lib/siteUrl";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { features } from "@/lib/features";
 
 export async function GET(request: Request) {
+  // Without the Google keys, Google shows an error page. Go back to sign-in instead.
+  if (!features.google()) {
+    return NextResponse.redirect(siteUrl("/email?error=google_off"));
+  }
+
   const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
 
   const stateSecret = crypto.randomBytes(32).toString("hex");

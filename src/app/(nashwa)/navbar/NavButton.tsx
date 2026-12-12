@@ -266,9 +266,15 @@ export default function NavButton({ serverUser }: { serverUser: User | null }) {
           )}
         </div>
       ) : (
-        <Link href="/email" className="px-3.5 py-2 rounded-lg bg-brand text-white text-sm font-semibold leading-none whitespace-nowrap hover:bg-brand-dark transition-colors">
-          {t.nav.signIn}
-        </Link>
+        <div className="flex items-center gap-2">
+          {/* Same page as sign in: new emails are taken to "Create account" */}
+          <Link href="/email" className="hidden min-[1360px]:block px-3.5 py-2 rounded-lg border border-brand text-brand text-sm font-semibold leading-none whitespace-nowrap hover:bg-brand/5 transition-colors">
+            {t.nav.signUp}
+          </Link>
+          <Link href="/email" className="px-3.5 py-2 rounded-lg bg-brand text-white text-sm font-semibold leading-none whitespace-nowrap hover:bg-brand-dark transition-colors">
+            {t.nav.signIn}
+          </Link>
+        </div>
       )}
     </div>
   );

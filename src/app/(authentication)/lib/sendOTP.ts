@@ -2,6 +2,11 @@ import pool from "@/database/pool";
 import bcrypt from "bcryptjs";
 import crypto from 'crypto';
 import { mail_verifyAccountOTP, mail_passwordResetOTP, mail_changeEmailOTP } from "./mail";
+import { features } from "@/lib/features";
+
+// Thrown when the email with the code could not go out (email keys missing
+// or Gmail refused). Routes answer it with CODE_NOT_SENT instead of a 500.
+export class CodeNotSentError extends Error {}
 
 export async function sendOTP(
   email: string,
@@ -9,6 +14,11 @@ export async function sendOTP(
   purpose: "verify-account" | "password-reset" | "change-email",
   otp_exp: number,
 ) {
+  if (!features.email()) {
+    console.error("Can't send an email code: EMAIL_USER and EMAIL_PASS are not set.");
+    throw new CodeNotSentError("Email is not set up");
+  }
+
   const otp = crypto.randomInt(100000, 1000000).toString();
   const hashedOTP = await bcrypt.hash(otp, 12);
   const otpExpiry = new Date(Date.now() + otp_exp * 60 * 1000);
@@ -45,7 +55,7 @@ export async function sendOTP(
   } catch (error) {
     await client.query("ROLLBACK");
     console.error(error);
-    throw new Error("Failed to process OTP");
+    throw new CodeNotSentError("Failed to process OTP");
   } finally {
     client.release();
   }

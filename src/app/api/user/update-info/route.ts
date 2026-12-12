@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import pool from "@/database/pool";
 import { authMe } from "@/app/(authentication)/lib/authMe";
 import { emailCheck as emailFormat } from "@/app/(authentication)/lib/inputValidation";
-import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { sendOTP, CodeNotSentError } from "@/app/(authentication)/lib/sendOTP";
+import { CODE_NOT_SENT } from "@/lib/features";
 import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { tooLong } from "@/lib/inputRules";
 
@@ -83,6 +84,9 @@ export async function POST(request: Request) {
       user: { username: username.trim(), email: user.email, phone: trimmedPhone },
     });
   } catch (error) {
+    if (error instanceof CodeNotSentError) {
+      return NextResponse.json({ message: CODE_NOT_SENT }, { status: 503 });
+    }
     console.error("Update info error:", error);
     return NextResponse.json({ message: "Internal server error." }, { status: 500 });
   }

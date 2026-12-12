@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { issueJWT, setTokenCookie } from "@/app/(authentication)/lib/jwtUtils";
-import { sendOTP } from "@/app/(authentication)/lib/sendOTP";
+import { sendOTP, CodeNotSentError } from "@/app/(authentication)/lib/sendOTP";
+import { CODE_NOT_SENT } from "@/lib/features";
 import { canSendCode, TOO_MANY_CODES } from "@/lib/rateLimit";
 import { getAuthIntent } from "@/app/(authentication)/lib/authIntent";
 
@@ -49,6 +50,9 @@ export async function POST(request: Request) {
 
     return response;
   } catch (error) {
+    if (error instanceof CodeNotSentError) {
+      return NextResponse.json({ message: CODE_NOT_SENT }, { status: 503 });
+    }
     console.error("Forgot Password Route Error:", error);
     return NextResponse.json(
       { message: "Failed to process request. Please try again later." },
