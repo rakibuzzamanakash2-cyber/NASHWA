@@ -4,6 +4,7 @@ import { authMe } from "@/app/(authentication)/lib/authMe";
 import { COMMENT_MAX, COMMENTS_PER_DAY, loadComments } from "@/lib/community";
 import { sendNotification } from "@/lib/notify";
 import { publish, postChannel } from "@/lib/realtime";
+import { NEW_ACCOUNT_COMMENTS_PER_DAY, isNewAccount } from "@/lib/communityModeration";
 
 type Params = { params: Promise<{ postUid: string }> };
 
@@ -39,10 +40,13 @@ export async function POST(req: NextRequest, { params }: Params) {
     });
     if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
 
-    const today = await prisma.communityComment.count({
-      where: { author_uid: user.uid, created_at: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-    });
-    if (today >= COMMENTS_PER_DAY) {
+    const [today, fresh] = await Promise.all([
+      prisma.communityComment.count({
+        where: { author_uid: user.uid, created_at: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+      }),
+      isNewAccount(user.uid),
+    ]);
+    if (today >= (fresh ? NEW_ACCOUNT_COMMENTS_PER_DAY : COMMENTS_PER_DAY)) {
       return NextResponse.json({ error: "You've commented a lot today. Please try again tomorrow." }, { status: 429 });
     }
 

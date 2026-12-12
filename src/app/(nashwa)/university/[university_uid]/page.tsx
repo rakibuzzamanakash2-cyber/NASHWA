@@ -15,6 +15,7 @@ import ProductTile, { PRODUCT_GRID } from "@/components/ProductTile";
 import { EmptyState } from "@/components/PageShell";
 import CommunityBoard from "@/components/community/CommunityBoard";
 import { loadBoard, postingShop } from "@/lib/community";
+import { moderationQueue, moderatorOf } from "@/lib/communityModeration";
 
 export const dynamic = "force-dynamic";
 
@@ -203,10 +204,13 @@ export default async function UniversityShopsPage({ params, searchParams }: Univ
 
   let section: React.ReactNode = undefined;
   if (tab === "board") {
-    const [page, shop] = await Promise.all([
+    const [page, shop, modCampus] = await Promise.all([
       loadBoard({ board: university_uid, viewerUid: currentUid }).catch(() => ({ posts: [], hasMore: false })),
       user ? postingShop(user.uid, activeShopUid) : null,
+      moderatorOf(currentUid),
     ]);
+    const moderates = modCampus === university_uid;
+    const waiting = moderates ? (await moderationQueue(university_uid).catch(() => [])).length : 0;
     const posting = !user
       ? ({ allowed: false, reason: "signIn" } as const)
       : membership?.university_uid !== university_uid
@@ -220,6 +224,7 @@ export default async function UniversityShopsPage({ params, searchParams }: Univ
           initialHasMore={page.hasMore}
           viewerUid={currentUid}
           posting={posting}
+          moderation={moderates ? { campus: university_uid, waiting } : null}
           joinAction={<CampusMembership universityUid={university_uid} signedIn membership={membership} />}
         />
       </div>

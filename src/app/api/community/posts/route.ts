@@ -6,6 +6,7 @@ import {
   BODY_MAX, POSTS_PER_DAY, SHOP_UPDATES_PER_WEEK,
   cleanImageUrls, isPostKind, loadBoard, postingBlockedReason, postingShop,
 } from "@/lib/community";
+import { NEW_ACCOUNT_POSTS_PER_DAY, isNewAccount } from "@/lib/communityModeration";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -62,8 +63,11 @@ export async function POST(req: NextRequest) {
     if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
     const since = new Date(Date.now() - DAY);
-    const today = await prisma.communityPost.count({ where: { author_uid: user.uid, created_at: { gte: since } } });
-    if (today >= POSTS_PER_DAY) {
+    const [today, fresh] = await Promise.all([
+      prisma.communityPost.count({ where: { author_uid: user.uid, created_at: { gte: since } } }),
+      isNewAccount(user.uid),
+    ]);
+    if (today >= (fresh ? NEW_ACCOUNT_POSTS_PER_DAY : POSTS_PER_DAY)) {
       return NextResponse.json({ error: "You've posted a lot today. Please try again tomorrow." }, { status: 429 });
     }
 

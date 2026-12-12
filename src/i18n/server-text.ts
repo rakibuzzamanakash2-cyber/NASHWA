@@ -291,6 +291,20 @@ const TEXTS: [en: string, bn: string][] = [
   ["{name} replied to you", "{name} আপনার মন্তব্যের উত্তর দিয়েছেন"],
   ["{name} commented on your post", "{name} আপনার পোস্টে মন্তব্য করেছেন"],
 
+  // community moderation
+  ["Tell us what's wrong", "সমস্যাটা কী জানান"],
+  ["You can't report your own post", "নিজের পোস্ট রিপোর্ট করা যায় না"],
+  ["You already reported this", "আপনি আগেই রিপোর্ট করেছেন"],
+  ["Only this campus's moderators can do that", "শুধু এই ক্যাম্পাসের মডারেটররা এটি করতে পারেন"],
+  ["Only verified students can be moderators.", "শুধু ভেরিফায়েড স্টুডেন্টরা মডারেটর হতে পারেন।"],
+  ["You're now a campus moderator", "আপনি এখন ক্যাম্পাস মডারেটর"],
+  ["You can pin, hide and remove posts on your campus board. Thank you for helping.", "আপনি ক্যাম্পাস বোর্ডে পোস্ট পিন, লুকানো ও সরাতে পারবেন। সাহায্যের জন্য ধন্যবাদ।"],
+  ["A post was hidden after reports", "রিপোর্টের পর একটি পোস্ট লুকানো হয়েছে"],
+  ["Please check it and keep it or remove it.", "দেখে রাখুন বা সরিয়ে দিন।"],
+  ["Your comment was removed", "আপনার মন্তব্য সরানো হয়েছে"],
+  ["Your post was removed", "আপনার পোস্ট সরানো হয়েছে"],
+  ["It didn't follow the community rules.", "এটি কমিউনিটির নিয়ম মানেনি।"],
+
   // email codes
   ["We couldn't send the email code right now. Please try again later.", "এখন ইমেইলে কোড পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"],
 

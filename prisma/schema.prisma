@@ -63,6 +63,7 @@ model User {
   community_posts     CommunityPost[]
   community_comments  CommunityComment[]
   community_reactions CommunityReaction[]
+  community_reports   CommunityReport[]
 
   @@map("users")
 }
@@ -565,6 +566,8 @@ model CampusMember {
   // none, pending, verified or rejected
   verify_status  String    @default("none") @db.VarChar(20)
   reject_note    String?   @db.VarChar(200)
+  // member, or moderator of this campus's board
+  role           String    @default("member") @db.VarChar(20)
   joined_at      DateTime? @default(now()) @db.Timestamptz(6)
   verified_at    DateTime? @db.Timestamptz(6)
 
@@ -592,6 +595,7 @@ model CommunityPost {
   // visible, hidden (waiting for a moderator) or removed
   status         String    @default("visible") @db.VarChar(20)
   is_pinned      Boolean   @default(false)
+  removed_reason String?   @db.VarChar(200)
   comment_count  Int       @default(0)
   reaction_count Int       @default(0)
   created_at     DateTime? @default(now()) @db.Timestamptz(6)
@@ -602,6 +606,7 @@ model CommunityPost {
   product    Product?           @relation(fields: [product_uid], references: [product_uid], onDelete: SetNull, onUpdate: NoAction)
   comments   CommunityComment[]
   reactions  CommunityReaction[]
+  reports    CommunityReport[]
 
   @@index([university_uid, created_at(sort: Desc)], map: "community_post_board", where: raw("((status)::text = 'visible'::text)"))
   @@index([author_uid, created_at(sort: Desc)], map: "community_post_by_author")
@@ -616,13 +621,15 @@ model CommunityComment {
   author_uid  String    @db.VarChar(50)
   parent_uid  String?   @db.VarChar(50)
   body        String
-  status      String    @default("visible") @db.VarChar(20)
-  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  status         String    @default("visible") @db.VarChar(20)
+  removed_reason String?   @db.VarChar(200)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
 
   post    CommunityPost      @relation(fields: [post_uid], references: [post_uid], onDelete: Cascade, onUpdate: NoAction)
   author  User               @relation(fields: [author_uid], references: [uid], onDelete: Cascade, onUpdate: NoAction)
   parent  CommunityComment?  @relation("comment_replies", fields: [parent_uid], references: [comment_uid], onDelete: Cascade, onUpdate: NoAction)
   replies CommunityComment[] @relation("comment_replies")
+  reports CommunityReport[]
 
   @@index([post_uid, created_at], map: "community_comment_by_post")
   @@map("community_comment")
@@ -639,4 +646,25 @@ model CommunityReaction {
 
   @@id([post_uid, user_uid])
   @@map("community_reaction")
+}
+
+// A report on a post, or on one of its comments (comment_uid set)
+model CommunityReport {
+  report_uid   String    @id @db.VarChar(50)
+  reporter_uid String?   @db.VarChar(50)
+  post_uid     String    @db.VarChar(50)
+  comment_uid  String?   @db.VarChar(50)
+  reason       String    @db.VarChar(300)
+  // pending until a moderator decides
+  status       String    @default("pending") @db.VarChar(20)
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+
+  reporter User?             @relation(fields: [reporter_uid], references: [uid], onDelete: SetNull, onUpdate: NoAction)
+  post     CommunityPost     @relation(fields: [post_uid], references: [post_uid], onDelete: Cascade, onUpdate: NoAction)
+  comment  CommunityComment? @relation(fields: [comment_uid], references: [comment_uid], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([reporter_uid, post_uid], map: "community_report_once_per_post", where: raw("(comment_uid IS NULL)"))
+  @@unique([reporter_uid, comment_uid], map: "community_report_once_per_comment", where: raw("(comment_uid IS NOT NULL)"))
+  @@index([post_uid], map: "community_report_open", where: raw("((status)::text = 'pending'::text)"))
+  @@map("community_report")
 }

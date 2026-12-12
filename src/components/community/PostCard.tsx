@@ -12,6 +12,7 @@ import { useToastStore } from "@/zustand/toastStore";
 import { useT } from "@/i18n/client";
 import type { BoardPost } from "@/lib/community";
 import { KIND_STYLE, kindLabel, timeAgo } from "./kinds";
+import PostMenu from "./PostMenu";
 
 interface PostCardProps {
   post: BoardPost;
@@ -21,11 +22,13 @@ interface PostCardProps {
   /** On the post's own page the text is never cut and the comment button doesn't link */
   full?: boolean;
   onDeleted?: (postUid: string) => void;
+  /** The campus whose board this viewer moderates */
+  moderatorOf?: string | null;
 }
 
 const LONG = 400;
 
-export default function PostCard({ post, viewerUid, showCampus = false, full = false, onDeleted }: PostCardProps) {
+export default function PostCard({ post, viewerUid, showCampus = false, full = false, onDeleted, moderatorOf = null }: PostCardProps) {
   const t = useT();
   const router = useRouter();
   const addToast = useToastStore((s) => s.addToast);
@@ -34,6 +37,9 @@ export default function PostCard({ post, viewerUid, showCampus = false, full = f
   const [expanded, setExpanded] = useState(full);
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pinned, setPinned] = useState(post.is_pinned);
+  const [gone, setGone] = useState(false);
+  const canModerate = Boolean(moderatorOf && post.university_uid === moderatorOf);
 
   const asShop = post.kind === "shop_update" && post.shop_uid;
   const name = asShop ? post.shop_name ?? post.author_name : post.author_name;
@@ -80,6 +86,8 @@ export default function PostCard({ post, viewerUid, showCampus = false, full = f
     }
   };
 
+  if (gone) return null;
+
   return (
     <article className="card flex flex-col gap-3 p-3.5 md:p-4">
       <header className="flex items-start gap-2.5">
@@ -104,6 +112,9 @@ export default function PostCard({ post, viewerUid, showCampus = false, full = f
               </span>
             )}
             {!asShop && post.author_verified && <VerifiedBadge label={t.campus.verified} compact />}
+            {!asShop && post.author_moderator && (
+              <span className="rounded bg-green-50 px-1.5 py-0.5 text-2xs font-semibold text-green-800">{t.community.moderator}</span>
+            )}
           </p>
           <p className="mt-0.5 text-xs text-muted">
             {timeAgo(post.created_at, t)}
@@ -116,8 +127,20 @@ export default function PostCard({ post, viewerUid, showCampus = false, full = f
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {post.is_pinned && <Pin size={16} className="text-brand" aria-label={t.community.pinned} />}
+          {pinned && <Pin size={16} className="text-brand" aria-label={t.community.pinned} />}
           <span className={`rounded-full px-2 py-0.5 text-2xs font-semibold ${KIND_STYLE[post.kind]}`}>{kindLabel(t, post.kind)}</span>
+          <PostMenu
+            postUid={post.post_uid}
+            canReport={Boolean(viewerUid) && viewerUid !== post.author_uid}
+            canModerate={canModerate}
+            pinned={pinned}
+            onChanged={(result) => {
+              if (result === "gone") {
+                setGone(true);
+                onDeleted?.(post.post_uid);
+              } else setPinned(result === "pinned");
+            }}
+          />
         </div>
       </header>
 

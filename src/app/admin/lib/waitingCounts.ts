@@ -7,6 +7,7 @@ export interface WaitingCounts {
   reports: number;
   payments: number;
   students: number;
+  community: number;
 }
 
 // How many things need an answer from an admin
@@ -21,7 +22,12 @@ export async function getWaitingCounts(): Promise<WaitingCounts> {
            (SELECT COUNT(DISTINCT r.product_uid) FROM report r JOIN product p ON p.product_uid = r.product_uid
              WHERE r.status = 'pending' AND p.status <> 'removed')::int AS reports,
            (SELECT COUNT(*) FROM platform_payment WHERE status = 'pending')::int AS payments,
-           (SELECT COUNT(*) FROM campus_member WHERE verify_status = 'pending')::int AS students
+           (SELECT COUNT(*) FROM campus_member WHERE verify_status = 'pending')::int AS students,
+           -- community posts and comments that are hidden or have open reports
+           ((SELECT COUNT(*) FROM community_post cp WHERE cp.status = 'hidden'
+               OR (cp.status = 'visible' AND EXISTS (SELECT 1 FROM community_report r WHERE r.post_uid = cp.post_uid AND r.comment_uid IS NULL AND r.status = 'pending')))
+             + (SELECT COUNT(*) FROM community_comment cc WHERE cc.status = 'hidden'
+               OR (cc.status = 'visible' AND EXISTS (SELECT 1 FROM community_report r WHERE r.comment_uid = cc.comment_uid AND r.status = 'pending'))))::int AS community
   `);
   return res.rows[0];
 }

@@ -22,9 +22,11 @@ interface CommunityBoardProps {
   posting: { allowed: true; asShop: boolean } | { allowed: false; reason: "signIn" | "join" };
   /** Join button for a campus board, drawn by the campus page */
   joinAction?: React.ReactNode;
+  /** The campus whose board this viewer moderates, and how much waits for them */
+  moderation?: { campus: string; waiting: number } | null;
 }
 
-export default function CommunityBoard({ board, initialPosts, initialHasMore, viewerUid, posting, joinAction }: CommunityBoardProps) {
+export default function CommunityBoard({ board, initialPosts, initialHasMore, viewerUid, posting, joinAction, moderation = null }: CommunityBoardProps) {
   const t = useT();
   const [posts, setPosts] = useState(initialPosts);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -69,6 +71,13 @@ export default function CommunityBoard({ board, initialPosts, initialHasMore, vi
         </div>
       )}
 
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs">
+        {moderation && (
+          <Link href="/community/moderate" className="font-semibold text-brand hover:underline">{t.community.moderation(moderation.waiting)}</Link>
+        )}
+        <Link href="/community/rules" className="text-muted hover:text-brand hover:underline">{t.community.rules}</Link>
+      </div>
+
       <div className="flex gap-1.5 overflow-x-auto custom-scrollbar" role="tablist" aria-label={t.community.filterLabel}>
         {FILTERS.map((k) => (
           <button
@@ -96,6 +105,7 @@ export default function CommunityBoard({ board, initialPosts, initialHasMore, vi
               post={post}
               viewerUid={viewerUid}
               showCampus={board === null}
+              moderatorOf={moderation?.campus ?? null}
               onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.post_uid !== id))}
             />
           ))}
