@@ -26,3 +26,27 @@ export function register() {
     console.warn("ABLY_API_KEY is not set: live chat and notifications fall back to checking every few seconds.");
   }
 }
+
+// Every server error a request runs into is saved for the admin panel's
+// Errors page, and a new one emails the admins. Next's own "not found" and
+// redirect signals aren't errors, so they're skipped.
+export async function onRequestError(
+  error: unknown,
+  request: { path: string; method: string },
+  context: { routePath: string; routeType: string },
+) {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const digest = typeof error === "object" && error !== null && "digest" in error ? String(error.digest) : undefined;
+  if (digest?.startsWith("NEXT_")) return;
+
+  const { recordError } = await import("@/lib/errorLog");
+  await recordError({
+    source: "server",
+    message: error instanceof Error ? error.message : String(error),
+    stack: error instanceof Error ? error.stack : null,
+    // the route's file path ("/product/[productId]") groups the same error on every product
+    route: context.routePath || request.path,
+    method: request.method,
+    digest,
+  });
+}
