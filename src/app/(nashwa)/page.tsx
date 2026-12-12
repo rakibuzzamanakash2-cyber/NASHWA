@@ -8,6 +8,9 @@ import TopShopsPanel from "./home/TopShopsPanel";
 import type { Metadata } from "next";
 import { getLang, getT } from "@/i18n/server";
 import { languageLinks } from "@/lib/shareMeta";
+import { getCampus, campusLabel } from "@/lib/campus";
+import CampusChip from "@/components/campus/CampusChip";
+import InstallPrompt from "./home/InstallPrompt";
 
 export const dynamic = "force-dynamic";
 // The tab title and search text, in the visitor's language
@@ -17,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Homepage() {
-  const { user } = await authMe();
+  const [{ user }, campus] = await Promise.all([authMe(), getCampus()]);
 
   let shops: ComponentProps<typeof TopShopsPanel>["shops"] = [];
   let events: ComponentProps<typeof FeastEventsPanel>["events"] = [];
@@ -77,9 +80,11 @@ export default async function Homepage() {
         LEFT JOIN event_product ep ON ep.product_uid = p.product_uid
         WHERE s.status = 'approved' AND s.is_blocked = FALSE
           AND p.status = 'active'
+          -- with a campus picked, the feed opens on that campus's products
+          AND ($1::text IS NULL OR sju.university_uid = $1)
         ORDER BY p.created_at DESC
         LIMIT 20
-      `),
+      `, [campus?.university_uid ?? null]),
     ]);
     shops = shopsRes.rows;
     events = eventsRes.rows;
@@ -111,6 +116,8 @@ export default async function Homepage() {
       )}
       <div className="flex-1 min-w-0 flex flex-col gap-4">
         <HomeFeedClient
+          // a new campus starts the feed over on its tab
+          key={campus?.university_uid ?? "all"}
           initialProducts={initialProducts}
           communities={communities}
           currentUserId={user?.uid || null}
@@ -118,7 +125,14 @@ export default async function Homepage() {
           initialFollowedShops={userFollowedShops}
           initialSavedProducts={userSavedProducts}
           initialReactedProducts={userReactedProducts}
-          intro={user ? undefined : <WelcomeStrip />}
+          intro={
+            <div className="flex flex-col gap-2.5">
+              {!user && <WelcomeStrip />}
+              <InstallPrompt />
+              <CampusChip campus={campus} />
+            </div>
+          }
+          campus={campus ? { university_uid: campus.university_uid, label: campusLabel(campus), name: campus.university_name } : null}
         />
       </div>
 

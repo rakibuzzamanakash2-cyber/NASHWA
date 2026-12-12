@@ -5,6 +5,7 @@ import FilterBar, { FilterState } from "./FilterBar";
 import { EmptyState } from "@/components/PageShell";
 import ProductCard from "./ProductCard";
 import SiteFooter from "@/components/SiteFooter";
+import Link from "next/link";
 import { useT } from "@/i18n/client";
 
 export type FeedProduct = {
@@ -46,6 +47,8 @@ interface Props {
   initialSavedProducts: string[];
   initialReactedProducts: string[];
   intro?: React.ReactNode;
+  /** The visitor's campus. The feed starts on its tab; initialProducts are from it. */
+  campus?: { university_uid: string; label: string; name: string } | null;
 }
 
 export default function HomeFeedClient({
@@ -57,6 +60,7 @@ export default function HomeFeedClient({
   initialSavedProducts,
   initialReactedProducts,
   intro,
+  campus = null,
 }: Props) {
   const t = useT();
   const [products, setProducts] = useState<FeedProduct[]>(initialProducts);
@@ -73,11 +77,16 @@ export default function HomeFeedClient({
     const params = new URLSearchParams({ page: String(nextPage) });
     if (filters) {
       params.set("tab", filters.tab);
+      // The campus tab is the feed of one place, whatever the place filter says
+      if (filters.tab === "campus" && campus) params.set("communityId", campus.university_uid);
       params.set("minPrice", String(filters.minPrice));
       // The slider ends at 10000, which means "no limit"
       if (filters.maxPrice < 10000) params.set("maxPrice", String(filters.maxPrice));
       if (filters.category.length > 0) params.set("category", filters.category.join(","));
-      if (filters.communityId.length > 0) params.set("communityId", filters.communityId.join(","));
+      if (filters.tab !== "campus" && filters.communityId.length > 0) params.set("communityId", filters.communityId.join(","));
+    } else if (campus) {
+      params.set("tab", "campus");
+      params.set("communityId", campus.university_uid);
     }
     const res = await fetch(`/api/feed?${params}`);
     if (!res.ok) throw new Error("Feed request failed");
@@ -122,7 +131,7 @@ export default function HomeFeedClient({
       <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
         {intro && <div className="mb-2.5">{intro}</div>}
         <div className="sticky top-0 z-20 bg-page pb-2.5">
-          <FilterBar onFilterChange={fetchFeed} communities={communities} />
+          <FilterBar onFilterChange={fetchFeed} communities={communities} campusLabel={campus?.label} />
         </div>
         {loading ? (
           <div className="flex flex-col gap-2.5">
@@ -145,10 +154,7 @@ export default function HomeFeedClient({
             ))}
           </div>
         ) : products.length === 0 ? (
-          <EmptyState
-            title={activeFilters?.tab === "following" ? t.feed.emptyFollowingTitle : t.feed.emptyTitle}
-            text={activeFilters?.tab === "following" ? t.feed.emptyFollowingText : t.feed.emptyText}
-          />
+          <FeedEmpty filters={activeFilters} campus={campus} />
         ) : (
           <div className="flex flex-col gap-2.5">
             {products.map(product => (
@@ -198,5 +204,50 @@ export default function HomeFeedClient({
         <SiteFooter />
       </div>
     </div>
+  );
+}
+// What to say when the feed has nothing, with a next step where there is one
+function FeedEmpty({
+  filters,
+  campus,
+}: {
+  filters: FilterState | null;
+  campus: { name: string } | null;
+}) {
+  const t = useT();
+  const tab = filters?.tab ?? (campus ? "campus" : "explore");
+  const filtered = Boolean(
+    filters && (filters.category.length > 0 || filters.minPrice > 0 || filters.maxPrice < 10000 ||
+      (tab !== "campus" && filters.communityId.length > 0)),
+  );
+  const openShop = (
+    <Link href="/shop/create-shop" className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark">
+      {t.feed.openShop}
+    </Link>
+  );
+
+  if (tab === "following") {
+    return <EmptyState title={t.feed.emptyFollowingTitle} text={t.feed.emptyFollowingText} />;
+  }
+  if (filtered) {
+    return <EmptyState title={t.feed.emptyTitle} text={t.feed.emptyText} />;
+  }
+  if (tab === "campus" && campus) {
+    return (
+      <EmptyState title={t.feed.emptyCampusTitle(campus.name)} text={t.feed.emptyCampusText}>
+        {openShop}
+        <Link href="/university" className="px-4 py-2 rounded-lg border border-line text-sm font-semibold hover:border-brand hover:text-brand">
+          {t.feed.otherCampuses}
+        </Link>
+      </EmptyState>
+    );
+  }
+  if (tab === "preorder") {
+    return <EmptyState title={t.feed.emptyPreorderTitle} text={t.feed.emptyPreorderText} />;
+  }
+  return (
+    <EmptyState title={t.feed.emptyStartTitle} text={t.feed.emptyStartText}>
+      {openShop}
+    </EmptyState>
   );
 }

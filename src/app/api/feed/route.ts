@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
   let productTypeFilter = "";
   if (tab === "preorder") productTypeFilter = `AND p.product_type = 'preorder'`;
   else if (tab === "explore") productTypeFilter = `AND p.product_type IN ('regular', 'event')`;
+  // "campus" shows every kind of product from one place (sent as communityId)
 
   // Values go to the database separately from the SQL text ($1, $2 ...)
   const values: unknown[] = [minPrice, maxPrice, limit, offset];
